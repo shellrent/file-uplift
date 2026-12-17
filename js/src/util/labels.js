@@ -8,7 +8,9 @@
 // - four groups keep the nested objects of the original (`msgFileTypes`, `ajaxOperations`,
 //   `fileActionSettings`, `previewZoomButtonTitles`) and are replaced key by key too;
 // - `flash` is not among the file types, and the Italian texts left in English or
-//   ungrammatical in the original are translated.
+//   ungrammatical in the original are translated;
+// - `closeTitle` names the close button of the error box, which the original labelled
+//   "Close" in English in every language (GH-2).
 //
 // Placeholders are named, as in the original (`{name}`, `{size}`, `{n}`…), and
 // `formatLabel` fills them as text.
@@ -18,6 +20,7 @@ const en = {
   browseLabel: 'Browse …',
   removeLabel: 'Remove',
   removeTitle: 'Clear selected files',
+  closeTitle: 'Close',
   cancelLabel: 'Cancel',
   cancelTitle: 'Abort ongoing upload',
   uploadLabel: 'Upload',
@@ -104,6 +107,7 @@ const it = {
   browseLabel: 'Sfoglia…',
   removeLabel: 'Rimuovi',
   removeTitle: 'Rimuovi i file selezionati',
+  closeTitle: 'Chiudi',
   cancelLabel: 'Annulla',
   cancelTitle: 'Annulla i caricamenti in corso',
   uploadLabel: 'Carica',

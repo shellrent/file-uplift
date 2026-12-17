@@ -5,7 +5,7 @@
 // tests/browser/data-api.spec.js.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { FileUplift, init, VERSION } from '../../js/index.esm.js'
-import { listenShared, startAutoInit } from '../../js/src/data-api.js'
+import { startAutoInit } from '../../js/src/data-api.js'
 
 const fileInput = () => Object.assign(document.createElement('input'), { type: 'file' })
 
@@ -33,7 +33,9 @@ describe('instances', () => {
     expect(FileUplift.getInstance('#field')).toBe(instance)
     expect(FileUplift.getOrCreateInstance('#field', { locale: 'fr-FR' })).toBe(instance)
     expect(instance._config).toMatchObject({ locale: 'it-IT', maxFileCount: 3, uploadUrl: '/upload' })
-    expect(app.innerHTML).toBe(html)
+    // The field (GH-2) takes the place of the input and contains it.
+    expect(app.firstElementChild.classList.contains('file-uplift')).toBe(true)
+    expect(field.closest('.file-uplift')).toBe(app.firstElementChild)
     instance.dispose()
     instance.dispose()
     expect(FileUplift.getInstance(field)).toBeNull()
@@ -186,14 +188,14 @@ describe('initialization from HTML', () => {
     expect(FileUplift.getInstance('#later')).toBeNull()
   })
 
-  it('adds no shared listener to document or window', () => {
+  it('adds the shared guard of the drop zones once, on document only', async () => {
+    vi.resetModules()
+    const dataApi = await import('../../js/src/data-api.js')
     const documentSpy = vi.spyOn(document, 'addEventListener')
     const windowSpy = vi.spyOn(window, 'addEventListener')
-    render('<input id="field" type="file" data-file-uplift>')
-    init()
-    listenShared()
-    new FileUplift(fileInput()).dispose()
-    expect(documentSpy).not.toHaveBeenCalled()
+    dataApi.listenShared()
+    dataApi.listenShared()
+    expect(documentSpy.mock.calls.map(([type]) => type)).toEqual(['dragover', 'drop'])
     expect(windowSpy).not.toHaveBeenCalled()
     documentSpy.mockRestore()
     windowSpy.mockRestore()

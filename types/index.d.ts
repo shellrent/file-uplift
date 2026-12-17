@@ -11,6 +11,7 @@ export interface FileUpliftLabels {
   browseLabel: string
   removeLabel: string
   removeTitle: string
+  closeTitle: string
   cancelLabel: string
   cancelTitle: string
   uploadLabel: string
@@ -144,7 +145,8 @@ export interface FileUpliftOptions {
   initialCaption?: string
   focusCaptionOnBrowse?: boolean
   focusCaptionOnClear?: boolean
-  tabIndexConfig?: null | Record<string, unknown>
+  /** `tabindex` of the parts: `browse` (the input in the browse button), `remove`. */
+  tabIndexConfig?: null | Partial<Record<'browse' | 'remove' | 'upload' | 'cancel' | 'pause' | 'modal', number | null>>
   // Selection and validation (GH-2).
   autoReplace?: boolean
   required?: boolean
@@ -156,16 +158,18 @@ export interface FileUpliftOptions {
   maxFileSize?: number
   maxMultipleFileSize?: number
   bytesToKB?: number
-  fileSizeGetter?: null | ((...args: any[]) => unknown)
+  fileSizeGetter?: null | ((bytes: number) => string)
   allowedFileTypes?: string[] | null
   allowedFileExtensions?: string[] | null
-  fileTypeSettings?: null | Record<string, unknown>
+  /** Rules that recognize a type from the MIME type and the name, over the built-in ones. */
+  fileTypeSettings?: null | Record<string, (type: string, name: string) => boolean>
   minImageWidth?: null | number
   minImageHeight?: null | number
   maxImageWidth?: null | number
   maxImageHeight?: null | number
-  slugCallback?: null | ((...args: any[]) => unknown)
-  generateFileId?: null | ((...args: any[]) => unknown)
+  /** The name shown for a file; false skips the file. */
+  slugCallback?: null | ((name: string) => string | false)
+  generateFileId?: null | ((file: File) => string | null)
   textEncoding?: string
   msgErrorClass?: string
   msgValidationErrorClass?: string
@@ -291,6 +295,12 @@ export declare class FileUplift {
   static eventName<Name extends string>(name: Name): `${Name}.file-uplift`
   static getInstance(element: Element | string | null): FileUplift | null
   static getOrCreateInstance(element: Element | string, config?: FileUpliftOptions): FileUplift
+  /** Clears the selection and the errors, unless a handler cancels `fileclear`. */
+  clear(): void
+  /** The number of files waiting for the upload. */
+  getFilesCount(): number
+  /** The files waiting for the upload, in the order of selection. */
+  getFileStack(): File[]
   dispose(): void
 }
 

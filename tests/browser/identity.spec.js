@@ -39,8 +39,10 @@ test('one identity for initialization, instances and events; dispose frees the e
     const config = { locale: instance._config.locale, labels: instance._config.labels }
     instance.dispose()
     instance.dispose()
+    // The field (GH-2) gives the input back in its place, with its own attributes.
     const removed = FileUplift.getInstance(field) === null && instance._element === null &&
-      document.getElementById('app').innerHTML === html
+      field.parentElement.id === 'app' && !document.querySelector('.file-uplift') &&
+      !field.hasAttribute('class') && !field.hasAttribute('aria-describedby') && html.includes('file-uplift-browse')
     const next = FileUplift.getOrCreateInstance(field)
     const recreated = next !== instance && FileUplift.getInstance(field) === next
     // The constructor called directly replaces the instance of the same class.
