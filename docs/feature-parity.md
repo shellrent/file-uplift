@@ -22,12 +22,16 @@ Initial status of every row: **To do**.
 
 ## 1. Field and layout
 
+The field of GH-2 is described in the [interaction contract](interaction-contract.md); its
+tests are `tests/unit/field-dom.test.js` (jsdom) and `tests/browser/field.spec.js` (three
+engines).
+
 | Option | Behavior | Version | Manager | Status | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `showCaption` | Caption with the names of the selected files | 4.4.7 | ✓ | To do | |
-| `showBrowse` | Browse button | 4.4.7 | ✓ | To do | |
-| `showPreview` | Preview area | 4.4.7 | ✓ (`false`) | To do | |
-| `showRemove` | Button that clears the selection | 4.4.7 | ✓ (`false`) | To do | |
+| `showCaption` | Caption with the names of the selected files | 4.4.7 | ✓ | Done | GH-2, `field-dom.test.js`, `field.spec.js` |
+| `showBrowse` | Browse button | 4.4.7 | ✓ | Done | The native input covers the button (GH-2, `field-dom.test.js`, `field.spec.js`) |
+| `showPreview` | Preview area | 4.4.7 | ✓ (`false`) | To do | GH-2 builds the area with the drop zone and the errors; the previews come with GH-6 |
+| `showRemove` | Button that clears the selection | 4.4.7 | ✓ (`false`) | Done | GH-2, `field-dom.test.js`, `field.spec.js` |
 | `showUpload` | Button that starts the upload | 4.4.7 | ✓ (`false`) | To do | The Manager uploads at selection |
 | `showCancel` | Button that aborts the upload | 4.4.7 | | To do | |
 | `showClose` | Close icon of the preview | 4.4.7 | | To do | |
@@ -35,46 +39,49 @@ Initial status of every row: **To do**.
 | `showPause` | Pause button (resumable uploads) | 5.x | | To do | With resumable uploads |
 | `showUploadStats` | Speed and remaining time during the upload | 5.x | | To do | |
 | `showDescriptionClose` | Close button of the description of the error | 5.x | | To do | |
-| `browseOnZoneClick` | Clicking the drop zone opens the file dialog | 4.4.7 | | To do | Also from the keyboard |
-| `dropZoneEnabled` | Drop zone in the preview area | 4.4.7 | ✓ (`setDropArea()`) | To do | |
-| `dropZoneTitle`, `dropZoneClickTitle` | Texts of the drop zone | 4.4.7 | ✓ | To do | In the labels |
-| `mainClass`, `captionClass`, `previewClass`, `frameClass`, `buttonLabelClass`, `inputGroupClass` (5.x) | Extra classes of the parts | 4.4.7 / 5.x | | To do | Added to the `file-uplift-*` classes |
-| `browseClass`, `browseIcon`, `browseLabel` | Browse button | 4.4.7 | ✓ (`btn btn-default` or `btn btn-primary`, folder icon) | To do | Icon as SVG or markup from the sanitizer |
-| `removeClass`, `removeIcon`, `removeLabel`, `removeTitle` | Clear button | 4.4.7 | | To do | |
+| `browseOnZoneClick` | Clicking the drop zone opens the file dialog | 4.4.7 | | Done | The title is a button: Tab, Enter and Space (GH-2, `field-dom.test.js`, `field.spec.js`) |
+| `dropZoneEnabled` | Drop zone in the preview area | 4.4.7 | ✓ (`setDropArea()`) | Done | With an upload route and the preview, as the original (GH-2, `field-dom.test.js`, `field.spec.js`) |
+| `dropZoneTitle`, `dropZoneClickTitle` | Texts of the drop zone | 4.4.7 | ✓ | Done | In the labels (GH-2, `field-dom.test.js`, `field.spec.js`) |
+| `mainClass`, `captionClass`, `previewClass`, `buttonLabelClass`, `inputGroupClass` (5.x), `dropZoneTitleClass` | Extra classes of the parts | 4.4.7 / 5.x | | Done | Added to the `file-uplift-*` classes (GH-2, `field-dom.test.js`) |
+| `frameClass` | Extra class of the preview frames | 4.4.7 | | To do | With the previews (GH-6) |
+| `browseClass`, `browseIcon`, `browseLabel` | Browse button | 4.4.7 | ✓ (`btn btn-default` or `btn btn-primary`, folder icon) | Done | Icon as SVG or markup from the sanitizer (GH-2, `field-dom.test.js`, `field.spec.js`) |
+| `removeClass`, `removeIcon`, `removeLabel`, `removeTitle` | Clear button | 4.4.7 | | Done | GH-2, `field-dom.test.js`, `field.spec.js` |
 | `uploadClass`, `uploadIcon`, `uploadLabel`, `uploadTitle` | Upload button | 4.4.7 | | To do | |
 | `cancelClass`, `cancelIcon`, `cancelLabel`, `cancelTitle` | Cancel button | 4.4.7 | | To do | |
 | `pauseClass`, `pauseIcon` | Pause button | 5.x | | To do | |
 | `mainTemplate`, `layoutTemplates`, `customLayoutTags` | Markup of the parts | 4.4.7 | | To do | Templates pass through the sanitizer |
-| `elCaptionContainer`, `elCaptionText`, `elPreviewContainer`, `elPreviewImage`, `elPreviewStatus`, `elErrorContainer` | Parts placed in host elements | 4.4.7 | | To do | |
-| `initialCaption` | Caption before any selection | 4.4.7 | | To do | |
-| `msgPlaceholder` | Placeholder of the caption | 4.4.7 | | To do | `placeholder` of the input in the Manager |
+| `elCaptionContainer`, `elCaptionText`, `elErrorContainer` | Parts placed in host elements | 4.4.7 | | Done | Given back on dispose (GH-2, `field-dom.test.js`) |
+| `elPreviewContainer`, `elPreviewImage`, `elPreviewStatus` | Preview parts placed in host elements | 4.4.7 | | To do | With the previews (GH-6) |
+| `initialCaption` | Caption before any selection | 4.4.7 | | Done | Only with `overwriteInitial: false`, as the original (GH-2, `field-dom.test.js`) |
+| `msgPlaceholder` | Placeholder of the caption | 4.4.7 | | Done | Or the `placeholder` of the input, as in the Manager (GH-2, `field-dom.test.js`) |
 | `theme` | Theme of the original (icons) | 4.4.7 | | To do | Replaced by the Sass theme and SVG icons |
 | `rtl` | Right-to-left layout | 4.4.7 | | To do | From the computed direction, as in Super Select |
-| `focusCaptionOnBrowse`, `focusCaptionOnClear`, `tabIndexConfig` | Focus management | 5.x | | To do | |
+| `focusCaptionOnBrowse`, `focusCaptionOnClear`, `tabIndexConfig` | Focus management | 5.x | | Done | The caption is not focusable: the focus stays on, or comes back to, the input in the browse button; `tabIndexConfig` for `browse` and `remove`, the other keys with their buttons (GH-2, `field-dom.test.js`, `field.spec.js`) |
 
 ## 2. Selection and validation
 
 | Option | Behavior | Version | Manager | Status | Notes |
 | --- | --- | --- | --- | --- | --- |
-| Multiple selection | `multiple` on the input | 4.4.7 | ✓ (`setMultiUpload()`) | To do | |
-| `maxFileCount`, `minFileCount` | Number of files | 4.4.7 | ✓ (`setMaxFiles()`) | To do | |
-| `maxTotalFileCount` | Total files, initial ones included | 5.x | | To do | |
-| `validateInitialCount` | Counts the files of the initial preview | 4.4.7 | | To do | |
-| `maxFileSize`, `minFileSize` | Size in KB | 4.4.7 | ✓ (`setMaxFileSize()`) | To do | |
-| `maxMultipleFileSize` | Total size of a selection | 5.x | | To do | |
-| `bytesToKB` | Unit of the sizes | 5.x | | To do | |
-| `fileSizeGetter` | Formatting of the sizes | 4.4.7 | | To do | With `Intl.NumberFormat` |
-| `allowedFileTypes` | Allowed types: `image`, `html`, `text`, `video`, `audio`, `flash`, `object` | 4.4.7 | | To do | `flash` dropped |
-| `allowedFileExtensions` | Allowed extensions | 4.4.7 | ✓ (`setFileExtensions()`) | To do | Also sets `accept` on the input |
-| `fileTypeSettings` | Rules that recognize a type | 4.4.7 | | To do | |
-| `maxImageWidth`, `maxImageHeight`, `minImageWidth`, `minImageHeight` | Image dimensions | 4.4.7 | | To do | |
-| `required` | At least one file | 4.4.7 | | To do | Also from the `required` attribute |
-| `autoReplace` | A new selection replaces the old one when the maximum is reached | 4.4.7 | | To do | |
-| Folders | Dropping a folder is refused (`msgFoldersNotAllowed`) | 4.4.7 | | To do | |
-| `slugCallback` | Cleans the file name for display | 4.4.7 | | To do | |
-| `generateFileId` | Identifier of each file | 4.4.7 | | To do | |
-| `textEncoding` | Encoding of the text previews | 4.4.7 | | To do | |
-| `msgErrorClass`, `msgValidationErrorClass`, `msgValidationErrorIcon`, `errorCloseButton` | Error box | 4.4.7 | ✓ (`alert alert-danger dark`) | To do | Error box of the theme, extra classes from the option |
+| Multiple selection | `multiple` on the input | 4.4.7 | ✓ (`setMultiUpload()`) | Done | Without `multiple` one file (GH-2, `field-dom.test.js`, `field.spec.js`) |
+| `maxFileCount` | Number of files | 4.4.7 | ✓ (`setMaxFiles()`) | Done | With the files waiting (GH-2, `validation.test.js`, `field-dom.test.js`, `field.spec.js`) |
+| `minFileCount` | Minimum number of files | 4.4.7 | | To do | Checked at the upload and at the submit, as the original (GH-3, GH-4) |
+| `maxTotalFileCount` | Total files, initial ones included | 5.x | | To do | With the initial preview (GH-7) |
+| `validateInitialCount` | Counts the files of the initial preview | 4.4.7 | | To do | With the initial preview (GH-7) |
+| `maxFileSize`, `minFileSize` | Size in KB | 4.4.7 | ✓ (`setMaxFileSize()`) | Done | Numbers with `Intl.NumberFormat`; `minFileSize: 0` refuses empty files as 4.4.7 (GH-2, `validation.test.js`, `field.spec.js`) |
+| `maxMultipleFileSize` | Total size of a selection | 5.x | | To do | Needs the 5.x text `msgMultipleSizeTooLarge` |
+| `bytesToKB` | Unit of the sizes | 5.x | | Done | GH-2, `validation.test.js` |
+| `fileSizeGetter` | Formatting of the sizes | 4.4.7 | | To do | `formatSize` with `Intl.NumberFormat` is ready (GH-2, `validation.test.js`); the sizes are shown with the previews (GH-6) |
+| `allowedFileTypes` | Allowed types: `image`, `html`, `text`, `video`, `audio`, `flash`, `object` | 4.4.7 | | Done | `flash` dropped (GH-2, `validation.test.js`, `field.spec.js`) |
+| `allowedFileExtensions` | Allowed extensions | 4.4.7 | ✓ (`setFileExtensions()`) | Done | Also sets `accept` on the input (GH-2, `validation.test.js`, `field-dom.test.js`, `field.spec.js`) |
+| `fileTypeSettings` | Rules that recognize a type | 4.4.7 | | Done | The given rules over the built-in ones (GH-2, `validation.test.js`) |
+| `maxImageWidth`, `maxImageHeight`, `minImageWidth`, `minImageHeight` | Image dimensions | 4.4.7 | | Done | `createImageBitmap`, without previews (GH-2, `validation.test.js`, `field.spec.js`) |
+| `required` | At least one file | 4.4.7 | | To do | Also from the `required` attribute (GH-4) |
+| `autoReplace` | A new selection replaces the old one when the maximum is reached | 4.4.7 | | Done | GH-2, `validation.test.js`, `field-dom.test.js` |
+| Folders | Dropping a folder is refused (`msgFoldersNotAllowed`) | 4.4.7 | | Done | From the entries of the drop (GH-2, `drop.test.js`, `field.spec.js`) |
+| `slugCallback` | Cleans the file name for display | 4.4.7 | | Done | GH-2, `validation.test.js`, `field-dom.test.js` |
+| `generateFileId` | Identifier of each file | 4.4.7 | | Done | Used against duplicates (GH-2, `validation.test.js`, `field-dom.test.js`) |
+| `textEncoding` | Encoding of the text previews | 4.4.7 | | To do | With the previews (GH-6) |
+| `msgErrorClass`, `msgValidationErrorClass`, `msgValidationErrorIcon`, `errorCloseButton` | Error box | 4.4.7 | ✓ (`alert alert-danger dark`) | Done | Error box of the theme, extra classes from the option, announced in a live region (GH-2, `field-dom.test.js`, `field.spec.js`) |
 
 ## 3. Upload
 
@@ -163,12 +170,13 @@ is shown by the task of its part.
 | --- | --- | --- | --- | --- |
 | `upload` | Uploads the selected files | 4.4.7 | ✓ | To do |
 | `cancel` | Aborts the uploads in progress | 4.4.7 | | To do |
-| `clear` | Clears the selection and the preview | 4.4.7 | ✓ | To do |
+| `clear` | Clears the selection and the preview | 4.4.7 | ✓ | Done (GH-2, `field-dom.test.js`, `field.spec.js`) |
 | `reset` | Back to the initial state | 4.4.7 | | To do |
 | `refresh(options)` | Rebuilds with new options | 4.4.7 | | To do |
 | `destroy` | Removes the component (`dispose()`) | 4.4.7 | | To do |
 | `disable`, `enable`, `lock`, `unlock` | Disabled and locked (during upload) states | 4.4.7 | | To do |
-| `getFileStack`, `getFilesCount`, `addToStack`, `clearStack`, `updateStack` | Files waiting for upload | 4.4.7 | | To do |
+| `getFileStack`, `getFilesCount` | Files waiting for upload | 4.4.7 | | Done (GH-2, `field-dom.test.js`, `field.spec.js`) |
+| `addToStack`, `clearStack`, `updateStack` | Changes to the files waiting | 4.4.7 | | To do |
 | `getPreview`, `getFrames`, `getExif`, `readFiles`, `zoom` | Previews and reading | 4.4.7 | | To do |
 | `pause`, `resume`, `getFileList` and the other 5.x methods | Resumable uploads | 5.x | | To do |
 
@@ -181,11 +189,13 @@ implement them.
 
 | Events | When | Version | Manager | Status |
 | --- | --- | --- | --- | --- |
-| `fileselect`, `fileselectnone`, `filebatchselected`, `filebrowse` | Selection | 4.4.7 | ✓ (`filebatchselected`) | To do |
-| `fileclear`, `filecleared`, `filereset`, `filepreremove`, `fileremoved`, `filesuccessremove` | Clear and removal | 4.4.7 | | To do |
+| `fileselect`, `fileselectnone`, `filebatchselected`, `filebrowse` | Selection | 4.4.7 | ✓ (`filebatchselected`) | Done (GH-2, `field-dom.test.js`, `field.spec.js`) |
+| `fileclear`, `filecleared` | Clear | 4.4.7 | | Done (GH-2, `field-dom.test.js`, `field.spec.js`) |
+| `filereset`, `filepreremove`, `fileremoved`, `filesuccessremove` | Reset and removal | 4.4.7 | | To do |
 | `fileloaded`, `fileimageloaded`, `fileimagesloaded`, `fileimageloaderror`, `fileimageresized`, `fileimagesresized`, `fileimageresizeerror`, `fileimageresizeexception`, `fileimageoriented` | Reading and images | 4.4.7 | | To do |
 | `filepreajax`, `filepreupload`, `fileuploaded`, `filebatchpreupload`, `filebatchuploadsuccess`, `filebatchuploadcomplete` | Upload | 4.4.7 | | To do |
-| `fileerror`, `fileuploaderror`, `filebatchuploaderror`, `filefoldererror`, `filecustomerror` | Errors | 4.4.7 | ✓ (`fileuploaderror`) | To do |
+| `fileerror`, `filefoldererror` | Errors of the selection | 4.4.7 | | Done (GH-2, `field-dom.test.js`, `field.spec.js`) |
+| `fileuploaderror`, `filebatchuploaderror`, `filecustomerror` | Errors of the upload | 4.4.7 | ✓ (`fileuploaderror`) | To do: GH-2 raises `fileuploaderror` for the files refused with an upload route, as the original |
 | `filebeforedelete`, `filepredelete`, `filedeleted`, `filedeleteerror` | Delete of initial files | 4.4.7 | | To do |
 | `filelock`, `fileunlock`, `filedisabled`, `fileenabled`, `filesorted`, `filezoom` and the zoom window events | States, sorting, zoom | 4.4.7 | | To do |
 | Pause, resume, chunk and resumable upload events | Resumable uploads | 5.x | | To do |
@@ -206,3 +216,25 @@ In addition to the notes in the tables:
   with `preventDefault()` and explain why in `event.message` (GH-1).
 - Class options empty by default and icon options `null`: the look comes from the
   `file-uplift-*` classes and the SVG icons of the theme (GH-1).
+- The field (GH-2), see the [interaction contract](interaction-contract.md):
+  - the caption is text, not a focusable read-only input: the focus stays on the native
+    input in the browse button, which keeps its labels; `focusCaptionOnBrowse` has nothing
+    to move and `focusCaptionOnClear` focuses the input;
+  - without a preview area the error box goes after the row, so that the errors are
+    always visible (the original had no box without the preview);
+  - `errorCloseButton` is the content of the close button, `''` removes it;
+    `msgValidationErrorIcon` is the content of the error icon;
+  - the close button of the error box has the accessible name `closeTitle`, a new label;
+  - folders are recognized from the entries of the drop, not from an empty type and a size
+    multiple of 4096;
+  - the dimensions of the images are checked without previews, before the file is
+    accepted, with `createImageBitmap`;
+  - without an upload route the first refused file refuses the whole choice and empties
+    the stack too (4.4.7 left the files read before it);
+  - `fileselect` is raised once per choice, with the files accepted (4.4.7 raised it for
+    each file read); `filebatchselected` is not raised when every new file is refused;
+  - a click inside the error box does not open the dialog; elsewhere in the drop zone it
+    does (4.4.7 ignored the whole zone while an error was shown);
+  - the `audio` rule of `fileTypeSettings` reads the MIME type, where 4.4.7 read the name
+    twice;
+  - `allowedFileExtensions` also sets `accept` on the input, when the page has not set it.

@@ -7,9 +7,9 @@ status and open issues are in the [project context](ai-project-context.md). The 
 interaction, theme, lifecycle and distribution come with the tasks that make those parts
 stable.
 
-Today the component has no interface: the `<input type="file">` stays the native control,
-and the options are read and checked but do nothing yet. The field, validation and uploads
-come with the next tasks (GH-2, GH-3).
+The field, the selection and the validation (GH-2) are described in the
+[interaction contract](interaction-contract.md). The options of the uploads, the previews
+and the later tasks are read and checked, but do nothing yet.
 
 ## Identity, instances and exports
 
@@ -176,7 +176,8 @@ input.addEventListener('filepreupload.file-uplift', event => {
 ```
 
 `event.message` counts only when the event is canceled. The payload of each event, and when
-it is dispatched, come with the task that raises it; no event is raised yet.
+it is dispatched, are described by the task that raises it: the events of the selection in
+the [interaction contract](interaction-contract.md#events-of-the-selection).
 
 ## Initialization
 
@@ -193,6 +194,7 @@ document has already been parsed (a slow image does not delay it), unless
 `data-file-uplift-no-auto-init` is on `<html>` or `<body>`: then only `init()` does it.
 
 The library adds no listener to `document` or `window` at import, apart from the one-off
-`DOMContentLoaded` listener while the document is still loading, nor with its instances: no
-shared listener is needed yet. Those that later tasks need are registered once, with the
-first instance or the first `init()`.
+`DOMContentLoaded` listener while the document is still loading. The listeners shared by
+every instance are registered once, with the first instance or the first `init()`: today
+the guard of the drop zones, on `dragover` and `drop` of `document` (GH-2). Nothing is
+added to `window`.

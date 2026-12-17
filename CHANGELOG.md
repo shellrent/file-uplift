@@ -14,3 +14,7 @@ All notable changes to `@shellrent/file-uplift`. The format follows
   JavaScript, `data-file-uplift-*` attributes and `data-file-uplift-config` with the option
   names of bootstrap-fileinput, English and Italian texts replaceable with `labels`, events
   named `<name>.file-uplift`, `init(root)` and automatic initialization (GH-1).
+- The field: caption, browse and clear buttons, drop zone reachable with the keyboard,
+  validation of counts, sizes, types, extensions and image dimensions with the messages of
+  bootstrap-fileinput, error box announced to screen readers, selection events, `clear()`,
+  `getFilesCount()` and `getFileStack()` (GH-2).

@@ -131,7 +131,9 @@ own content:
 | --- | --- |
 | `js/index.esm.js` | ESM/CommonJS entry point: `FileUplift`, `init`, `VERSION`; starts the automatic initialization |
 | `js/index.umd.js` | UMD entry point, `window.fileUplift` object |
-| `js/src/file-uplift.js` | `FileUplift` class: identity, element check, configuration, events |
+| `js/src/file-uplift.js` | `FileUplift` class: identity, element check, configuration, events; the field, selection and validation flow (GH-2) |
+| `js/src/field/view.js`, `js/src/field/drop.js` | DOM of the field (caption, buttons, drop zone, error box, live region); content of a drop and guard of the document (GH-2) |
+| `js/src/util/validation.js`, `js/src/util/size.js` | Validation rules and size formatting, pure functions (GH-2) |
 | `js/src/options.js` | Option set with defaults and types, by group and task |
 | `js/src/events.js` | Event names, "before" events, dispatch helpers |
 | `js/src/data-api.js` | `init(root)`, automatic initialization, shared listeners |
@@ -140,10 +142,12 @@ own content:
 | `types/` | Hand-written TypeScript declarations, copied to `dist/types/` by the build |
 | `scss/file-uplift.scss`, `.rtl.scss` | Entry points of the theme |
 | `scss/_variables.scss`, `scss/_base.scss` | Sass defaults and token fallbacks; normalization of the namespaced elements and theme attribute |
+| `scss/_field.scss`, `scss/functions/` | Field, buttons, drop zone and error box with their tokens (GH-2); escape of the SVG icons, from Super Select |
 | `scss/themes/bootstrap/` | Variant with a Bootstrap palette |
 | `build/` | JS (Rollup), CSS (Sass, PostCSS), types, banner, release, download of the originals |
 | `examples/` | Development page served by Vite, with the simulated upload routes (`mock-upload.mjs`); `examples/compare/` comparison with the originals (outside CI) |
 | `docs/component-contract.md` | Contract of identity, configuration, texts, events and initialization |
+| `docs/interaction-contract.md` | Contract of the field: structure, states, selection, validation, drag and drop, events of the selection (GH-2) |
 | `docs/assets/` | Logo (light and dark) and cover, for the README and the future site |
 | `tests/unit/`, `tests/browser/` | Vitest tests (the `*-dom.test.js` files in jsdom) and Playwright tests (`support/` with the test page) |
 | `.github/` | CI, release with trusted publishing, Dependabot |
@@ -159,6 +163,13 @@ own content:
   [component contract](component-contract.md). Unit tests in Node and jsdom (new
   devDependency, as in Super Select), Playwright tests on the three engines, coverage
   thresholds. Checked locally on 2026-12-17: `npm run check` and `npm run test:browser:all`.
+- GH-2 (field and validation), on the branch `feat/2-field-validation`, started from
+  `feat/1-foundations` while its pull request waits: the input in the browse button,
+  caption, clear button, drop zone with keyboard, validation of counts, sizes, types,
+  extensions and image dimensions, error box and live region, selection events, `clear()`,
+  `getFilesCount()`, `getFileStack()`, theme of the field,
+  [interaction contract](interaction-contract.md). Checked locally on 2026-12-17: `npm run
+  check`, `npm run test:browser:all`, comparison page with 4.4.7 and 5.5.4 in Chromium.
 - No version published.
 - The maintainer created on 2026-12-17 the DNS record of `file-uplift.shellrent.dev`, a CNAME
   to `shellrent.github.io`, for the documentation site of GH-10. Logo and cover are in
@@ -237,6 +248,31 @@ What the Manager does today, to cover without changing the server routes:
   (manager-shellrent#6003): the Bootstrap variant should look right with Bootstrap 5.
 - The API v3 of the Manager uses a separate upload flow (`ApiUpload`): it does not involve
   this component.
+
+## Choices to confirm (GH-2)
+
+Proposals of GH-2, not decisions yet: confirm them before building on them.
+
+- **Input in the browse button.** The native input covers the browse button, transparent,
+  as in 4.4.7: the dialog opens without a script and the input keeps its labels and its
+  form. The caption is text, not focusable: `focusCaptionOnBrowse` has nothing to move and
+  `focusCaptionOnClear` focuses the input.
+- **Error box without the preview.** With `showPreview: false` (the Manager) the errors go
+  in a box after the row; the original had no box without the preview.
+- **Parity where 5.x changed:** `minFileSize: 0` refuses empty files, as 4.4.7 (5.x moved the
+  default to -1); the drop zone needs an upload route, as in both versions; with an upload
+  route a refused file raises `fileuploaderror`, as in both versions.
+- **`minFileCount` and `required` at the upload and at the submit** (GH-3, GH-4), where the
+  original checks them, and not at the selection.
+- **Events of the selection:** `fileselect` once per choice with the accepted files;
+  `filebatchselected` not raised when every new file is refused; the payload of the errors
+  `{ id, index, file, fileId, files, message }`, with `id` null until the previews.
+- **Icon options as content:** `errorCloseButton` and `msgValidationErrorIcon` are the
+  content of the theme's button and icon (`''` removes the close button), and the new label
+  `closeTitle` names the close button.
+- **Guard of the document:** while a drop zone exists, a shared listener on `dragover` and
+  `drop` of `document` keeps the browser from opening files dropped next to it, as the
+  original did.
 
 ## How to maintain this documentation
 

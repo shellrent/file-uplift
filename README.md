@@ -23,8 +23,10 @@ Author: Tobia Zanarella. License: MIT.
 In development, no version published yet. The `FileUplift` class exists with its
 identity, configuration from JavaScript and HTML attributes, English and Italian texts,
 events and initialization from HTML, as described in the
-[component contract](docs/component-contract.md). It has no interface yet: the field,
-validation and uploads are the next tasks.
+[component contract](docs/component-contract.md). It builds the field: caption, browse and
+clear buttons, drop zone, validation of the chosen files and error box, as described in the
+[interaction contract](docs/interaction-contract.md). Uploads and previews are the next
+tasks.
 
 ```html
 <input type="file" name="document[]" data-file-uplift
