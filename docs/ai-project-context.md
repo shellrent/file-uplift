@@ -91,29 +91,66 @@ Read the section "Base code taken from Tick Tock Picker" of Super Select's proje
 the same differences apply here. Keep the base code separate from the component logic:
 the three libraries may share it in a common package.
 
+### Base code taken from Super Select
+
+Taken with GH-1 from Super Select's `main` (after super-select#20) and adapted to the
+`file-uplift` namespace: prefixes, attributes (`data-file-uplift-*`), the
+`file-uplift-disabled` class, UID prefix and error messages. The Bootstrap attributions
+(MIT) stay in each file. Behavior is unchanged, with these differences, which are not in the
+base code shared by the three libraries but in the files that each library fills with its
+own content:
+
+- `util/labels.js` has the texts of bootstrap-fileinput 4.4.7. Four keys are groups
+  (`msgFileTypes`, `ajaxOperations`, `fileActionSettings`, `previewZoomButtonTitles`), as
+  in the original: `getLabels` merges them key by key and `validateLabels` checks their
+  texts. `label(config, key)` has no third argument, because the texts are not options
+  (see the choices to confirm), and `formatLabel(text, values)` fills the placeholders as
+  text.
+- `data-api.js` has `listenShared()` instead of `listenOutside()`: File Uplift has no menu
+  to close, so it registers no document listener yet. `init()` calls it too, so that the
+  listeners of later tasks are added at the first instance or the first `init()`.
+- `FileUplift` goes through `BaseComponent#_renderView` with an empty view, so that
+  registration, replacement of a previous instance and `dispose()` follow the same path as
+  the interface of GH-2. Its `_getConfig` checks the element before reading the markup.
+
 ## Source map
 
 | Path | Content |
 | --- | --- |
-| `js/index.esm.js` | ESM/CommonJS entry point, named exports only (today `VERSION`) |
+| `js/index.esm.js` | ESM/CommonJS entry point: `FileUplift`, `init`, `VERSION`; starts the automatic initialization |
 | `js/index.umd.js` | UMD entry point, `window.fileUplift` object |
+| `js/src/file-uplift.js` | `FileUplift` class: identity, element check, configuration, events |
+| `js/src/options.js` | Option set with defaults and types, by group and task |
+| `js/src/events.js` | Event names, "before" events, dispatch helpers |
+| `js/src/data-api.js` | `init(root)`, automatic initialization, shared listeners |
+| `js/src/base-component.js`, `js/src/dom/`, `js/src/util/` | Base code taken from Super Select (future shared package); `util/labels.js` holds the texts |
 | `js/src/version.js` | Version from `package.json` |
 | `types/` | Hand-written TypeScript declarations, copied to `dist/types/` by the build |
 | `scss/file-uplift.scss`, `.rtl.scss` | Entry points of the theme |
 | `scss/_variables.scss`, `scss/_base.scss` | Sass defaults and token fallbacks; normalization of the namespaced elements and theme attribute |
 | `scss/themes/bootstrap/` | Variant with a Bootstrap palette |
 | `build/` | JS (Rollup), CSS (Sass, PostCSS), types, banner, release, download of the originals |
-| `examples/` | Development page served by Vite, with the simulated upload routes (`mock-upload.mjs`) |
-| `tests/unit/`, `tests/browser/` | Vitest and Playwright tests |
+| `examples/` | Development page served by Vite, with the simulated upload routes (`mock-upload.mjs`); `examples/compare/` comparison with the originals (outside CI) |
+| `docs/component-contract.md` | Contract of identity, configuration, texts, events and initialization |
+| `docs/assets/` | Logo (light and dark) and cover, for the README and the future site |
+| `tests/unit/`, `tests/browser/` | Vitest tests (the `*-dom.test.js` files in jsdom) and Playwright tests (`support/` with the test page) |
 | `.github/` | CI, release with trusted publishing, Dependabot |
 
 ## Current state
 
 - Repository initialized: tooling, build, base theme, development page with simulated
   upload routes, CI and documentation.
-- Checked locally on 2026-12-17: `npm run lint`, `npm test`, `npm run build` and the
-  Playwright tests on the three engines pass.
-- The component does not exist yet; no version published. The GitHub CI is green on `main`.
+- GH-1 (foundations), on the branch `feat/1-foundations`: base code from Super Select,
+  `FileUplift` class without interface, option set of 4.4.7 and of the selected 5.x
+  features (checked, not yet used), texts in English and Italian, events, `init(root)`
+  and automatic initialization, comparison page with the originals,
+  [component contract](component-contract.md). Unit tests in Node and jsdom (new
+  devDependency, as in Super Select), Playwright tests on the three engines, coverage
+  thresholds. Checked locally on 2026-12-17: `npm run check` and `npm run test:browser:all`.
+- No version published.
+- The maintainer created on 2026-12-17 the DNS record of `file-uplift.shellrent.dev`, a CNAME
+  to `shellrent.github.io`, for the documentation site of GH-10. Logo and cover are in
+  `docs/assets/` (the cover is the version with "File uploads, elevated.").
 - The whole plan is in the issues GH-1 to GH-12, assigned to the maintainer.
 - The npm package does not exist yet: trusted publishing can only be configured on an
   existing package, so the first version is published by hand with `build/release.mjs
@@ -188,6 +225,31 @@ What the Manager does today, to cover without changing the server routes:
   (manager-shellrent#6003): the Bootstrap variant should look right with Bootstrap 5.
 - The API v3 of the Manager uses a separate upload flow (`ApiUpload`): it does not involve
   this component.
+
+## Choices to confirm (GH-1)
+
+Proposals of GH-1, not decisions yet: confirm them before building on them.
+
+- **Texts only in `labels`.** The texts of the original (`browseLabel`, `msgSizeTooLarge`,
+  `dropZoneTitle`…) are not options: they keep their names inside `labels`. The jQuery
+  adapter (GH-9) may move the top-level texts of an old configuration into `labels`.
+- **Plain texts.** The markup of the texts of 4.4.7 is removed (`<b>`, `<br>`, `<pre>`,
+  `&hellip;` → `…`); `flash` leaves `msgFileTypes`; the Italian texts left in English or
+  ungrammatical in the original are translated (`msgAjaxProgressError`, `msgFileTypes`,
+  `indicatorSuccessTitle`, `indicatorErrorTitle`, the zoom titles `toggleheader` and
+  `fullscreen`).
+- **Defaults of the options.** Empty class options, `null` icons (SVG icons of the theme),
+  `null` or empty option objects for the built-in values. Not options: `language`
+  (`locale`), `theme`, `rtl` (computed direction), `purifyHtml` (`sanitize`), the ajax
+  settings of jQuery. The options that replace `ajaxSettings` (headers, credentials,
+  method, hooks) are defined by GH-3.
+- **Cancelable events.** `fileclear`, `filereset`, `filepreremove`, `filesuccessremove`,
+  `filepreajax`, `filepreupload`, `filebatchpreupload`, `filebeforedelete`,
+  `filepredelete`: the events whose return value or abort object stops the action in the
+  original. The reason goes in `event.message`.
+- **README images** with relative paths (`docs/assets/…`), which work in the private
+  repository; Super Select uses absolute `raw.githubusercontent.com` URLs, to align when the
+  repository becomes public.
 
 ## How to maintain this documentation
 

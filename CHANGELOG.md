@@ -10,3 +10,7 @@ All notable changes to `@shellrent/file-uplift`. The format follows
 ### Added
 
 - Project setup: build, base theme, development page with simulated upload routes, tests and CI.
+- `FileUplift` class for `<input type="file">`, without interface yet: configuration from
+  JavaScript, `data-file-uplift-*` attributes and `data-file-uplift-config` with the option
+  names of bootstrap-fileinput, English and Italian texts replaceable with `labels`, events
+  named `<name>.file-uplift`, `init(root)` and automatic initialization (GH-1).

@@ -144,6 +144,10 @@ All the texts of 4.4.7 (`js/locales/en.js`, `js/locales/it.js`), included in Eng
 Italian and replaceable through the `labels` option, as in Super Select. The Manager
 passes its own texts for the ones marked.
 
+**Status: Done** for the texts of 4.4.7 (GH-1, `tests/unit/labels.test.js`): dictionaries,
+choice by `locale`, replacement with `labels` and placeholders filled as text. Each text
+is shown by the task of its part.
+
 | Texts | Manager |
 | --- | --- |
 | `browseLabel`, `dropZoneTitle` | ✓ |
@@ -195,3 +199,10 @@ In addition to the notes in the tables:
 - Zoom in a native `<dialog>` instead of the Bootstrap modal.
 - Icons as SVG of the theme, not an icon font.
 - Uploads with `XMLHttpRequest`, configured with options instead of jQuery `ajaxSettings`.
+- Texts in the `labels` option, not among the options, and chosen by `locale` instead of
+  `language`. They are plain text, without the markup of the original; `flash` is not a
+  file type; some Italian texts of the original are translated or corrected (GH-1).
+- Events with the payload as properties of the event; the "before" events are canceled
+  with `preventDefault()` and explain why in `event.message` (GH-1).
+- Class options empty by default and icon options `null`: the look comes from the
+  `file-uplift-*` classes and the SVG icons of the theme (GH-1).
