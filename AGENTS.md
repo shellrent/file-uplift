@@ -10,7 +10,7 @@ These instructions apply to the whole repository. Before making changes, read
   [bootstrap-fileinput](https://plugins.krajee.com/file-input) by Kartik Visweswaran does
   today in the Shellrent Manager (version 4.4.7), and what the Manager could use: the
   whole option set of 4.4.7, plus the features of 5.x listed in the requirements.
-- npm name (proposal): `@shellrent/file-uplift`. Project name: File Uplift.
+- npm name: `@shellrent/file-uplift`, public on npm. Project name: File Uplift.
 - Author: Tobia Zanarella. Project license: MIT.
 - Repository [github.com/shellrent/file-uplift](https://github.com/shellrent/file-uplift)
   (`git@github.com:shellrent/file-uplift.git`), private for now, default branch `main`.
@@ -91,9 +91,12 @@ Agents can and should study the original plugin to replicate its behavior faithf
   adapted to the `file-uplift` namespace, in `js/src/dom/` and `js/src/util/`, separate
   from the component logic: it is the same base code that Tick Tock Picker and Super
   Select may share in a common package.
-- **Identity:** class `FileUplift`, `NAME = 'file-uplift'`, events `<event>.file-uplift`
-  dispatched on the element, bubbling, with the payload as properties of the event; the
-  "before" events (`fileselect`, `filepreupload`, `filepredelete`, …) are cancelable.
+- **Identity:** class `FileUplift`, `NAME = 'file-uplift'`. Events keep the names of
+  bootstrap-fileinput and are dispatched as `<name>.file-uplift` (`fileuploaded.file-uplift`)
+  on the element, bubbling, with the payload as properties of the event; the "before"
+  events (`filepreupload`, `filebatchpreupload`, `filepreremove`, `filepredelete`, …) are
+  cancelable with `preventDefault()`. Modernize a name or a meaning only where needed, and
+  record it in the requirements.
   `data-file-uplift` activates the component, `data-file-uplift-*` and
   `data-file-uplift-config` (JSON) configure it. `init(root)` for content loaded later,
   automatic initialization at `DOMContentLoaded`.

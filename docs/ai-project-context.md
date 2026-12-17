@@ -28,24 +28,23 @@ Made by the maintainer when the repository was created.
 | License and author | MIT, Tobia Zanarella |
 | Way of working | Developed in vibe coding, in other sessions and environments: the rules live in `AGENTS.md` and in these documents |
 
-## Proposals to confirm
+### Decisions of 2026-12-17: identity and conventions
 
-Initial choices made when the repository was initialized. Ask the maintainer before
-building on them, then move them among the decisions with the date.
+Made by the maintainer on the proposals written when the repository was initialized.
 
-| Topic | Proposal | Alternative |
-| --- | --- | --- |
-| Package | `@shellrent/file-uplift`, public on npm in the `shellrent` organization, published with trusted publishing like Super Select; the repository becomes public at the first release | GitHub Packages, private |
-| Identity | Class `FileUplift`, `NAME = 'file-uplift'`, UMD global `window.fileUplift`, events `<event>.file-uplift` | — |
-| Event names | The names of the original without the `file` prefix where it is redundant (`select.file-uplift`, `uploaded.file-uplift`, `uploaderror.file-uplift`…), with a table of correspondences in the migration guide | The names of the original as they are (`fileuploaded.file-uplift`) |
-| Option names | Those of bootstrap-fileinput where the concept is the same (`uploadUrl`, `maxFileCount`, `allowedFileExtensions`…) | New names |
-| Upload at selection | An `autoUpload` option (what the Manager does today with an event handler) | Keep it to the application |
-| Default header | `X-Requested-With: XMLHttpRequest` sent by default, as jQuery ajax does | Only when configured |
-| Zoom | Native `<dialog>` | Optional Bootstrap modal |
-| Bootstrap variant | Palette and look of Bootstrap 5.3 (the Manager goes online with Bootstrap 5); Bootstrap 4 differences only where they matter | Bootstrap 4.6, as Super Select today |
-| jQuery adapter | Optional `./jquery` entry with the `fileUplift` plugin, as Super Select | No adapter |
-| Resumable uploads | Last phase, after the release candidate used by the Manager | In the first release |
-| Documentation site | VitePress on GitHub Pages, `file-uplift.shellrent.dev`, as Super Select | Only the README |
+| Topic | Decision |
+| --- | --- |
+| Package | `@shellrent/file-uplift`, public on npm in the `shellrent` organization, published with trusted publishing like Super Select; the repository becomes public at the first release |
+| Identity | Class `FileUplift`, `NAME = 'file-uplift'`, UMD global `window.fileUplift` |
+| Event names | **The names of bootstrap-fileinput** (`fileselect`, `filebatchselected`, `fileuploaded`, `fileuploaderror`…), dispatched as `<name>.file-uplift`, modernized only where needed: the payload is in properties of the event instead of positional jQuery arguments; the "before" events (`filepreupload`, `filebatchpreupload`, `filepreremove`, `filebeforedelete`, `filepredelete`…) are cancelable with `preventDefault()` instead of returning a value or an `abort` flag; events of parts that are replaced (the Bootstrap modal of the zoom) follow the new part. Each change of name or meaning is recorded in the requirements and in the migration guide |
+| Option names | Those of bootstrap-fileinput where the concept is the same (`uploadUrl`, `maxFileCount`, `allowedFileExtensions`…) |
+| Upload at selection | An `autoUpload` option, instead of an event handler in the application |
+| Default header | `X-Requested-With: XMLHttpRequest` sent by default, as jQuery ajax does; it can be turned off |
+| Zoom | Native `<dialog>` |
+| Bootstrap variant | Palette and look of Bootstrap 5.3; Bootstrap 4 differences only where they matter |
+| jQuery adapter | Optional `./jquery` entry with the `fileUplift` plugin, as Super Select |
+| Resumable uploads | Last phase, after the release candidate used by the Manager |
+| Documentation site | VitePress on GitHub Pages, `file-uplift.shellrent.dev`, as Super Select |
 
 ## How to port bootstrap-fileinput
 
@@ -114,7 +113,7 @@ the three libraries may share it in a common package.
   upload routes, CI and documentation.
 - Checked locally on 2026-12-17: `npm run lint`, `npm test`, `npm run build` and the
   Playwright tests on the three engines pass.
-- The component does not exist yet; no version published; the GitHub CI has not run yet.
+- The component does not exist yet; no version published. The GitHub CI is green on `main`.
 - The npm package does not exist yet: trusted publishing can only be configured on an
   existing package, so the first version is published by hand with `build/release.mjs
   --direct`, as Super Select did.
@@ -123,7 +122,7 @@ the three libraries may share it in a common package.
 
 Tasks grouped into phases, marked in the title of the issues (`[M1]`, `[M2]`…). Every task
 updates the requirements document, the tests and, when the behavior is stable, the related
-contract in `docs/`. The issues are written in groups, on request of the maintainer.
+contract in `docs/`. The issues are written in groups, on request of the maintainer; tasks 1–5 are GH-1 to GH-5.
 
 | Phase | Tasks |
 | --- | --- |
@@ -135,7 +134,7 @@ contract in `docs/`. The issues are written in groups, on request of the maintai
 
 1. **Foundations:** base code from Super Select, class `FileUplift`, configuration from JS
    and attributes, `init(root)`, labels in English and Italian, comparison page with the
-   originals. Confirm the open proposals.
+   originals.
 2. **Field and validation:** caption, browse, clear, drop zone (click and keyboard),
    multiple selection, validation of types, extensions, sizes, counts and image
    dimensions, error box, selection events.

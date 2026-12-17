@@ -9,9 +9,8 @@ the test.
 
 - **Parity of behavior, not of API.** File Uplift does not copy jQuery names and the
   `kv-*`/`file-*` classes: attributes, classes and events follow the conventions of this
-  repository (see the [project context](ai-project-context.md)). Option names stay those
-  of bootstrap-fileinput where the concept is the same, to ease migration (proposal to
-  confirm).
+  repository (see the [project context](ai-project-context.md)). Option and event names
+  stay those of bootstrap-fileinput where the concept is the same, to ease migration.
 - **Priority.** The *Manager* column marks with ✓ what the Shellrent Manager uses today
   (`FileField` and the activator in `PluginHandler`, see
   [use in the Manager](ai-project-context.md#use-in-the-manager)): these come first. The
@@ -83,7 +82,7 @@ Initial status of every row: **To do**.
 | --- | --- | --- | --- | --- | --- |
 | `uploadUrl` | Upload route; without it, the files go with the form submit | 4.4.7 | ✓ | To do | |
 | `uploadAsync` | One request per file (`true`) or one per batch | 4.4.7 | ✓ (default `true`) | To do | |
-| Upload at selection | The Manager calls `upload` on `filebatchselected` | — | ✓ | To do | Proposal: an `autoUpload` option instead of an event handler |
+| Upload at selection | The Manager calls `upload` on `filebatchselected` | — | ✓ | To do | `autoUpload` option (decision of 2026-12-17) |
 | `uploadExtraData` | Extra fields, object or function | 4.4.7 | ✓ (`setExtraData()`) | To do | |
 | `ajaxSettings`, `mergeAjaxCallbacks` | jQuery ajax settings | 4.4.7 | | To do | Replaced by `headers`, `withCredentials`, `method` and hooks |
 | `uploadUrlThumb` | Upload of a single thumbnail | 4.4.7 | | To do | |
@@ -97,7 +96,7 @@ Initial status of every row: **To do**.
 | `progressClass`, `progressCompleteClass`, `progressErrorClass`, `progressThumbClass`, `progressInfoClass`, `progressPauseClass`, `progressUploadThreshold` | Progress bars | 4.4.7 / 5.x | ✓ (default) | To do | Native `<progress>` or `role="progressbar"` |
 | Response | `{}` = success; `{ error }` = refused; `initialPreview*` in the answer updates the preview | 4.4.7 | ✓ | To do | |
 | HTTP error | Message of the server, `showAjaxErrorDetails` | 4.4.7 | ✓ (`{ message }` of the Manager) | To do | Adapter for the error message |
-| Header `X-Requested-With` | Sent by jQuery ajax | 4.4.7 | ✓ | To do | Configurable header, on by default (proposal) |
+| Header `X-Requested-With` | Sent by jQuery ajax | 4.4.7 | ✓ | To do | Sent by default, can be turned off (decision of 2026-12-17) |
 
 ## 4. Previews and zoom
 
@@ -171,8 +170,10 @@ passes its own texts for the ones marked.
 
 ## 9. Events
 
-The events of the original are listed with their names; in File Uplift they become
-`<event>.file-uplift` (names to confirm with the first task).
+The events keep the names of the original and are dispatched as `<name>.file-uplift`, with
+the payload in properties of the event and `preventDefault()` on the "before" events
+(decision of 2026-12-17). Changes of name or meaning go in the *Notes* of the tasks that
+implement them.
 
 | Events | When | Version | Manager | Status |
 | --- | --- | --- | --- | --- |

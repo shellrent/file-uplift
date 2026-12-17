@@ -1,5 +1,5 @@
-// Standalone visual variant: it does not import or require Bootstrap CSS. The palette of
-// Bootstrap 5.3 is a proposal to confirm (see docs/ai-project-context.md).
+// Standalone visual variant: it does not import or require Bootstrap CSS. Palette of
+// Bootstrap 5.3 (decision of 2026-12-17, see docs/ai-project-context.md).
 @forward "../../file-uplift" with (
   $primary: #0d6efd !default,
   $danger: #dc3545 !default,
