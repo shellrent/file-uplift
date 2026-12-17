@@ -41,36 +41,31 @@ body {
   border-radius: .375rem;
 }
 
-.demo h2[data-mode]::after {
-  font-size: .875rem;
-  font-weight: 400;
-  color: light-dark(#526079, #aab3c5);
-  content: " · modalità " attr(data-mode);
+.demo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: 1rem;
 }
 
-.demo-clip {
+.demo-grid > div {
   display: grid;
   gap: .5rem;
-  height: 5.5rem;
-  padding: .5rem;
-  overflow: hidden;
-  border: 1px dashed light-dark(#aab3c5, #6d7d9c);
+  align-content: start;
 }
 
 .demo-icon-star::before {
   content: "★";
 }
 
-dialog[open] {
-  display: grid;
-  gap: .5rem;
-  min-width: 20rem;
-  max-height: 12rem;
-  overflow: hidden;
+/* Classes of the page added by browseClass and removeClass. */
+.demo-button {
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .03em;
 }
 
-/* An application class of tagClass changes the tokens of its tags. */
-.demo-tag-accent {
-  --super-select-tag-color: light-dark(#052c65, #cfe2ff);
-  --super-select-tag-bg: light-dark(#cfe2ff, #052c65);
+.demo-button-accent {
+  --file-uplift-browse-bg: #1b9e3e;
+  --file-uplift-browse-border-color: #1b9e3e;
+  --file-uplift-browse-hover-bg: #167c31;
 }

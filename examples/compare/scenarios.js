@@ -54,3 +54,10 @@ export const versionFromLocation = () => {
   const version = new URLSearchParams(location.search).get('version')
   return Object.hasOwn(versions, version) ? version : DEFAULT_VERSION
 }
+
+// The events written under each field, the same on both sides; the last lines stay.
+export const LOGGED_EVENTS = ['fileselect', 'filebatchselected', 'fileerror', 'filefoldererror', 'fileuploaded', 'fileuploaderror']
+
+export const appendLog = (log, line) => {
+  log.textContent = [...log.textContent.split('\n').filter(Boolean), line].slice(-4).join('\n')
+}

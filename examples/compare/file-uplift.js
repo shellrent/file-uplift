@@ -1,6 +1,6 @@
 import '../../scss/themes/bootstrap/bootstrap.scss'
 import { FileUplift, init } from '../../js/index.esm.js'
-import { fields } from './scenarios.js'
+import { appendLog, fields, LOGGED_EVENTS } from './scenarios.js'
 
 const root = document.querySelector('[data-frame]')
 
@@ -14,14 +14,25 @@ const fieldMarkup = ({ id, name, multiple, label, options, autoUpload }) => {
 }
 
 root.innerHTML = `<form class="frame-fields">${fields.map(fieldMarkup).join('')}</form>
-  <p class="frame-note">The interface, validation and uploads come with GH-2 and GH-3: for now each field is the native
-  control, and below it the options the instance has read from the markup.</p>`
+  <p class="frame-note">Field, selection and validation (GH-2) are in place; the uploads come with GH-3 and the
+  previews with GH-6. Below each field, the events as on the side of the original.</p>`
+
+const describe = (name, event) => ({
+  fileselect: () => `${event.numFiles}, ${event.label}`,
+  filebatchselected: () => `${event.files.length} file(s)`,
+  fileuploaded: () => `file ${event.index}, response ${JSON.stringify(event.response)}`
+}[name]?.() ?? event.message)
 
 // The fields are added after the automatic initialization of the document: init() does it.
 init(root)
 for (const { id } of fields) {
-  const instance = FileUplift.getInstance(`#${id}`)
-  const options = Object.fromEntries(Object.entries(instance?._config ?? {})
-    .filter(([name, value]) => JSON.stringify(value) !== JSON.stringify(FileUplift.Default[name])))
-  root.querySelector(`[data-log="${id}"]`).textContent = instance ? JSON.stringify(options) : 'no instance'
+  const input = root.querySelector(`#${id}`)
+  const log = root.querySelector(`[data-log="${id}"]`)
+  if (!FileUplift.getInstance(input)) {
+    log.textContent = 'no instance'
+    continue
+  }
+  for (const name of LOGGED_EVENTS) {
+    input.addEventListener(FileUplift.eventName(name), event => appendLog(log, `${name}: ${describe(name, event)}`))
+  }
 }
