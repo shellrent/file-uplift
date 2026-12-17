@@ -3,6 +3,7 @@
 // Importing this module only records the component; the shared listeners are added with
 // the first instance or the first init(), and the markup is initialized by init() or by
 // startAutoInit().
+import { guardDrop } from './field/drop.js'
 
 const ATTRIBUTE = 'data-file-uplift'
 const NO_AUTO_INIT_ATTRIBUTE = 'data-file-uplift-no-auto-init'
@@ -10,9 +11,12 @@ const NO_AUTO_INIT_ATTRIBUTE = 'data-file-uplift-no-auto-init'
 let component = null
 let listening = false
 // The listeners on document and window shared by every instance, as [target, event,
-// handler]. None is needed yet: the tasks that need one (the drop zone of GH-2, for
-// example) add it here, so that it is registered once and never at import.
-const sharedListeners = []
+// handler], registered once and never at import. The guard of the drop zones (GH-2) acts
+// only while a zone exists.
+const sharedListeners = [
+  [() => document, 'dragover', guardDrop],
+  [() => document, 'drop', guardDrop]
+]
 
 /** Records the component created by the markup with `data-file-uplift`. */
 export const registerComponent = Component => {
