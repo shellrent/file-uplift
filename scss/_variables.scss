@@ -2,6 +2,7 @@
 // Every configurable default ends with !default. Component variables (field, drop zone,
 // file list, progress, previews) are added by the task that introduces the component,
 // together with the CSS that uses them: a variable without CSS is not a supported option.
+// The variables of the field come with GH-2; GH-5 completes the theme.
 $prefix: "file-uplift-";
 
 // Palette. Semantic tokens are inheritable CSS inputs with standalone fallbacks.
@@ -25,3 +26,64 @@ $focus-ring-box-shadow: 0 0 0 var(--#{$prefix}focus-ring-width, .25rem) var(--#{
 
 // Features.
 $enable-rtl: false !default;
+
+// SVG icons need these characters escaped in data URIs (functions/escape-svg).
+$escaped-characters: (("<", "%3c"), (">", "%3e"), ("#", "%23"), ("(", "%28"), (")", "%29")) !default;
+
+// Form field, shared by the parts that look like a field.
+$input-padding-y: .375rem !default;
+$input-padding-x: .75rem !default;
+$input-color: $body-color !default;
+$input-bg: $body-bg !default;
+$input-border-width: 1px !default;
+$input-border-color: $border-color !default;
+$input-placeholder-color: $secondary-color !default;
+$input-disabled-bg: var(--#{$prefix}disabled-bg, light-dark(#e7eaee, #323a49)) !default;
+$input-transition: border-color .15s ease-in-out, box-shadow .15s ease-in-out !default;
+
+// Field (GH-2), each value also a custom property on the host (`--file-uplift-<name>`,
+// _field.scss): the caption and the buttons in a row, as the input group of the original,
+// above them the preview area with the drop zone, and the error box.
+$field-gap: .5rem !default;
+$icon-size: 1em !default;
+$button-gap: .375rem !default;
+$button-padding-y: $input-padding-y !default;
+$button-padding-x: $input-padding-x !default;
+$button-color: $body-color !default;
+$button-bg: light-dark(#f3f4f7, #2a303d) !default;
+$button-border-color: $border-color !default;
+$button-hover-bg: light-dark(#e7eaee, #323a49) !default;
+$button-disabled-opacity: .65 !default;
+$browse-color: $white !default;
+$browse-bg: var(--#{$prefix}primary, #{$primary}) !default;
+$browse-border-color: $browse-bg !default;
+$browse-hover-bg: color-mix(in srgb, var(--#{$prefix}primary, #{$primary}) 85%, #000) !default;
+$caption-invalid-border-color: var(--#{$prefix}danger, #{$danger}) !default;
+$caption-error-color: var(--#{$prefix}danger, #{$danger}) !default;
+$preview-padding: .5rem !default;
+$preview-border-color: $border-color !default;
+$preview-border-radius: $border-radius !default;
+$drop-zone-min-height: 10rem !default;
+$drop-zone-padding: 1rem !default;
+$drop-zone-border-width: 1px !default;
+$drop-zone-border-color: $secondary-color !default;
+$drop-zone-border-radius: $border-radius !default;
+$drop-zone-title-color: $secondary-color !default;
+$drop-zone-title-font-size: 1.5em !default;
+$drop-zone-click-title-font-size: .65em !default;
+$drop-zone-highlight-border-color: var(--#{$prefix}primary, #{$primary}) !default;
+$drop-zone-highlight-bg: color-mix(in srgb, var(--#{$prefix}primary, #{$primary}) 8%, transparent) !default;
+$error-padding-y: .75rem !default;
+$error-padding-x: 1rem !default;
+$error-color: light-dark(#58151c, #ea868f) !default;
+$error-bg: light-dark(#f8d7da, #2c0b0e) !default;
+$error-border-color: light-dark(#f1aeb5, #842029) !default;
+$error-border-radius: $border-radius !default;
+$error-close-size: .75rem !default;
+
+// Icons of the field, painted with the color of the text.
+$browse-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='#000' d='M1 3.5A1.5 1.5 0 0 1 2.5 2h3.6l1.5 1.5h5.9A1.5 1.5 0 0 1 15 5v7.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 12.5z'/></svg>") !default;
+$remove-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='#000' d='M5.5 1h5l.5 1H14v1.5H2V2h3zM3 5h10l-.8 9.1a1 1 0 0 1-1 .9H4.8a1 1 0 0 1-1-.9z'/></svg>") !default;
+$file-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='#000' d='M3 1h6l4 4v9a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1z'/></svg>") !default;
+$error-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='#000' fill-rule='evenodd' d='M8 1a7 7 0 1 1 0 14A7 7 0 0 1 8 1zm-.9 3h1.8l-.3 5.5H7.4zM8 10.6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z'/></svg>") !default;
+$close-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='#000' d='M3.2 2.1 8 6.9l4.8-4.8 1.1 1.1L9.1 8l4.8 4.8-1.1 1.1L8 9.1l-4.8 4.8-1.1-1.1L6.9 8 2.1 3.2z'/></svg>") !default;

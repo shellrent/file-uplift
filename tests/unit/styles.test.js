@@ -35,6 +35,13 @@ describe('standalone styles', () => {
     })
   }
 
+  it('declares no custom property in terms of itself', () => {
+    const root = postcss.parse(sass.compile(fileURLToPath(new URL(entries[0], directory))).css)
+    root.walkDecls(/^--/, declaration => {
+      expect(declaration.value, declaration.prop).not.toMatch(new RegExp(`var\\(${declaration.prop}[,)]`))
+    })
+  })
+
   it('allows Sass configuration of the defaults', () => {
     const result = sass.compileString('@use "file-uplift" with ($primary: #125a42, $line-height: 1.25);', {
       loadPaths: [fileURLToPath(directory)]
