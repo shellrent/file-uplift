@@ -1,2 +1,311 @@
 /** Package version, taken from package.json at build time. */
 export declare const VERSION: string
+
+/**
+ * Interface texts: those of bootstrap-fileinput 4.4.7, as plain text, in English and
+ * Italian. Placeholders such as `{name}`, `{size}`, `{n}` and `{files}` are filled as text.
+ */
+export interface FileUpliftLabels {
+  fileSingle: string
+  filePlural: string
+  browseLabel: string
+  removeLabel: string
+  removeTitle: string
+  cancelLabel: string
+  cancelTitle: string
+  uploadLabel: string
+  uploadTitle: string
+  msgNo: string
+  msgNoFilesSelected: string
+  msgCancelled: string
+  msgPlaceholder: string
+  msgZoomModalHeading: string
+  msgFileRequired: string
+  msgSizeTooSmall: string
+  msgSizeTooLarge: string
+  msgFilesTooLess: string
+  msgFilesTooMany: string
+  msgFileNotFound: string
+  msgFileSecured: string
+  msgFileNotReadable: string
+  msgFilePreviewAborted: string
+  msgFilePreviewError: string
+  msgInvalidFileName: string
+  msgInvalidFileType: string
+  msgInvalidFileExtension: string
+  msgFileTypes: {
+    image: string
+    html: string
+    text: string
+    video: string
+    audio: string
+    pdf: string
+    object: string
+  }
+  msgUploadAborted: string
+  msgUploadThreshold: string
+  msgUploadBegin: string
+  msgUploadEnd: string
+  msgUploadEmpty: string
+  msgUploadError: string
+  msgValidationError: string
+  msgLoading: string
+  msgProgress: string
+  msgSelected: string
+  msgFoldersNotAllowed: string
+  msgImageWidthSmall: string
+  msgImageHeightSmall: string
+  msgImageWidthLarge: string
+  msgImageHeightLarge: string
+  msgImageResizeError: string
+  msgImageResizeException: string
+  msgAjaxError: string
+  msgAjaxProgressError: string
+  ajaxOperations: {
+    deleteThumb: string
+    uploadThumb: string
+    uploadBatch: string
+    uploadExtra: string
+  }
+  dropZoneTitle: string
+  dropZoneClickTitle: string
+  fileActionSettings: {
+    removeTitle: string
+    uploadTitle: string
+    uploadRetryTitle: string
+    downloadTitle: string
+    zoomTitle: string
+    dragTitle: string
+    indicatorNewTitle: string
+    indicatorSuccessTitle: string
+    indicatorErrorTitle: string
+    indicatorLoadingTitle: string
+  }
+  previewZoomButtonTitles: {
+    prev: string
+    next: string
+    toggleheader: string
+    fullscreen: string
+    borderless: string
+    close: string
+  }
+}
+
+/** Replacements for some labels; the groups are replaced key by key. */
+export type FileUpliftLabelOverrides = {
+  [Key in keyof FileUpliftLabels]?: FileUpliftLabels[Key] extends string ? string : Partial<FileUpliftLabels[Key]>
+}
+
+/**
+ * Options: the names of bootstrap-fileinput where the concept is the same. Each group
+ * takes effect with the task in its comment; until then the option is only type-checked.
+ */
+export interface FileUpliftOptions {
+  // Field and layout (GH-2, GH-5).
+  showCaption?: boolean
+  showBrowse?: boolean
+  showPreview?: boolean
+  showRemove?: boolean
+  showUpload?: boolean
+  showCancel?: boolean
+  showClose?: boolean
+  showPause?: null | boolean
+  showUploadedThumbs?: boolean
+  showUploadStats?: boolean
+  showDescriptionClose?: boolean
+  browseOnZoneClick?: boolean
+  dropZoneEnabled?: boolean
+  dropZoneTitleClass?: string
+  mainClass?: string
+  captionClass?: string
+  previewClass?: string
+  frameClass?: string
+  buttonLabelClass?: string
+  inputGroupClass?: string
+  browseClass?: string
+  browseIcon?: null | string
+  removeClass?: string
+  removeIcon?: null | string
+  cancelClass?: string
+  cancelIcon?: null | string
+  uploadClass?: string
+  uploadIcon?: null | string
+  pauseClass?: string
+  pauseIcon?: null | string
+  mainTemplate?: null | string
+  layoutTemplates?: Record<string, unknown>
+  customLayoutTags?: Record<string, unknown>
+  elCaptionContainer?: null | string | Element
+  elCaptionText?: null | string | Element
+  elPreviewContainer?: null | string | Element
+  elPreviewImage?: null | string | Element
+  elPreviewStatus?: null | string | Element
+  elErrorContainer?: null | string | Element
+  initialCaption?: string
+  focusCaptionOnBrowse?: boolean
+  focusCaptionOnClear?: boolean
+  tabIndexConfig?: null | Record<string, unknown>
+  // Selection and validation (GH-2).
+  autoReplace?: boolean
+  required?: boolean
+  minFileCount?: number
+  maxFileCount?: number
+  maxTotalFileCount?: number
+  validateInitialCount?: boolean
+  minFileSize?: number
+  maxFileSize?: number
+  maxMultipleFileSize?: number
+  bytesToKB?: number
+  fileSizeGetter?: null | ((...args: any[]) => unknown)
+  allowedFileTypes?: string[] | null
+  allowedFileExtensions?: string[] | null
+  fileTypeSettings?: null | Record<string, unknown>
+  minImageWidth?: null | number
+  minImageHeight?: null | number
+  maxImageWidth?: null | number
+  maxImageHeight?: null | number
+  slugCallback?: null | ((...args: any[]) => unknown)
+  generateFileId?: null | ((...args: any[]) => unknown)
+  textEncoding?: string
+  msgErrorClass?: string
+  msgValidationErrorClass?: string
+  msgValidationErrorIcon?: null | string
+  errorCloseButton?: null | string
+  // Upload (GH-3); parallel and resumable uploads (GH-12).
+  uploadUrl?: null | string
+  uploadUrlThumb?: null | string
+  uploadAsync?: boolean
+  autoUpload?: boolean
+  uploadExtraData?: Record<string, unknown> | (() => Record<string, unknown>)
+  uploadParamNames?: null | Record<string, unknown>
+  encodeUrl?: boolean
+  showAjaxErrorDetails?: boolean
+  retryErrorUploads?: boolean
+  removeFromPreviewOnError?: boolean
+  preProcessUpload?: null | ((...args: any[]) => unknown)
+  progressClass?: string
+  progressCompleteClass?: string
+  progressErrorClass?: string
+  progressThumbClass?: string
+  progressInfoClass?: string
+  progressPauseClass?: string
+  progressUploadThreshold?: number | boolean
+  maxAjaxThreads?: number
+  queueDelay?: number
+  processDelay?: number
+  progressDelay?: number
+  bitrateUpdateDelay?: number
+  enableResumableUpload?: boolean
+  resumableUploadOptions?: null | Record<string, unknown>
+  // Previews and zoom (GH-6).
+  allowedPreviewTypes?: string[] | false | null
+  allowedPreviewMimeTypes?: string[] | null
+  allowedPreviewExtensions?: string[] | null
+  disabledPreviewTypes?: string[] | null
+  disabledPreviewExtensions?: string[] | null
+  disabledPreviewMimeTypes?: string[] | null
+  alwaysPreviewFileExtensions?: string[]
+  previewFileType?: string
+  previewFileIcon?: null | string
+  previewFileIconClass?: string
+  previewFileIconSettings?: Record<string, unknown>
+  previewFileExtSettings?: Record<string, unknown>
+  preferIconicPreview?: boolean
+  preferIconicZoomPreview?: boolean
+  previewSettings?: null | Record<string, unknown>
+  previewSettingsSmall?: null | Record<string, unknown>
+  previewZoomSettings?: null | Record<string, unknown>
+  previewTemplates?: Record<string, unknown>
+  previewContentTemplates?: Record<string, unknown>
+  previewMarkupTags?: null | Record<string, unknown>
+  previewThumbTags?: Record<string, unknown>
+  customPreviewTags?: Record<string, unknown>
+  maxFilePreviewSize?: number
+  defaultPreviewContent?: null | string
+  hideThumbnailContent?: boolean
+  fileActionSettings?: Record<string, unknown>
+  otherActionButtons?: string
+  previewZoomButtonClasses?: Record<string, unknown>
+  previewZoomButtonIcons?: Record<string, unknown>
+  zoomModalHeight?: number
+  sanitizeZoomCache?: null | ((...args: any[]) => unknown)
+  reversePreviewOrder?: boolean
+  usePdfRenderer?: null | boolean | ((...args: any[]) => unknown)
+  pdfRendererUrl?: string
+  pdfRendererTemplate?: null | string
+  // Initial preview and delete (GH-7).
+  initialPreview?: string | string[]
+  initialPreviewAsData?: boolean
+  initialPreviewFileType?: string
+  initialPreviewConfig?: unknown[]
+  initialPreviewThumbTags?: unknown[]
+  initialPreviewDelimiter?: string
+  initialPreviewDownloadUrl?: string
+  initialPreviewShowDelete?: boolean
+  overwriteInitial?: boolean
+  deleteUrl?: string
+  deleteExtraData?: Record<string, unknown> | (() => Record<string, unknown>)
+  // Images (GH-8).
+  resizeImage?: boolean
+  resizePreference?: string
+  resizeQuality?: number
+  resizeDefaultImageType?: string
+  resizeIfSizeMoreThan?: number
+  autoOrientImage?: boolean
+  autoOrientImageInitial?: boolean
+  rotatableFileExtensions?: string[]
+  showExifErrorLog?: boolean
+  // Texts and sanitizer.
+  locale?: string
+  labels?: FileUpliftLabelOverrides
+  sanitize?: boolean
+  sanitizeFn?: ((html: string) => string) | null
+  allowList?: Record<string, Array<string | RegExp>>
+}
+
+/** The events, dispatched on the input as `<name>.file-uplift`. */
+export type FileUpliftEventName = 'filebrowse' | 'fileselect' | 'fileselectnone' | 'filebatchselected' | 'fileclear' | 'filecleared' | 'filereset' | 'filepreremove' | 'fileremoved' | 'filesuccessremove' | 'fileloaded' | 'fileimageloaded' | 'fileimagesloaded' | 'fileimageloaderror' | 'fileimageresized' | 'fileimagesresized' | 'fileimageresizeerror' | 'fileimageresizeexception' | 'fileimageoriented' | 'filepreajax' | 'filepreupload' | 'fileuploaded' | 'filebatchpreupload' | 'filebatchuploadsuccess' | 'filebatchuploadcomplete' | 'fileerror' | 'fileuploaderror' | 'filebatchuploaderror' | 'filefoldererror' | 'filecustomerror' | 'filebeforedelete' | 'filepredelete' | 'filedeleted' | 'filedeleteerror' | 'filelock' | 'fileunlock' | 'filedisabled' | 'fileenabled' | 'filesorted' | 'filezoom'
+
+/** The events that a handler can cancel with `preventDefault()`. */
+export type FileUpliftBeforeEventName = 'fileclear' | 'filereset' | 'filepreremove' | 'filesuccessremove' | 'filepreajax' | 'filepreupload' | 'filebatchpreupload' | 'filebeforedelete' | 'filepredelete'
+
+/**
+ * A File Uplift event: a bubbling, cancelable `Event` with the payload as properties. In
+ * a "before" event a handler that calls `preventDefault()` can explain why in `message`.
+ */
+export interface FileUpliftEvent extends Event {
+  message?: string | null
+  [property: string]: unknown
+}
+
+export declare class FileUplift {
+  constructor(element: HTMLInputElement | string, config?: FileUpliftOptions)
+  static readonly NAME: 'file-uplift'
+  static readonly DATA_KEY: 'file-uplift'
+  static readonly EVENT_KEY: '.file-uplift'
+  static readonly VERSION: string
+  static readonly Default: Readonly<Required<FileUpliftOptions>>
+  static readonly DefaultType: Readonly<Record<keyof FileUpliftOptions, string>>
+  static readonly EVENTS: readonly FileUpliftEventName[]
+  static readonly BEFORE_EVENTS: readonly FileUpliftBeforeEventName[]
+  static eventName<Name extends string>(name: Name): `${Name}.file-uplift`
+  static getInstance(element: Element | string | null): FileUplift | null
+  static getOrCreateInstance(element: Element | string, config?: FileUpliftOptions): FileUplift
+  dispose(): void
+}
+
+/**
+ * Creates the missing instances for the elements with `data-file-uplift` inside root
+ * (root included). Calling it again creates no duplicates.
+ */
+export declare function init(root?: Document | Element | DocumentFragment): void
+
+/** The events with their `.file-uplift` suffix. */
+export type FileUpliftEventMap = {
+  [Name in FileUpliftEventName as `${Name}.file-uplift`]: FileUpliftEvent
+}
+
+declare global {
+  /** Types the event of `addEventListener(FileUplift.eventName('fileuploaded'), …)`. */
+  interface HTMLElementEventMap extends FileUpliftEventMap {}
+}
