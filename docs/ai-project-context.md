@@ -114,7 +114,7 @@ the three libraries may share it in a common package.
 - Checked locally on 2026-12-17: `npm run lint`, `npm test`, `npm run build` and the
   Playwright tests on the three engines pass.
 - The component does not exist yet; no version published. The GitHub CI is green on `main`.
-- Issues written: GH-1 to GH-5 (phase M1), assigned to the maintainer.
+- The whole plan is in the issues GH-1 to GH-12, assigned to the maintainer.
 - The npm package does not exist yet: trusted publishing can only be configured on an
   existing package, so the first version is published by hand with `build/release.mjs
   --direct`, as Super Select did.
@@ -123,7 +123,7 @@ the three libraries may share it in a common package.
 
 Tasks grouped into phases, marked in the title of the issues (`[M1]`, `[M2]`…). Every task
 updates the requirements document, the tests and, when the behavior is stable, the related
-contract in `docs/`. The issues are written in groups, on request of the maintainer; tasks 1–5 are GH-1 to GH-5.
+contract in `docs/`. The issues are written in groups, on request of the maintainer; every task has its issue, GH-1 to GH-12.
 
 | Phase | Tasks |
 | --- | --- |
@@ -148,18 +148,18 @@ contract in `docs/`. The issues are written in groups, on request of the maintai
 5. [GH-5](https://github.com/shellrent/file-uplift/issues/5) **Theme:** Sass variables and tokens of every part, Bootstrap variant (look of
    Bootstrap 5, checked also in a Bootstrap 4 page), light and dark, RTL, sizes, forced
    colors, axe.
-6. **Previews and zoom:** thumbnails of images, text, PDF, audio, video and other files,
+6. [GH-6](https://github.com/shellrent/file-uplift/issues/6) **Previews and zoom:** thumbnails of images, text, PDF, audio, video and other files,
    icons by extension, action buttons of each file, zoom in a `<dialog>`, limits on size
    and types, sorting.
-7. **Initial preview and delete:** files already on the server, download, delete with
+7. [GH-7](https://github.com/shellrent/file-uplift/issues/7) **Initial preview and delete:** files already on the server, download, delete with
    `deleteUrl`, `overwriteInitial`, preview updated by the upload response.
-8. **Images:** resize before the upload and EXIF orientation.
-9. **jQuery adapter and migration guide:** `fileUplift` plugin, event bridge, tests with
+8. [GH-8](https://github.com/shellrent/file-uplift/issues/8) **Images:** resize before the upload and EXIF orientation.
+9. [GH-9](https://github.com/shellrent/file-uplift/issues/9) **jQuery adapter and migration guide:** `fileUplift` plugin, event bridge, tests with
    jQuery 3.7 and 4, `docs/migration.md` (public) and `docs/manager-migration.md` (internal).
-10. **Distribution:** types, installed package, integration examples (ESM, UMD concatenated
+10. [GH-10](https://github.com/shellrent/file-uplift/issues/10) **Distribution:** types, installed package, integration examples (ESM, UMD concatenated
     in a vendor file, jQuery, Alpine, Next.js), documentation site, changelog.
-11. **First release candidate and adoption in the Manager** (manager-shellrent#6020).
-12. **Later:** resumable uploads with pause and resume, parallel uploads (`maxAjaxThreads`),
+11. [GH-11](https://github.com/shellrent/file-uplift/issues/11) **First release candidate and adoption in the Manager** (manager-shellrent#6020).
+12. [GH-12](https://github.com/shellrent/file-uplift/issues/12) **Later:** resumable uploads with pause and resume, parallel uploads (`maxAjaxThreads`),
     upload statistics (5.x).
 
 ## Use in the Manager
