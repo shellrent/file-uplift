@@ -114,6 +114,7 @@ the three libraries may share it in a common package.
 - Checked locally on 2026-12-17: `npm run lint`, `npm test`, `npm run build` and the
   Playwright tests on the three engines pass.
 - The component does not exist yet; no version published. The GitHub CI is green on `main`.
+- Issues written: GH-1 to GH-5 (phase M1), assigned to the maintainer.
 - The npm package does not exist yet: trusted publishing can only be configured on an
   existing package, so the first version is published by hand with `build/release.mjs
   --direct`, as Super Select did.
@@ -132,19 +133,19 @@ contract in `docs/`. The issues are written in groups, on request of the maintai
 | M4 Release candidate and Manager | 11 |
 | M5 Later | 12 |
 
-1. **Foundations:** base code from Super Select, class `FileUplift`, configuration from JS
+1. [GH-1](https://github.com/shellrent/file-uplift/issues/1) **Foundations:** base code from Super Select, class `FileUplift`, configuration from JS
    and attributes, `init(root)`, labels in English and Italian, comparison page with the
    originals.
-2. **Field and validation:** caption, browse, clear, drop zone (click and keyboard),
+2. [GH-2](https://github.com/shellrent/file-uplift/issues/2) **Field and validation:** caption, browse, clear, drop zone (click and keyboard),
    multiple selection, validation of types, extensions, sizes, counts and image
    dimensions, error box, selection events.
-3. **Upload engine:** `XMLHttpRequest` with progress per file and in total, asynchronous
+3. [GH-3](https://github.com/shellrent/file-uplift/issues/3) **Upload engine:** `XMLHttpRequest` with progress per file and in total, asynchronous
    and batch modes, extra data, headers, response adapters (`{}`, `{ error }`, HTTP errors
    with a message), cancel, retry, lock during the upload, upload at selection, events.
-4. **Form and lifecycle:** upload at form submit through `DataTransfer`, reset, `required`,
+4. [GH-4](https://github.com/shellrent/file-uplift/issues/4) **Form and lifecycle:** upload at form submit through `DataTransfer`, reset, `required`,
    `disabled`, `label for`, methods (`clear`, `reset`, `refresh`, `enable`, `disable`, file
    stack), `dispose` without leftovers, content loaded later.
-5. **Theme:** Sass variables and tokens of every part, Bootstrap variant (look of
+5. [GH-5](https://github.com/shellrent/file-uplift/issues/5) **Theme:** Sass variables and tokens of every part, Bootstrap variant (look of
    Bootstrap 5, checked also in a Bootstrap 4 page), light and dark, RTL, sizes, forced
    colors, axe.
 6. **Previews and zoom:** thumbnails of images, text, PDF, audio, video and other files,
