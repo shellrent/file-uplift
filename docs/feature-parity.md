@@ -1,0 +1,196 @@
+# Requirements: parity with bootstrap-fileinput
+
+Internal document. It lists everything File Uplift must do, taken from the sources and
+the documentation of bootstrap-fileinput (`npm run originals` downloads them into
+`.cache/originals/`): version **4.4.7**, the one in the Shellrent Manager, and the
+additions of **5.5.4**. It is the checklist of the tasks: a row moves from **To do** to
+**Done** only when the feature is implemented and covered by a test, with a reference to
+the test.
+
+- **Parity of behavior, not of API.** File Uplift does not copy jQuery names and the
+  `kv-*`/`file-*` classes: attributes, classes and events follow the conventions of this
+  repository (see the [project context](ai-project-context.md)). Option names stay those
+  of bootstrap-fileinput where the concept is the same, to ease migration (proposal to
+  confirm).
+- **Priority.** The *Manager* column marks with ✓ what the Shellrent Manager uses today
+  (`FileField` and the activator in `PluginHandler`, see
+  [use in the Manager](ai-project-context.md#use-in-the-manager)): these come first. The
+  other 4.4.7 rows are part of the goal anyway, because the Manager could use them. The
+  *5.x* rows are planned as indicated in the *Version* column.
+- **Intended differences:** *Notes* column, and the final section.
+
+Initial status of every row: **To do**.
+
+## 1. Field and layout
+
+| Option | Behavior | Version | Manager | Status | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `showCaption` | Caption with the names of the selected files | 4.4.7 | ✓ | To do | |
+| `showBrowse` | Browse button | 4.4.7 | ✓ | To do | |
+| `showPreview` | Preview area | 4.4.7 | ✓ (`false`) | To do | |
+| `showRemove` | Button that clears the selection | 4.4.7 | ✓ (`false`) | To do | |
+| `showUpload` | Button that starts the upload | 4.4.7 | ✓ (`false`) | To do | The Manager uploads at selection |
+| `showCancel` | Button that aborts the upload | 4.4.7 | | To do | |
+| `showClose` | Close icon of the preview | 4.4.7 | | To do | |
+| `showUploadedThumbs` | Keeps the thumbnails of uploaded files | 4.4.7 | ✓ (`false`) | To do | |
+| `showPause` | Pause button (resumable uploads) | 5.x | | To do | With resumable uploads |
+| `showUploadStats` | Speed and remaining time during the upload | 5.x | | To do | |
+| `showDescriptionClose` | Close button of the description of the error | 5.x | | To do | |
+| `browseOnZoneClick` | Clicking the drop zone opens the file dialog | 4.4.7 | | To do | Also from the keyboard |
+| `dropZoneEnabled` | Drop zone in the preview area | 4.4.7 | ✓ (`setDropArea()`) | To do | |
+| `dropZoneTitle`, `dropZoneClickTitle` | Texts of the drop zone | 4.4.7 | ✓ | To do | In the labels |
+| `mainClass`, `captionClass`, `previewClass`, `frameClass`, `buttonLabelClass`, `inputGroupClass` (5.x) | Extra classes of the parts | 4.4.7 / 5.x | | To do | Added to the `file-uplift-*` classes |
+| `browseClass`, `browseIcon`, `browseLabel` | Browse button | 4.4.7 | ✓ (`btn btn-default` or `btn btn-primary`, folder icon) | To do | Icon as SVG or markup from the sanitizer |
+| `removeClass`, `removeIcon`, `removeLabel`, `removeTitle` | Clear button | 4.4.7 | | To do | |
+| `uploadClass`, `uploadIcon`, `uploadLabel`, `uploadTitle` | Upload button | 4.4.7 | | To do | |
+| `cancelClass`, `cancelIcon`, `cancelLabel`, `cancelTitle` | Cancel button | 4.4.7 | | To do | |
+| `pauseClass`, `pauseIcon` | Pause button | 5.x | | To do | |
+| `mainTemplate`, `layoutTemplates`, `customLayoutTags` | Markup of the parts | 4.4.7 | | To do | Templates pass through the sanitizer |
+| `elCaptionContainer`, `elCaptionText`, `elPreviewContainer`, `elPreviewImage`, `elPreviewStatus`, `elErrorContainer` | Parts placed in host elements | 4.4.7 | | To do | |
+| `initialCaption` | Caption before any selection | 4.4.7 | | To do | |
+| `msgPlaceholder` | Placeholder of the caption | 4.4.7 | | To do | `placeholder` of the input in the Manager |
+| `theme` | Theme of the original (icons) | 4.4.7 | | To do | Replaced by the Sass theme and SVG icons |
+| `rtl` | Right-to-left layout | 4.4.7 | | To do | From the computed direction, as in Super Select |
+| `focusCaptionOnBrowse`, `focusCaptionOnClear`, `tabIndexConfig` | Focus management | 5.x | | To do | |
+
+## 2. Selection and validation
+
+| Option | Behavior | Version | Manager | Status | Notes |
+| --- | --- | --- | --- | --- | --- |
+| Multiple selection | `multiple` on the input | 4.4.7 | ✓ (`setMultiUpload()`) | To do | |
+| `maxFileCount`, `minFileCount` | Number of files | 4.4.7 | ✓ (`setMaxFiles()`) | To do | |
+| `maxTotalFileCount` | Total files, initial ones included | 5.x | | To do | |
+| `validateInitialCount` | Counts the files of the initial preview | 4.4.7 | | To do | |
+| `maxFileSize`, `minFileSize` | Size in KB | 4.4.7 | ✓ (`setMaxFileSize()`) | To do | |
+| `maxMultipleFileSize` | Total size of a selection | 5.x | | To do | |
+| `bytesToKB` | Unit of the sizes | 5.x | | To do | |
+| `fileSizeGetter` | Formatting of the sizes | 4.4.7 | | To do | With `Intl.NumberFormat` |
+| `allowedFileTypes` | Allowed types: `image`, `html`, `text`, `video`, `audio`, `flash`, `object` | 4.4.7 | | To do | `flash` dropped |
+| `allowedFileExtensions` | Allowed extensions | 4.4.7 | ✓ (`setFileExtensions()`) | To do | Also sets `accept` on the input |
+| `fileTypeSettings` | Rules that recognize a type | 4.4.7 | | To do | |
+| `maxImageWidth`, `maxImageHeight`, `minImageWidth`, `minImageHeight` | Image dimensions | 4.4.7 | | To do | |
+| `required` | At least one file | 4.4.7 | | To do | Also from the `required` attribute |
+| `autoReplace` | A new selection replaces the old one when the maximum is reached | 4.4.7 | | To do | |
+| Folders | Dropping a folder is refused (`msgFoldersNotAllowed`) | 4.4.7 | | To do | |
+| `slugCallback` | Cleans the file name for display | 4.4.7 | | To do | |
+| `generateFileId` | Identifier of each file | 4.4.7 | | To do | |
+| `textEncoding` | Encoding of the text previews | 4.4.7 | | To do | |
+| `msgErrorClass`, `msgValidationErrorClass`, `msgValidationErrorIcon`, `errorCloseButton` | Error box | 4.4.7 | ✓ (`alert alert-danger dark`) | To do | Error box of the theme, extra classes from the option |
+
+## 3. Upload
+
+| Option | Behavior | Version | Manager | Status | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `uploadUrl` | Upload route; without it, the files go with the form submit | 4.4.7 | ✓ | To do | |
+| `uploadAsync` | One request per file (`true`) or one per batch | 4.4.7 | ✓ (default `true`) | To do | |
+| Upload at selection | The Manager calls `upload` on `filebatchselected` | — | ✓ | To do | Proposal: an `autoUpload` option instead of an event handler |
+| `uploadExtraData` | Extra fields, object or function | 4.4.7 | ✓ (`setExtraData()`) | To do | |
+| `ajaxSettings`, `mergeAjaxCallbacks` | jQuery ajax settings | 4.4.7 | | To do | Replaced by `headers`, `withCredentials`, `method` and hooks |
+| `uploadUrlThumb` | Upload of a single thumbnail | 4.4.7 | | To do | |
+| `uploadParamNames` | Names of the request fields | 5.x | | To do | |
+| `encodeUrl` | URL encoding | 5.x | | To do | |
+| `maxAjaxThreads`, `queueDelay`, `processDelay`, `progressDelay`, `bitrateUpdateDelay` | Parallel requests and timings | 5.x | | To do | |
+| `retryErrorUploads` | Failed files can be uploaded again | 4.4.7 | | To do | |
+| `removeFromPreviewOnError` | A refused file leaves the preview | 4.4.7 | | To do | |
+| `preProcessUpload` | Hook before each request | 5.x | | To do | |
+| `enableResumableUpload`, `resumableUploadOptions` | Chunked, resumable uploads with pause | 5.x | | To do | Last phase of the plan |
+| `progressClass`, `progressCompleteClass`, `progressErrorClass`, `progressThumbClass`, `progressInfoClass`, `progressPauseClass`, `progressUploadThreshold` | Progress bars | 4.4.7 / 5.x | ✓ (default) | To do | Native `<progress>` or `role="progressbar"` |
+| Response | `{}` = success; `{ error }` = refused; `initialPreview*` in the answer updates the preview | 4.4.7 | ✓ | To do | |
+| HTTP error | Message of the server, `showAjaxErrorDetails` | 4.4.7 | ✓ (`{ message }` of the Manager) | To do | Adapter for the error message |
+| Header `X-Requested-With` | Sent by jQuery ajax | 4.4.7 | ✓ | To do | Configurable header, on by default (proposal) |
+
+## 4. Previews and zoom
+
+| Option | Behavior | Version | Manager | Status | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `allowedPreviewTypes`, `allowedPreviewMimeTypes`, `allowedPreviewExtensions` (5.x) | Which files get a content preview | 4.4.7 / 5.x | ✓ (`false`, `[]`) | To do | |
+| `disabledPreviewTypes`, `disabledPreviewExtensions`, `disabledPreviewMimeTypes`, `alwaysPreviewFileExtensions` | Exclusions | 5.x | | To do | |
+| `previewFileType` | Default type of preview | 4.4.7 | | To do | |
+| `previewFileIcon`, `previewFileIconClass`, `previewFileIconSettings`, `previewFileExtSettings` | Icons by extension | 4.4.7 | ✓ (icon, `file-icon-2x`) | To do | SVG icons |
+| `preferIconicPreview`, `preferIconicZoomPreview` | Icon instead of content | 4.4.7 | | To do | |
+| `previewSettings`, `previewSettingsSmall`, `previewZoomSettings` | Sizes of the previews | 4.4.7 | ✓ (`other: 0 × 0`) | To do | Sass variables and tokens |
+| `previewTemplates`, `previewMarkupTags`, `previewThumbTags`, `customPreviewTags`, `previewContentTemplates` (5.x) | Markup of the previews | 4.4.7 / 5.x | | To do | Through the sanitizer |
+| `maxFilePreviewSize` | Above this size no content preview | 4.4.7 | | To do | |
+| `defaultPreviewContent` | Content when nothing is selected | 4.4.7 | | To do | |
+| `hideThumbnailContent` | Thumbnails without content | 4.4.7 | | To do | |
+| `fileActionSettings` | Buttons of each file (remove, upload, zoom, drag, indicators) | 4.4.7 | ✓ (remove and upload hidden, `showZoom: false`) | To do | |
+| `otherActionButtons` | Extra buttons of each file | 4.4.7 | | To do | |
+| `previewZoomButtonClasses`, `previewZoomButtonIcons`, `previewZoomButtonTitles` | Buttons of the zoom | 4.4.7 | | To do | |
+| `zoomModalHeight`, `msgZoomModalHeading` | Zoom window | 4.4.7 | | To do | Native `<dialog>` |
+| `sanitizeZoomCache` | Clean HTML of the zoom | 5.x | | To do | |
+| `reversePreviewOrder` | Order of the previews | 5.x | | To do | |
+| `usePdfRenderer`, `pdfRendererUrl`, `pdfRendererTemplate` | PDF.js viewer | 5.x | | To do | |
+| `purifyHtml` | Clean HTML previews (DOMPurify plugin) | 4.4.7 | | To do | Built-in sanitizer, no plugin |
+| Sorting | Reorder previews by drag (Sortable plugin), `filesorted` | 4.4.7 | | To do | Native drag and keyboard, or SortableJS if needed |
+
+## 5. Initial preview and delete
+
+| Option | Behavior | Version | Manager | Status | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `initialPreview`, `initialPreviewAsData`, `initialPreviewFileType`, `initialPreviewConfig`, `initialPreviewThumbTags`, `initialPreviewDelimiter` | Files already on the server | 4.4.7 | | To do | |
+| `initialPreviewDownloadUrl`, `initialPreviewShowDelete` | Download and delete of the initial files | 4.4.7 | | To do | |
+| `overwriteInitial` | A new selection replaces the initial files | 4.4.7 | | To do | |
+| `deleteUrl`, `deleteExtraData`, `ajaxDeleteSettings`, `mergeAjaxDeleteCallbacks` | Delete request | 4.4.7 | | To do | |
+
+## 6. Images
+
+| Option | Behavior | Version | Manager | Status | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `resizeImage`, `resizePreference`, `resizeQuality`, `resizeDefaultImageType`, `resizeIfSizeMoreThan` | Resize before the upload | 4.4.7 | | To do | `<canvas>` |
+| `autoOrientImage`, `autoOrientImageInitial`, `rotatableFileExtensions`, `showExifErrorLog` | EXIF orientation | 4.4.7 / 5.x | | To do | `createImageBitmap` with `imageOrientation`, no piexif |
+
+## 7. Texts
+
+All the texts of 4.4.7 (`js/locales/en.js`, `js/locales/it.js`), included in English and
+Italian and replaceable through the `labels` option, as in Super Select. The Manager
+passes its own texts for the ones marked.
+
+| Texts | Manager |
+| --- | --- |
+| `browseLabel`, `dropZoneTitle` | ✓ |
+| `msgCancelled`, `msgSizeTooLarge`, `msgFilesTooMany`, `msgFileNotFound`, `msgFileSecured`, `msgFileNotReadable`, `msgInvalidFileType`, `msgInvalidFileExtension` | ✓ |
+| `fileSingle`, `filePlural`, `removeLabel`, `removeTitle`, `cancelLabel`, `cancelTitle`, `uploadLabel`, `uploadTitle`, `dropZoneClickTitle`, `msgNo`, `msgNoFilesSelected`, `msgPlaceholder`, `msgSelected`, `msgProgress`, `msgLoading`, `msgZoomModalHeading`, `previewZoomButtonTitles` | |
+| `msgSizeTooSmall`, `msgFilesTooLess`, `msgFileRequired`, `msgFileTypes`, `msgFoldersNotAllowed`, `msgInvalidFileName`, `msgImageWidthSmall`, `msgImageWidthLarge`, `msgImageHeightSmall`, `msgImageHeightLarge`, `msgImageResizeError`, `msgImageResizeException`, `msgValidationError` | |
+| `msgUploadAborted`, `msgUploadBegin`, `msgUploadEnd`, `msgUploadEmpty`, `msgUploadError`, `msgUploadThreshold`, `msgAjaxError`, `msgAjaxProgressError`, `ajaxOperations`, `msgFilePreviewAborted`, `msgFilePreviewError` | |
+| Texts added in 5.x (pause, resume, statistics, totals) | |
+
+## 8. Methods
+
+| Method | Behavior | Version | Manager | Status |
+| --- | --- | --- | --- | --- |
+| `upload` | Uploads the selected files | 4.4.7 | ✓ | To do |
+| `cancel` | Aborts the uploads in progress | 4.4.7 | | To do |
+| `clear` | Clears the selection and the preview | 4.4.7 | ✓ | To do |
+| `reset` | Back to the initial state | 4.4.7 | | To do |
+| `refresh(options)` | Rebuilds with new options | 4.4.7 | | To do |
+| `destroy` | Removes the component (`dispose()`) | 4.4.7 | | To do |
+| `disable`, `enable`, `lock`, `unlock` | Disabled and locked (during upload) states | 4.4.7 | | To do |
+| `getFileStack`, `getFilesCount`, `addToStack`, `clearStack`, `updateStack` | Files waiting for upload | 4.4.7 | | To do |
+| `getPreview`, `getFrames`, `getExif`, `readFiles`, `zoom` | Previews and reading | 4.4.7 | | To do |
+| `pause`, `resume`, `getFileList` and the other 5.x methods | Resumable uploads | 5.x | | To do |
+
+## 9. Events
+
+The events of the original are listed with their names; in File Uplift they become
+`<event>.file-uplift` (names to confirm with the first task).
+
+| Events | When | Version | Manager | Status |
+| --- | --- | --- | --- | --- |
+| `fileselect`, `fileselectnone`, `filebatchselected`, `filebrowse` | Selection | 4.4.7 | ✓ (`filebatchselected`) | To do |
+| `fileclear`, `filecleared`, `filereset`, `filepreremove`, `fileremoved`, `filesuccessremove` | Clear and removal | 4.4.7 | | To do |
+| `fileloaded`, `fileimageloaded`, `fileimagesloaded`, `fileimageloaderror`, `fileimageresized`, `fileimagesresized`, `fileimageresizeerror`, `fileimageresizeexception`, `fileimageoriented` | Reading and images | 4.4.7 | | To do |
+| `filepreajax`, `filepreupload`, `fileuploaded`, `filebatchpreupload`, `filebatchuploadsuccess`, `filebatchuploadcomplete` | Upload | 4.4.7 | | To do |
+| `fileerror`, `fileuploaderror`, `filebatchuploaderror`, `filefoldererror`, `filecustomerror` | Errors | 4.4.7 | ✓ (`fileuploaderror`) | To do |
+| `filebeforedelete`, `filepredelete`, `filedeleted`, `filedeleteerror` | Delete of initial files | 4.4.7 | | To do |
+| `filelock`, `fileunlock`, `filedisabled`, `fileenabled`, `filesorted`, `filezoom` and the zoom window events | States, sorting, zoom | 4.4.7 | | To do |
+| Pause, resume, chunk and resumable upload events | Resumable uploads | 5.x | | To do |
+
+## Intended differences
+
+In addition to the notes in the tables:
+
+- No dependency on jQuery, Bootstrap JS, Font Awesome, piexif, DOMPurify or Sortable.
+- Own namespace for classes, custom properties, attributes and events (`file-uplift`).
+- Zoom in a native `<dialog>` instead of the Bootstrap modal.
+- Icons as SVG of the theme, not an icon font.
+- Uploads with `XMLHttpRequest`, configured with options instead of jQuery `ajaxSettings`.

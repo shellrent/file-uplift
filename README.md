@@ -1,0 +1,89 @@
+# File Uplift
+
+`@shellrent/file-uplift`: a file upload field in JavaScript, without jQuery and without
+framework dependencies. Asynchronous uploads with progress, drag and drop, client-side
+validation, previews and a theme that you configure with Sass variables or CSS custom
+properties. It works with Bootstrap 4, Bootstrap 5 or no CSS framework at all.
+
+Author: Tobia Zanarella. License: MIT.
+
+## Status
+
+The project has just been initialized: tooling, build, base theme, development page, CI
+and documentation. The component does not exist yet and no version has been published.
+
+## Goal
+
+File Uplift covers the features of [bootstrap-fileinput](https://plugins.krajee.com/file-input)
+(version 4.4.7, with selected features of 5.x) with a native, jQuery-free implementation:
+
+- a field with a caption, a browse button and an optional drop zone;
+- validation of file types, extensions, sizes, counts and image dimensions;
+- asynchronous uploads, one request per file or in a batch, with progress, cancel and retry;
+- previews of images, text, PDF, audio and video, with zoom;
+- an initial preview of files already on the server, with delete;
+- texts in English and Italian, replaceable through options;
+- events and a programmatic API, an optional jQuery plugin.
+
+## Development
+
+Use Node.js 24 LTS (`.nvmrc`) and npm. Dependencies are pinned by `package-lock.json`.
+
+```sh
+nvm use
+npm ci
+npm run dev
+```
+
+Open [the development page](http://127.0.0.1:5173/examples/). The Vite server loads the
+JS and SCSS sources directly and simulates the upload routes (`examples/mock-upload.mjs`).
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` / `npm start` | Local Vite server |
+| `npm run lint` | JS and CSS/SCSS checks |
+| `npm test` | Vitest unit tests |
+| `npm run test:coverage` | Unit tests with coverage of `js/src` (report in `coverage/`) |
+| `npm run build` | Rebuilds `dist/` with JS, CSS, minified versions and source maps |
+| `npm run test:browser` | Build and Playwright tests in Chromium |
+| `npm run test:browser:all` | Build and tests in Chromium, Firefox and WebKit |
+| `npm run check` | Lint, unit tests, build and Chromium tests |
+| `npm run originals` | Downloads the original plugin into `.cache/originals/`, to study it |
+| `npm pack` | Build and a local npm archive |
+
+Before the browser tests, install the engines:
+
+```sh
+npx playwright install chromium firefox webkit
+```
+
+The tests start their own server on port 4193.
+
+## Build output
+
+- `dist/js/file-uplift.esm.mjs` and `dist/js/file-uplift.cjs`: ESM and CommonJS modules, named exports only.
+- `dist/js/file-uplift.js`: UMD, exposes `window.fileUplift`.
+- `dist/types/`: ESM and CommonJS declarations.
+- `dist/css/file-uplift.css` and `.rtl.css`: standalone theme in both directions.
+- `dist/css/themes/bootstrap/`: variant with a Bootstrap palette, which does not require Bootstrap.
+- Every JS and CSS output also has a `.min` version and a source map.
+
+## Customization with Sass
+
+The Sass entry point is `scss/file-uplift.scss`. Defaults have `!default` in
+`scss/_variables.scss` and are configured before the module is first loaded:
+
+```scss
+@use "pkg:@shellrent/file-uplift" with (
+  $primary: #12654a,
+  $border-radius: .25rem
+);
+```
+
+Generated classes use the `file-uplift-` prefix and custom properties `--file-uplift-`:
+they can also be changed at runtime, without recompiling.
+
+## License
+
+[MIT](LICENSE). File Uplift is written from scratch; it takes inspiration from the
+behaviour of bootstrap-fileinput by Kartik Visweswaran (BSD-3-Clause).

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>File Uplift — local examples</title>
+    <link rel="icon" href="data:,">
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <main class="demo">
+      <header>
+        <p class="eyebrow">@shellrent/file-uplift <span data-version></span></p>
+        <h1>File Uplift</h1>
+        <p>Development page for the file upload field.</p>
+        <p class="notice">Project just initialized: the fields below are still native controls. Each development task connects them to the component.</p>
+      </header>
+      <section aria-labelledby="single-heading" data-example="single">
+        <h2 id="single-heading">Single file</h2>
+        <label for="single-file">Document</label>
+        <input id="single-file" type="file" name="document[]" data-upload-url="/examples/api/upload">
+      </section>
+      <section aria-labelledby="multiple-heading" data-example="multiple">
+        <h2 id="multiple-heading">Multiple files with drop zone</h2>
+        <label for="multiple-files">Attachments</label>
+        <input id="multiple-files" type="file" name="attachments[]" multiple data-upload-url="/examples/api/upload?delay=800">
+      </section>
+      <section aria-labelledby="rules-heading" data-example="rules">
+        <h2 id="rules-heading">Validation</h2>
+        <label for="rules-files">Images, at most 3, up to 2 MB each</label>
+        <input id="rules-files" type="file" name="images[]" multiple accept=".jpg,.jpeg,.png" data-upload-url="/examples/api/upload">
+      </section>
+      <section aria-labelledby="errors-heading" data-example="errors">
+        <h2 id="errors-heading">Server errors</h2>
+        <label for="error-file">Refused by the server</label>
+        <input id="error-file" type="file" name="refused[]" data-upload-url="/examples/api/upload-error">
+        <label for="failure-file">Server failure</label>
+        <input id="failure-file" type="file" name="failed[]" data-upload-url="/examples/api/upload-failure">
+      </section>
+    </main>
+  </body>
+</html>
