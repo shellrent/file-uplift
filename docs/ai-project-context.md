@@ -46,6 +46,18 @@ Made by the maintainer on the proposals written when the repository was initiali
 | Resumable uploads | Last phase, after the release candidate used by the Manager |
 | Documentation site | VitePress on GitHub Pages, `file-uplift.shellrent.dev`, as Super Select |
 
+### Decisions of 2026-12-17: foundations (GH-1)
+
+Made by the maintainer on the choices proposed in GH-1.
+
+| Topic | Decision |
+| --- | --- |
+| Texts | Only in `labels`: the texts of the original (`browseLabel`, `msgSizeTooLarge`, `dropZoneTitle`…) are not options and keep their names inside `labels`. The jQuery adapter (GH-9) may move the top-level texts of an old configuration into `labels` |
+| Plain texts | The markup of the texts of 4.4.7 is removed (`<b>`, `<br>`, `<pre>`, `&hellip;` → `…`); `flash` leaves `msgFileTypes`; the Italian texts left in English or ungrammatical in the original are translated (`msgAjaxProgressError`, `msgFileTypes`, `indicatorSuccessTitle`, `indicatorErrorTitle`, the zoom titles `toggleheader` and `fullscreen`) |
+| Option defaults | Empty class options, `null` icons (SVG icons of the theme), `null` or empty option objects for the built-in values. Not options: `language` (`locale`), `theme`, `rtl` (computed direction), `purifyHtml` (`sanitize`), the ajax settings of jQuery. The options that replace `ajaxSettings` (headers, credentials, method, hooks) are defined by GH-3 |
+| Cancelable events | `fileclear`, `filereset`, `filepreremove`, `filesuccessremove`, `filepreajax`, `filepreupload`, `filebatchpreupload`, `filebeforedelete`, `filepredelete`: the events whose return value or abort object stops the action in the original. The reason goes in `event.message` |
+| README images | Relative paths (`docs/assets/…`), which work in the private repository; aligned to absolute `raw.githubusercontent.com` URLs, as in Super Select, when the repository becomes public |
+
 ## How to port bootstrap-fileinput
 
 The work is a port of behavior, not of code. For every task:
@@ -104,7 +116,7 @@ own content:
   (`msgFileTypes`, `ajaxOperations`, `fileActionSettings`, `previewZoomButtonTitles`), as
   in the original: `getLabels` merges them key by key and `validateLabels` checks their
   texts. `label(config, key)` has no third argument, because the texts are not options
-  (see the choices to confirm), and `formatLabel(text, values)` fills the placeholders as
+  (see the GH-1 decisions), and `formatLabel(text, values)` fills the placeholders as
   text.
 - `data-api.js` has `listenShared()` instead of `listenOutside()`: File Uplift has no menu
   to close, so it registers no document listener yet. `init()` calls it too, so that the
@@ -225,31 +237,6 @@ What the Manager does today, to cover without changing the server routes:
   (manager-shellrent#6003): the Bootstrap variant should look right with Bootstrap 5.
 - The API v3 of the Manager uses a separate upload flow (`ApiUpload`): it does not involve
   this component.
-
-## Choices to confirm (GH-1)
-
-Proposals of GH-1, not decisions yet: confirm them before building on them.
-
-- **Texts only in `labels`.** The texts of the original (`browseLabel`, `msgSizeTooLarge`,
-  `dropZoneTitle`…) are not options: they keep their names inside `labels`. The jQuery
-  adapter (GH-9) may move the top-level texts of an old configuration into `labels`.
-- **Plain texts.** The markup of the texts of 4.4.7 is removed (`<b>`, `<br>`, `<pre>`,
-  `&hellip;` → `…`); `flash` leaves `msgFileTypes`; the Italian texts left in English or
-  ungrammatical in the original are translated (`msgAjaxProgressError`, `msgFileTypes`,
-  `indicatorSuccessTitle`, `indicatorErrorTitle`, the zoom titles `toggleheader` and
-  `fullscreen`).
-- **Defaults of the options.** Empty class options, `null` icons (SVG icons of the theme),
-  `null` or empty option objects for the built-in values. Not options: `language`
-  (`locale`), `theme`, `rtl` (computed direction), `purifyHtml` (`sanitize`), the ajax
-  settings of jQuery. The options that replace `ajaxSettings` (headers, credentials,
-  method, hooks) are defined by GH-3.
-- **Cancelable events.** `fileclear`, `filereset`, `filepreremove`, `filesuccessremove`,
-  `filepreajax`, `filepreupload`, `filebatchpreupload`, `filebeforedelete`,
-  `filepredelete`: the events whose return value or abort object stops the action in the
-  original. The reason goes in `event.message`.
-- **README images** with relative paths (`docs/assets/…`), which work in the private
-  repository; Super Select uses absolute `raw.githubusercontent.com` URLs, to align when the
-  repository becomes public.
 
 ## How to maintain this documentation
 
