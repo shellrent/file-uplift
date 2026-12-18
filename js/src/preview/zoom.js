@@ -95,8 +95,12 @@ export default class Zoom {
     const parts = this._parts
     this._record = record
     parts.title.textContent = record.entry.name
-    parts.download.href = record.url
-    parts.download.download = record.entry.file.name
+    // A file on the server downloads from its download URL (GH-7), a new one from its object URL.
+    const href = record.initial ? record.downloadUrl : record.url
+    parts.download.hidden = !href
+    if (href) parts.download.href = href
+    else parts.download.removeAttribute('href')
+    parts.download.download = record.initial ? record.downloadName : record.entry.file.name
     parts.content.replaceChildren(this._list.zoomContent(record))
     const records = this._list.records
     const index = records.indexOf(record)

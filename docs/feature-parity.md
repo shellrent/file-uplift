@@ -66,8 +66,8 @@ engines).
 | Multiple selection | `multiple` on the input | 4.4.7 | ✓ (`setMultiUpload()`) | Done | Without `multiple` one file (GH-2, `field-dom.test.js`, `field.spec.js`) |
 | `maxFileCount` | Number of files | 4.4.7 | ✓ (`setMaxFiles()`) | Done | With the files waiting (GH-2, `validation.test.js`, `field-dom.test.js`, `field.spec.js`) |
 | `minFileCount` | Minimum number of files | 4.4.7 | | Done | Checked at the upload and, without an upload route, at the submit, as the original (GH-3, GH-4, `upload-dom.test.js`, `forms-dom.test.js`, `forms.spec.js`) |
-| `maxTotalFileCount` | Total files, initial ones included | 5.x | | To do | With the initial preview (GH-7) |
-| `validateInitialCount` | Counts the files of the initial preview | 4.4.7 | | To do | With the initial preview (GH-7) |
+| `maxTotalFileCount` | Total files, initial ones included | 5.x | | Done | With the 5.x text `msgTotalFilesTooMany` (GH-7, `initial-dom.test.js`, `initial.spec.js`) |
+| `validateInitialCount` | Counts the files of the initial preview | 4.4.7 | | Done | Without `overwriteInitial`, in `maxFileCount`, `minFileCount` and `required` (GH-7, `initial-dom.test.js`, `initial.spec.js`) |
 | `maxFileSize`, `minFileSize` | Size in KB | 4.4.7 | ✓ (`setMaxFileSize()`) | Done | Numbers with `Intl.NumberFormat`; `minFileSize: 0` refuses empty files as 4.4.7 (GH-2, `validation.test.js`, `field.spec.js`) |
 | `maxMultipleFileSize` | Total size of a selection | 5.x | | To do | Needs the 5.x text `msgMultipleSizeTooLarge` |
 | `bytesToKB` | Unit of the sizes | 5.x | | Done | GH-2, `validation.test.js` |
@@ -110,7 +110,7 @@ their tests are `tests/unit/upload-request.test.js` (the engine, with a fake
 | `progressClass`, `progressCompleteClass`, `progressErrorClass`, `progressUploadThreshold` | Progress bar | 4.4.7 | ✓ (default) | Done | `role="progressbar"` with `aria-valuenow` and `aria-valuetext` (GH-3, `upload-dom.test.js`, `upload.spec.js`) |
 | `progressThumbClass` | Progress of the previews | 5.x | | Done | GH-6, `preview-dom.test.js`, `previews.spec.js` |
 | `progressInfoClass`, `progressPauseClass` | Statistics and pause | 5.x | | To do | GH-12 |
-| Response | `{}` = success; `{ error }` = refused; `initialPreview*` in the answer updates the preview | 4.4.7 | ✓ | Done | The answer is in `response`; the preview is updated by GH-7 (GH-3, `upload-request.test.js`, `upload.spec.js`) |
+| Response | `{}` = success; `{ error }` = refused; `initialPreview*` in the answer updates the preview | 4.4.7 | ✓ | Done | The answer is in `response`; with `initialPreview` the uploaded files become files on the server (GH-3, GH-7, `upload-request.test.js`, `upload.spec.js`, `initial-dom.test.js`, `initial.spec.js`) |
 | HTTP error | Message of the server, `showAjaxErrorDetails` | 4.4.7 | ✓ (`{ message }` of the Manager) | Done | `msgAjaxError` followed by the `message` of the answer or its text; `parseResponse` for another convention (GH-3, `upload-request.test.js`, `upload.spec.js`) |
 | Header `X-Requested-With` | Sent by jQuery ajax | 4.4.7 | ✓ | Done | Sent by default, removed with `headers: { 'X-Requested-With': null }` (decision of 2026-12-17; GH-3, `upload-request.test.js`, `upload.spec.js`) |
 
@@ -133,7 +133,7 @@ their tests are `tests/unit/preview-types.test.js`, `tests/unit/preview-dom.test
 | `maxFilePreviewSize` | Above this size no content preview | 4.4.7 | | Done | GH-6, `preview-types.test.js`, `previews.spec.js` |
 | `defaultPreviewContent` | Content when nothing is selected | 4.4.7 | | Done | Sanitized; opens the dialog with `browseOnZoneClick` (GH-6, `preview-dom.test.js`, `previews.spec.js`) |
 | `hideThumbnailContent` | Thumbnails without content | 4.4.7 | | Done | GH-6, `preview-dom.test.js`, `previews.spec.js` |
-| `fileActionSettings` | Buttons of each file (remove, upload, zoom, drag, indicators) | 4.4.7 | ✓ (remove and upload hidden, `showZoom: false`) | Done | `showDownload` with the initial preview (GH-7) (GH-6, `preview-dom.test.js`, `previews.spec.js`) |
+| `fileActionSettings` | Buttons of each file (remove, upload, zoom, drag, indicators) | 4.4.7 | ✓ (remove and upload hidden, `showZoom: false`) | Done | `showDownload` and `showDelete` for the files on the server (GH-6, GH-7, `preview-dom.test.js`, `previews.spec.js`, `initial-dom.test.js`) |
 | `otherActionButtons` | Extra buttons of each file | 4.4.7 | | Done | Through the sanitizer, with `{previewId}` (GH-6, `preview-dom.test.js`, `previews.spec.js`) |
 | `previewZoomButtonClasses`, `previewZoomButtonIcons`, `previewZoomButtonTitles` | Buttons of the zoom | 4.4.7 | | Done | GH-6, `preview-dom.test.js`, `previews.spec.js` |
 | `zoomModalHeight`, `msgZoomModalHeading` | Zoom window | 4.4.7 | | Done | Native `<dialog>` (GH-6, `preview-dom.test.js`, `previews.spec.js`) |
@@ -145,12 +145,17 @@ their tests are `tests/unit/preview-types.test.js`, `tests/unit/preview-dom.test
 
 ## 5. Initial preview and delete
 
+The files on the server of GH-7 are described in the [interaction contract](interaction-contract.md#files-on-the-server);
+their tests are `tests/unit/initial.test.js`, `tests/unit/initial-dom.test.js` and
+`tests/browser/initial.spec.js`.
+
 | Option | Behavior | Version | Manager | Status | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `initialPreview`, `initialPreviewAsData`, `initialPreviewFileType`, `initialPreviewConfig`, `initialPreviewThumbTags`, `initialPreviewDelimiter` | Files already on the server | 4.4.7 | | To do | |
-| `initialPreviewDownloadUrl`, `initialPreviewShowDelete` | Download and delete of the initial files | 4.4.7 | | To do | |
-| `overwriteInitial` | A new selection replaces the initial files | 4.4.7 | | To do | |
-| `deleteUrl`, `deleteExtraData`, `ajaxDeleteSettings`, `mergeAjaxDeleteCallbacks` | Delete request | 4.4.7 | | To do | |
+| `initialPreview`, `initialPreviewAsData`, `initialPreviewFileType`, `initialPreviewConfig`, `initialPreviewThumbTags`, `initialPreviewDelimiter` | Files already on the server | 4.4.7 | | Done | Markup through the sanitizer, data from safe URLs; `frameAttr` limited to `title`, `data-*` and `aria-*` (GH-7, `initial.test.js`, `initial-dom.test.js`, `initial.spec.js`) |
+| `initialPreviewDownloadUrl`, `initialPreviewShowDelete` | Download and delete of the initial files | 4.4.7 | | Done | `{key}` and `{filename}` in the download URL (GH-7, `initial.test.js`, `initial-dom.test.js`, `initial.spec.js`) |
+| `overwriteInitial` | A new selection replaces the initial files | 4.4.7 | | Done | `clear()` keeps them without it, `reset()` brings them back (GH-7, `initial-dom.test.js`, `initial.spec.js`) |
+| `deleteUrl`, `deleteExtraData` | Delete request | 4.4.7 | | Done | `{ key, ...extra }` form-encoded, `deleteMethod`, the request options of GH-3 (GH-7, `initial-dom.test.js`, `initial.spec.js`) |
+| `ajaxDeleteSettings`, `mergeAjaxDeleteCallbacks` | jQuery ajax settings of the delete | 4.4.7 | | Done | Replaced by `deleteMethod`, `headers`, `withCredentials`, `beforeSend` and `parseResponse` (GH-7, `initial-dom.test.js`) |
 
 ## 6. Images
 
@@ -214,7 +219,7 @@ implement them.
 | `filepreajax`, `filepreupload`, `fileuploaded`, `filebatchpreupload`, `filebatchuploadsuccess`, `filebatchuploadcomplete` | Upload | 4.4.7 | | Done (GH-3, `upload-dom.test.js`, `upload.spec.js`) |
 | `fileerror`, `filefoldererror` | Errors of the selection | 4.4.7 | | Done (GH-2, `field-dom.test.js`, `field.spec.js`) |
 | `fileuploaderror`, `filebatchuploaderror`, `filecustomerror` | Errors of the upload | 4.4.7 | ✓ (`fileuploaderror`) | Done (GH-3, `upload-dom.test.js`, `upload.spec.js`) |
-| `filebeforedelete`, `filepredelete`, `filedeleted`, `filedeleteerror` | Delete of initial files | 4.4.7 | | To do |
+| `filebeforedelete`, `filepredelete`, `filedeleted`, `filedeleteerror` | Delete of initial files | 4.4.7 | | Done: `filebeforedelete` waits for a confirmation with `event.waitUntil(promise)` (GH-7, `initial-dom.test.js`, `initial.spec.js`) |
 | `filelock`, `fileunlock` | Lock | 4.4.7 | | Done (GH-3, `upload-dom.test.js`) |
 | `filedisabled`, `fileenabled` | Disabled state | 4.4.7 | | Done (GH-4, `forms-dom.test.js`, `forms.spec.js`) |
 | `filesorted`, `filezoomshow`, `filezoomshown`, `filezoomhide`, `filezoomhidden`, `filezoomprev`, `filezoomnext` | Sorting, zoom | 4.4.7 | | Done: the zoom events follow the `<dialog>` (the original raised `filezoom` + the event of the Bootstrap modal) (GH-6, `preview-dom.test.js`, `previews.spec.js`, `previews.spec.js`) |
@@ -301,3 +306,14 @@ In addition to the notes in the tables:
     events follow the dialog;
   - when the last frame is removed and no file is left, the field starts again without
     `filereset` (4.4.7 called `reset()`).
+- Files on the server (GH-7), see the [interaction contract](interaction-contract.md#files-on-the-server):
+  - the markup of `initialPreview` passes through the sanitizer, the URLs of the data and of
+    the downloads must be safe, and `frameAttr` sets only `title`, `data-*` and `aria-*`;
+  - the delete body is form-encoded as jQuery sent it; `deleteMethod` (POST) and the request
+    options of GH-3 replace `ajaxDeleteSettings`;
+  - `filebeforedelete` waits for an asynchronous confirmation with
+    `event.waitUntil(promise)` instead of a returned Promise;
+  - the download URL accepts `{key}` and `{filename}` (5.x);
+  - an uploaded file with `initialPreview` in its answer takes the place of its frame as a
+    file on the server, also in the asynchronous mode (4.4.7 rebuilt the whole preview at
+    the end of a batch).

@@ -14,13 +14,14 @@ const fieldMarkup = ({ id, name, multiple, label, options, autoUpload }) => {
 }
 
 root.innerHTML = `<form class="frame-fields">${fields.map(fieldMarkup).join('')}</form>
-  <p class="frame-note">Field, validation (GH-2) and uploads (GH-3) are in place; the previews come with GH-6.
+  <p class="frame-note">Field, validation, uploads, previews and the files on the server are in place.
   Below each field, the events as on the side of the original.</p>`
 
 const describe = (name, event) => ({
   fileselect: () => `${event.numFiles}, ${event.label}`,
   filebatchselected: () => `${event.files.length} file(s)`,
-  fileuploaded: () => `file ${event.index}, response ${JSON.stringify(event.response)}`
+  fileuploaded: () => `file ${event.index}, response ${JSON.stringify(event.response)}`,
+  filedeleted: () => event.key
 }[name]?.() ?? event.message)
 
 // The fields are added after the automatic initialization of the document: init() does it.

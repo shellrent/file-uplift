@@ -88,6 +88,12 @@ const SAFE_URL_PATTERN = /^(?!(?:javascript|data|vbscript):)(?:[a-z0-9+.-]+:|[^&
  */
 const DATA_URL_PATTERN = /^data:(?:image\/(?:bmp|gif|jpeg|jpg|png|tiff|webp)|video\/(?:mpeg|mp4|ogg|webm)|audio\/(?:mp3|oga|ogg|opus));base64,[\d+/a-z=]+$/i
 
+/**
+ * Whether a URL is safe to load in a preview or a download link: the URLs that the
+ * sanitizer keeps in an attribute (File Uplift, GH-7).
+ */
+export const isSafeUrl = url => typeof url === 'string' && (SAFE_URL_PATTERN.test(url) || DATA_URL_PATTERN.test(url))
+
 const allowedAttribute = (attribute, allowedAttributeList) => {
   const attributeName = attribute.nodeName.toLowerCase()
 

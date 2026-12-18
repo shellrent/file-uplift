@@ -56,6 +56,10 @@
   --#{$prefix}icon-image: var(--#{$prefix}zoom-icon);
 }
 
+.file-uplift-icon-frame-download {
+  --#{$prefix}icon-image: var(--#{$prefix}download-icon);
+}
+
 .file-uplift-icon-frame-drag {
   --#{$prefix}icon-image: var(--#{$prefix}drag-icon);
 }

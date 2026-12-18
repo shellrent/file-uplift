@@ -130,6 +130,20 @@ Made by the maintainer on the choices proposed in GH-6.
 | Last frame removed | With no file left the field starts again without `filereset` |
 | `id` of the events of a file | The id of its frame, null without the preview |
 
+### Decisions of 2026-12-18: files on the server (GH-7)
+
+Made by the maintainer on the choices proposed in GH-7.
+
+| Topic | Decision |
+| --- | --- |
+| Security | The markup of `initialPreview` passes through the sanitizer of the previews; the URLs of the data and of the downloads must be safe (`isSafeUrl` of the sanitizer), otherwise the frame shows the icon and has no download; `frameAttr` sets only `title`, `data-*` and `aria-*` |
+| Delete request | Form-encoded `{ key, ...extra }`, with `deleteMethod` (POST) and the request options of GH-3; `deleteExtraData` as a function receives `(key, id)` |
+| Asynchronous confirmation | `event.waitUntil(promise)` on `filebeforedelete`: a promise that resolves to `false`, or rejects, cancels |
+| `overwriteInitial` | A new choice hides the files on the server, `clear()` leaves them hidden, `reset()` and the reset of the form show them again; without it they stay with `clear()` |
+| Counts | `validateInitialCount` counts them in `maxFileCount`, `minFileCount` and `required` (without `overwriteInitial`); `maxTotalFileCount` always counts them, with the label `msgTotalFilesTooMany` |
+| Preview from the upload answer | The uploaded files become files on the server in the place of their frames, also file by file in the asynchronous mode; `append: false` replaces the others |
+| Download and delete buttons | `{key}` and `{filename}` in the download URL; a file without a delete URL or key keeps its remove button, disabled |
+
 ## How to port bootstrap-fileinput
 
 The work is a port of behavior, not of code. For every task:
@@ -207,7 +221,7 @@ own content:
 | `js/src/field/view.js`, `js/src/field/drop.js` | DOM of the field (caption, buttons, drop zone, error box, live region); content of a drop and guard of the document (GH-2) |
 | `js/src/util/validation.js`, `js/src/util/size.js` | Validation rules and size formatting, pure functions (GH-2) |
 | `js/src/upload/request.js` | Upload engine independent of the field: headers, body, `XMLHttpRequest`, meaning of the answers (GH-3) |
-| `js/src/preview/` | Previews (GH-6): which preview a file gets (`types.js`), the DOM of the frames (`frame.js`), the list of frames with readings, statuses and sorting (`list.js`), the zoom in a `<dialog>` (`zoom.js`) |
+| `js/src/preview/` | Previews (GH-6): which preview a file gets (`types.js`), the DOM of the frames (`frame.js`), the list of frames with readings, statuses and sorting (`list.js`), the zoom in a `<dialog>` (`zoom.js`); the files on the server (`initial.js`, GH-7) |
 | `js/src/options.js` | Option set with defaults and types, by group and task |
 | `js/src/events.js` | Event names, "before" events, dispatch helpers |
 | `js/src/data-api.js` | `init(root)`, automatic initialization, shared listeners |
@@ -278,6 +292,13 @@ own content:
   zoom in a native `<dialog>`, statuses linked to the uploads, new zoom events and the
   label `msgMoved`. Checked locally on 2026-12-18: `npm run check`, `npm run
   test:browser:all` (axe on the previews and the zoom).
+- GH-7 (initial preview and delete), on the branch `feat/7-initial-preview` from `main` (GH-6
+  merged on 2026-12-18): files on the server as markup and as data, download, delete with
+  its events and the request options of GH-3 (`deleteMethod`), `overwriteInitial`,
+  `validateInitialCount`, `maxTotalFileCount` with the label `msgTotalFilesTooMany`, preview
+  from the upload answer; simulated routes for delete and for an answer with a preview;
+  `isSafeUrl` exported by the sanitizer. Checked locally on 2026-12-18: `npm run check`,
+  `npm run test:browser:all`.
 - No version published.
 - The maintainer created on 2026-12-17 the DNS record of `file-uplift.shellrent.dev`, a CNAME
   to `shellrent.github.io`, for the documentation site of GH-10. Logo and cover are in

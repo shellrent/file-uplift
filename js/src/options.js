@@ -193,6 +193,8 @@ const GROUPS = {
     initialPreviewShowDelete: [true, BOOLEAN],
     overwriteInitial: [true, BOOLEAN],
     deleteUrl: ['', STRING],
+    // HTTP method of the delete requests, as `uploadMethod` (GH-7).
+    deleteMethod: ['POST', STRING],
     deleteExtraData: [{}, '(object|function)']
   },
   // Images (GH-8).

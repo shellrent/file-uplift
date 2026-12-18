@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { answer } from '../../examples/mock-upload.mjs'
+import { answer, STORED_IMAGE } from '../../examples/mock-upload.mjs'
 
 const request = (pathname, { method = 'POST', search = '', headers = { 'x-requested-with': 'XMLHttpRequest' }, form } = {}) =>
   answer({ method, pathname, query: new URLSearchParams(search), headers, form })
@@ -41,5 +41,16 @@ describe('mock upload routes', () => {
     expect(request('/examples/api/upload-invalid')).toMatchObject({ status: 200, text: 'Not JSON' })
     expect(request('/examples/api/upload-network')).toMatchObject({ close: true })
     expect(request('/examples/api/upload-slow')).toMatchObject({ status: 200, body: {}, slow: true })
+  })
+
+  it('answers an upload with the preview of the stored files, and the deletes (GH-7)', () => {
+    const form = { fields: {}, files: [{ field: 'docs[]', name: 'a.txt', size: 3 }] }
+    const preview = request('/examples/api/upload-preview', { form }).body
+    expect(preview.initialPreview).toEqual([STORED_IMAGE])
+    expect(preview.initialPreviewConfig).toEqual([{ caption: 'a.txt', size: 3, key: 'stored-1-a.txt', url: '/examples/api/delete', downloadUrl: STORED_IMAGE, filename: 'a.txt' }])
+    expect(preview.initialPreviewAsData).toBe(true)
+    expect(request('/examples/api/delete', { form: { fields: { key: ['7'] }, files: [] } }).body).toEqual({ deleted: '7' })
+    expect(request('/examples/api/delete').body).toEqual({ deleted: null })
+    expect(request('/examples/api/delete-error').body).toEqual({ error: 'The file could not be deleted.' })
   })
 })

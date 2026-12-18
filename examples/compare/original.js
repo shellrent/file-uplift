@@ -57,6 +57,8 @@ if (await available()) {
     $input.on('fileuploaded', (event, data, previewId, index) => {
       appendLog(log, `fileuploaded: file ${index}, response ${JSON.stringify(data.response)}`)
     })
+    $input.on('filedeleted', (event, key) => appendLog(log, `filedeleted: ${key}`))
+    $input.on('filedeleteerror', (event, data, message) => appendLog(log, `filedeleteerror: ${plain(message)}`))
     $input.on('fileuploaderror', (event, data, message) => {
       appendLog(log, `fileuploaderror: ${data.jqXHR?.responseJSON?.message ?? plain(message)}`)
     })

@@ -16,9 +16,16 @@
 // - /examples/api/upload-invalid: 200 with a body that is not JSON (GH-3);
 // - /examples/api/upload-network: the connection is closed without an answer (GH-3);
 // - /examples/api/upload-slow: `{}`, after reading the body slowly, so that the browser
-//   reports a partial progress of the upload (GH-3).
+//   reports a partial progress of the upload (GH-3);
+// - /examples/api/upload-preview: the preview of the stored files, as the original expects
+//   it: `initialPreview` (a small image as data), `initialPreviewConfig` with caption, size,
+//   key and the delete URL, `initialPreviewAsData` (GH-7);
+// - /examples/api/delete: the file is deleted, `{}`; /examples/api/delete-error: `{ error }`
+//   (GH-7). Their body is `key` and the extra data, form-encoded.
 
 const MAX_DELAY = 5000
+// A blue image of 2 × 2 pixels, the preview of every file stored by the simulated server.
+export const STORED_IMAGE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAAAyCAIAAABET8urAAAAS0lEQVR42u3PAQ0AAAgDoKd0JjePPZSNAqRrXomwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsPANCwqPr9po7Tb2AAAAAElFTkSuQmCC'
 // The slow route reads this many bytes every SLOW_INTERVAL milliseconds.
 export const SLOW_CHUNK = 64 * 1024
 export const SLOW_INTERVAL = 40
@@ -45,7 +52,19 @@ export function answer({ method, pathname, query, headers, form = { fields: {}, 
     '/examples/api/upload-batch-error': () => ({ status: 200, body: { error: 'The second file was refused.', errorkeys: [1] } }),
     '/examples/api/upload-invalid': () => ({ status: 200, body: null, text: 'Not JSON' }),
     '/examples/api/upload-network': () => ({ status: 0, body: null, close: true }),
-    '/examples/api/upload-slow': () => ({ status: 200, body: {}, slow: true })
+    '/examples/api/upload-slow': () => ({ status: 200, body: {}, slow: true }),
+    '/examples/api/upload-preview': () => ({
+      status: 200,
+      body: {
+        initialPreview: form.files.map(() => STORED_IMAGE),
+        initialPreviewConfig: form.files.map((file, index) => ({
+          caption: file.name, size: file.size, key: `stored-${index + 1}-${file.name}`, url: '/examples/api/delete', downloadUrl: STORED_IMAGE, filename: file.name
+        })),
+        initialPreviewAsData: true
+      }
+    }),
+    '/examples/api/delete': () => ({ status: 200, body: { deleted: form.fields.key?.[0] ?? null } }),
+    '/examples/api/delete-error': () => ({ status: 200, body: { error: 'The file could not be deleted.' } })
   }
   const route = routes[pathname]
   if (!route) return null
@@ -60,6 +79,11 @@ export function answer({ method, pathname, query, headers, form = { fields: {}, 
 // Fields and files of a multipart body, read with the Request of Node.
 const readForm = async (body, headers) => {
   const form = { fields: {}, files: [] }
+  // The delete requests send `key` and the extra data form-encoded (GH-7).
+  if (String(headers['content-type'] ?? '').startsWith('application/x-www-form-urlencoded')) {
+    for (const [field, value] of new URLSearchParams(body.toString())) (form.fields[field] ??= []).push(value)
+    return form
+  }
   if (!String(headers['content-type'] ?? '').startsWith('multipart/form-data')) return form
   try {
     const data = await new Request('http://localhost/', { method: 'POST', headers: { 'content-type': headers['content-type'] }, body }).formData()

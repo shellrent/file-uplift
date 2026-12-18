@@ -26,6 +26,7 @@ export interface FileUpliftLabels {
   msgSizeTooLarge: string
   msgFilesTooLess: string
   msgFilesTooMany: string
+  msgTotalFilesTooMany: string
   msgFileNotFound: string
   msgFileSecured: string
   msgFileNotReadable: string
@@ -268,6 +269,8 @@ export interface FileUpliftOptions {
   initialPreviewShowDelete?: boolean
   overwriteInitial?: boolean
   deleteUrl?: string
+  /** HTTP method of the delete requests. */
+  deleteMethod?: string
   deleteExtraData?: Record<string, unknown> | (() => Record<string, unknown>)
   // Images (GH-8).
   resizeImage?: boolean
