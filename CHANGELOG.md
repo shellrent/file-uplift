@@ -53,3 +53,9 @@ All notable changes to `@shellrent/file-uplift`. The format follows
   for the jQuery handlers, `registerJQuery()`, `noConflict()` and
   `data-file-uplift-no-jquery`, for jQuery 3.7 and 4 (GH-9).
 - [Migration guide](docs/migration.md) from bootstrap-fileinput (GH-9).
+- TypeScript declarations with the payload of every event, for native listeners and jQuery
+  handlers; the package checked as applications install it, integration examples for Vite,
+  Alpine, Next.js, jQuery, a page without a bundler and a concatenated vendor script, and the
+  [distribution contract](docs/distribution-contract.md) (GH-10).
+- Documentation site with live demos at
+  [file-uplift.shellrent.dev](https://file-uplift.shellrent.dev/) (GH-10).

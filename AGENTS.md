@@ -48,7 +48,7 @@ These instructions apply to the whole repository. Before making changes, read
   without widening the change.
 - Code, identifiers, documentation, commit messages, issues and pull requests in English;
   conversations with the maintainer in Italian.
-- Public documents (README, contracts, migration guide, changelog, the future site) do
+- Public documents (README, contracts, migration guide, changelog, the site) do
   not mention the Shellrent Manager: its references and examples stay in the internal
   documents (project context, requirements, a future `docs/manager-migration.md`) and in
   the issues.
@@ -152,9 +152,16 @@ Agents can and should study the original plugin to replicate its behavior faithf
   WebKit): Playwright tests on the `examples/` page, port 4193, with the simulated upload
   routes of `examples/mock-upload.mjs`. Add routes there when a task needs a new server
   answer, with a unit test of `answer()`.
-- `npm run check`: lint, unit tests, build and component tests in Chromium.
-- Type checks, the installed package, integration examples and the documentation site are
-  added with the distribution task, as in Super Select.
+- `npm run test:types` (declarations, `tests/types/`), `npm run test:package` (the archive
+  installed in a temporary project), `npm run test:integrations` (the examples of
+  `examples/integrations/` built for production, port 4194) and `npm run test:site` (the
+  VitePress site with its demos, port 4195). The last two run on the three engines.
+- `npm run check`: lint, unit tests, build, types, package, integrations and component tests in
+  Chromium.
+- A new option, label, method or event also goes in `types/index.d.ts`
+  (`tests/unit/types-contract.test.js`) and in `docs/migration.md`
+  (`tests/unit/migration.test.js`). The examples of the README run in
+  `tests/browser/readme.spec.js`.
 - Every feature of the requirements document has at least one test: a unit test for pure
   logic (validation, size formatting, response adapters), Playwright for interaction,
   drag and drop, uploads, forms and events.
