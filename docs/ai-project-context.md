@@ -186,13 +186,16 @@ own content:
 | `types/` | Hand-written TypeScript declarations, copied to `dist/types/` by the build |
 | `scss/file-uplift.scss`, `.rtl.scss` | Entry points of the theme |
 | `scss/_variables.scss`, `scss/_base.scss` | Sass defaults and token fallbacks; normalization of the namespaced elements and theme attribute |
-| `scss/_field.scss`, `scss/functions/` | Field, buttons, drop zone and error box with their tokens (GH-2); escape of the SVG icons, from Super Select |
-| `scss/themes/bootstrap/` | Variant with a Bootstrap palette |
+| `scss/_field.scss`, `scss/functions/` | Field, buttons, drop zone, error box and progress with their tokens, sizes and touch targets (GH-2, GH-3, GH-5); escape of the SVG icons, from Super Select |
+| `scss/_forced-colors.scss` | Forced color modes (GH-5) |
+| `scss/themes/bootstrap/` | Variant with the look of Bootstrap 5.3 (GH-5) |
 | `build/` | JS (Rollup), CSS (Sass, PostCSS), types, banner, release, download of the originals |
 | `examples/` | Development page served by Vite, with the simulated upload routes (`mock-upload.mjs`); `examples/compare/` comparison with the originals (outside CI) |
 | `docs/component-contract.md` | Contract of identity, configuration, texts, events and initialization |
 | `docs/interaction-contract.md` | Contract of the field: structure, states, selection, validation, drag and drop, uploads, forms and their events (GH-2, GH-3, GH-4) |
 | `docs/lifecycle-contract.md` | Contract of the methods, field state, forms and resources (GH-4) |
+| `docs/style-contract.md` | Contract of the theme: entry points, variants, sizes, tokens, accessibility (GH-5) |
+| `tests/browser/support/axe.js` | axe with the WCAG 2.2 AA rules, from Super Select (GH-5) |
 | `docs/assets/` | Logo (light and dark) and cover, for the README and the future site |
 | `tests/unit/support/fake-xhr.js` | Fake `XMLHttpRequest` of the upload tests (GH-3) |
 | `tests/unit/`, `tests/browser/` | Vitest tests (the `*-dom.test.js` files in jsdom) and Playwright tests (`support/` with the test page) |
@@ -231,6 +234,13 @@ own content:
   stack, `destroy()`, a removed drop zone ignored by the guard,
   [lifecycle contract](lifecycle-contract.md). Checked locally on 2026-12-18: `npm run
   check`, `npm run test:browser:all`.
+- GH-5 (theme), on the branch `feat/5-theme`, started from `feat/4-forms-lifecycle` while
+  the pull requests of GH-1 to GH-4 wait: Bootstrap 5.3 variant, sizes (`fieldSize` and the
+  Bootstrap size classes), forced colors, touch targets, narrow fields, contrast of the
+  progress, [style contract](style-contract.md) with every token; new devDependencies
+  `@axe-core/playwright` and `bootstrap` 5.3, as in Super Select. Checked locally on
+  2026-12-18: `npm run check`, `npm run test:browser:all` (axe in both variants, light and
+  dark; coexistence with Bootstrap 4.6 from `.cache/originals/` and 5.3).
 - No version published.
 - The maintainer created on 2026-12-17 the DNS record of `file-uplift.shellrent.dev`, a CNAME
   to `shellrent.github.io`, for the documentation site of GH-10. Logo and cover are in
@@ -309,6 +319,33 @@ What the Manager does today, to cover without changing the server routes:
   (manager-shellrent#6003): the Bootstrap variant should look right with Bootstrap 5.
 - The API v3 of the Manager uses a separate upload flow (`ApiUpload`): it does not involve
   this component.
+
+## Choices to confirm (GH-5)
+
+Proposals of GH-5, not decisions yet: confirm them before building on them.
+
+- **Bootstrap 5.3 variant:**
+  - the browse button as `.btn-primary`;
+  - the clear, upload and cancel buttons as `.btn-secondary` (grey, as the default
+    `btn-secondary` of 4.4.7);
+  - the caption as `.form-control`, the errors as `.alert-danger`, the progress as
+    `.progress`;
+  - the dashed drop zone `#adb5bd`;
+  - the dark colors of Bootstrap 5.3.
+- **Contrast of the default theme:** the progress bar darkens the success and danger colors
+  by 20% with `color-mix`, because white on `#1b9e3e` and `#e55353` is below AA. The
+  Bootstrap variant keeps `#198754` and `#dc3545` (4.53:1).
+- **Sizes:** a new option `fieldSize: 'sm' | 'lg'`, as in Super Select, otherwise the classes
+  `form-control-sm`/`-lg` on the input or `input-group-sm`/`-lg` on a parent. It changes only
+  the row of caption and buttons.
+- **Narrow fields:** the row wraps, and the buttons go on a second line when the caption
+  would be narrower than `$caption-min-width` (10rem). The labels are not hidden. A container
+  query would collapse the field inside a Bootstrap `input-group`.
+- **`aria-disabled="true"` on the browse button** (a span around the input) when the field is
+  disabled: it marks an inactive control, exempt from contrast as a disabled button.
+- **Touch targets of 44 px** also for the close button of the errors (`pointer: coarse`).
+- **New devDependencies** `@axe-core/playwright` and `bootstrap` (5.3, for the coexistence
+  test in CI), the same versions as Super Select.
 
 ## How to maintain this documentation
 

@@ -54,8 +54,9 @@ engines).
 | `elPreviewContainer`, `elPreviewImage`, `elPreviewStatus` | Preview parts placed in host elements | 4.4.7 | | To do | With the previews (GH-6) |
 | `initialCaption` | Caption before any selection | 4.4.7 | | Done | Only with `overwriteInitial: false`, as the original (GH-2, `field-dom.test.js`) |
 | `msgPlaceholder` | Placeholder of the caption | 4.4.7 | | Done | Or the `placeholder` of the input, as in the Manager (GH-2, `field-dom.test.js`) |
-| `theme` | Theme of the original (icons) | 4.4.7 | | To do | Replaced by the Sass theme and SVG icons |
-| `rtl` | Right-to-left layout | 4.4.7 | | To do | From the computed direction, as in Super Select |
+| `theme` | Theme of the original (icons) | 4.4.7 | | Done | Replaced by the Sass theme, its Bootstrap 5.3 variant and the SVG icons; see the [style contract](style-contract.md) (GH-5, `styles.test.js`, `styles.spec.js`, `accessibility.spec.js`) |
+| `rtl` | Right-to-left layout | 4.4.7 | | Done | Logical properties: the page direction, or the `.rtl` entries (GH-5, `styles.test.js`, `styles.spec.js`) |
+| Sizes | `form-control-sm`/`-lg` and `input-group-sm`/`-lg` of Bootstrap | — | | Done | Also the `fieldSize` option, as Super Select (GH-5, `field-dom.test.js`, `styles.spec.js`) |
 | `focusCaptionOnBrowse`, `focusCaptionOnClear`, `tabIndexConfig` | Focus management | 5.x | | Done | The caption is not focusable: the focus stays on, or comes back to, the input in the browse button; `tabIndexConfig` for `browse` and `remove`, the other keys with their buttons (GH-2, `field-dom.test.js`, `field.spec.js`) |
 
 ## 2. Selection and validation
@@ -219,6 +220,13 @@ In addition to the notes in the tables:
 - Own namespace for classes, custom properties, attributes and events (`file-uplift`).
 - Zoom in a native `<dialog>` instead of the Bootstrap modal.
 - Icons as SVG of the theme, not an icon font.
+- The theme (GH-5), see the [style contract](style-contract.md):
+  - standalone, in a default variant and in a variant with the look of Bootstrap 5.3, light
+    and dark, with forced colors, reduced motion and touch targets of 44 px;
+  - in a narrow field the buttons go on a second line, under the caption;
+  - the progress bar of the default theme darkens the success and danger colors, for the
+    contrast of its white text;
+  - the browse button of a disabled field has `aria-disabled="true"`.
 - Uploads with `XMLHttpRequest`, configured with options instead of jQuery `ajaxSettings`.
 - Texts in the `labels` option, not among the options, and chosen by `locale` instead of
   `language`. They are plain text, without the markup of the original; `flash` is not a
