@@ -9,6 +9,8 @@
 .file-uplift-error:not(.file-uplift .file-uplift-error) {
   // scss-docs-start field-css-vars
   --#{$prefix}gap: #{$field-gap};
+  --#{$prefix}field-font-size: #{$field-font-size};
+  --#{$prefix}touch-target-size: #{$touch-target-size};
   --#{$prefix}icon-size: #{$icon-size};
   --#{$prefix}input-padding-y: #{$input-padding-y};
   --#{$prefix}input-padding-x: #{$input-padding-x};
@@ -130,13 +132,35 @@
 // The row of caption and buttons.
 .file-uplift-main {
   display: flex;
+  flex-wrap: wrap;
   align-items: stretch;
   min-width: 0;
+  font-size: var(--#{$prefix}field-font-size);
 }
 
+// Sizes (GH-5): the tokens of the row, as `form-control-sm` and `-lg` of Bootstrap.
+.file-uplift-sm {
+  --#{$prefix}field-font-size: #{$field-font-size-sm};
+  --#{$prefix}input-padding-y: #{$input-padding-y-sm};
+  --#{$prefix}input-padding-x: #{$input-padding-x-sm};
+  --#{$prefix}button-padding-y: #{$input-padding-y-sm};
+  --#{$prefix}button-padding-x: #{$input-padding-x-sm};
+  --#{$prefix}input-border-radius: #{$border-radius-sm};
+}
+
+.file-uplift-lg {
+  --#{$prefix}field-font-size: #{$field-font-size-lg};
+  --#{$prefix}input-padding-y: #{$input-padding-y-lg};
+  --#{$prefix}input-padding-x: #{$input-padding-x-lg};
+  --#{$prefix}button-padding-y: #{$input-padding-y-lg};
+  --#{$prefix}button-padding-x: #{$input-padding-x-lg};
+  --#{$prefix}input-border-radius: #{$border-radius-lg};
+}
+
+// In a narrow field the buttons go on a second line, under the caption (GH-5).
 .file-uplift-caption {
   display: flex;
-  flex: 1 1 auto;
+  flex: 1 1 $caption-min-width;
   gap: var(--#{$prefix}button-gap);
   align-items: center;
   min-width: 0;
@@ -187,6 +211,7 @@
 .file-uplift-buttons {
   display: flex;
   flex: none;
+  max-width: 100%;
 }
 
 .file-uplift-button {
@@ -437,6 +462,22 @@
 @keyframes file-uplift-progress-stripes {
   0% {
     background-position-x: var(--#{$prefix}progress-height);
+  }
+}
+
+// Touch screens (GH-5): controls of at least `--file-uplift-touch-target-size`.
+@media (pointer: coarse) {
+  .file-uplift-button,
+  .file-uplift-drop-zone-title {
+    min-height: var(--#{$prefix}touch-target-size);
+  }
+
+  .file-uplift-error-close {
+    min-width: var(--#{$prefix}touch-target-size);
+    min-height: var(--#{$prefix}touch-target-size);
+    align-items: center;
+    justify-content: center;
+    margin: calc((var(--#{$prefix}error-close-size) - var(--#{$prefix}touch-target-size)) / 2);
   }
 }
 
