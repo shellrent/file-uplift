@@ -1,12 +1,13 @@
 /// <reference types="jquery" />
-import type { FileUplift, FileUpliftEventMap, FileUpliftLabelOverrides, FileUpliftOptions } from './index.js'
+import type { FileUplift, FileUpliftEventName, FileUpliftLabelOverrides, FileUpliftOptions, FileUpliftPayloadMap } from './index.js'
 
 /** A jQuery event of File Uplift: the payload is on the event and is the second argument of the handler. */
-export type JQueryFileUpliftEvent<TElement = HTMLElement> =
-  JQuery.TriggeredEvent<TElement> & { message?: string | null, [property: string]: any }
+export type JQueryFileUpliftEvent<Name extends FileUpliftEventName, TElement = HTMLElement> =
+  Omit<JQuery.TriggeredEvent<TElement>, keyof FileUpliftPayloadMap[Name]> & FileUpliftPayloadMap[Name]
 
-/** The payload of an event, the second argument of the jQuery handlers. */
-export type FileUpliftPayload = Record<string, any>
+/** The handler of an event. jQuery uses `event.data` for itself: read `payload.data`. */
+export type JQueryFileUpliftHandler<Name extends FileUpliftEventName, TElement = HTMLElement> =
+  (this: TElement, event: JQueryFileUpliftEvent<Name, TElement>, payload: FileUpliftPayloadMap[Name]) => unknown
 
 /** The options of the plugin: also the texts of bootstrap-fileinput among the options, moved into `labels`. */
 export type JQueryFileUpliftOptions = FileUpliftOptions & Omit<FileUpliftLabelOverrides, keyof FileUpliftOptions>
@@ -40,8 +41,8 @@ export function registerJQuery(jQuery: JQueryStatic): void
 
 declare global {
   interface JQuery<TElement = HTMLElement> {
-    on<Name extends keyof FileUpliftEventMap>(events: Name, handler: (this: TElement, event: JQueryFileUpliftEvent<TElement>, payload: FileUpliftPayload) => unknown): this
-    one<Name extends keyof FileUpliftEventMap>(events: Name, handler: (this: TElement, event: JQueryFileUpliftEvent<TElement>, payload: FileUpliftPayload) => unknown): this
+    on<Name extends FileUpliftEventName>(events: `${Name}.file-uplift`, handler: JQueryFileUpliftHandler<Name, TElement>): this
+    one<Name extends FileUpliftEventName>(events: `${Name}.file-uplift`, handler: JQueryFileUpliftHandler<Name, TElement>): this
     fileUplift: JQueryFileUpliftPlugin
   }
 }
