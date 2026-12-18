@@ -50,7 +50,7 @@ const file = name => ({ name, mimeType: 'text/plain', buffer: Buffer.from(name) 
 
 test('the HTML examples of the README initialize their fields', async ({ page }) => {
   const errors = await run(page, { body: code('From HTML', 'html'), script: "import '/js/index.esm.js'" })
-  await expect(page.locator('#app .file-uplift')).toHaveCount(5)
+  await expect(page.locator('#app .file-uplift')).toHaveCount(6)
   await expect(page.locator('#app .file-uplift-frame-initial')).toHaveCount(1)
   expect(errors).toEqual([])
 })
