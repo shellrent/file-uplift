@@ -18,3 +18,9 @@ All notable changes to `@shellrent/file-uplift`. The format follows
   validation of counts, sizes, types, extensions and image dimensions with the messages of
   bootstrap-fileinput, error box announced to screen readers, selection events, `clear()`,
   `getFilesCount()` and `getFileStack()` (GH-2).
+- Uploads with `XMLHttpRequest`: one request per file or one for all, extra data, request
+  options (`uploadMethod`, `headers` with `X-Requested-With` by default, `withCredentials`,
+  `beforeSend`, `parseResponse`), the answers of bootstrap-fileinput and `{ message }` with
+  an HTTP error, progress bar, lock, cancel, retry, `autoUpload`, `clearOnUploadError`, the
+  upload and cancel buttons, the upload events, `upload()`, `cancel()`, `lock()` and
+  `unlock()` (GH-3).

@@ -32,8 +32,8 @@ engines).
 | `showBrowse` | Browse button | 4.4.7 | ✓ | Done | The native input covers the button (GH-2, `field-dom.test.js`, `field.spec.js`) |
 | `showPreview` | Preview area | 4.4.7 | ✓ (`false`) | To do | GH-2 builds the area with the drop zone and the errors; the previews come with GH-6 |
 | `showRemove` | Button that clears the selection | 4.4.7 | ✓ (`false`) | Done | GH-2, `field-dom.test.js`, `field.spec.js` |
-| `showUpload` | Button that starts the upload | 4.4.7 | ✓ (`false`) | To do | The Manager uploads at selection |
-| `showCancel` | Button that aborts the upload | 4.4.7 | | To do | |
+| `showUpload` | Button that starts the upload | 4.4.7 | ✓ (`false`) | Done | Without an upload route it submits the form (GH-3, `upload-dom.test.js`, `upload.spec.js`) |
+| `showCancel` | Button that aborts the upload | 4.4.7 | | Done | Shown during the upload (GH-3, `upload-dom.test.js`, `upload.spec.js`) |
 | `showClose` | Close icon of the preview | 4.4.7 | | To do | |
 | `showUploadedThumbs` | Keeps the thumbnails of uploaded files | 4.4.7 | ✓ (`false`) | To do | |
 | `showPause` | Pause button (resumable uploads) | 5.x | | To do | With resumable uploads |
@@ -46,8 +46,8 @@ engines).
 | `frameClass` | Extra class of the preview frames | 4.4.7 | | To do | With the previews (GH-6) |
 | `browseClass`, `browseIcon`, `browseLabel` | Browse button | 4.4.7 | ✓ (`btn btn-default` or `btn btn-primary`, folder icon) | Done | Icon as SVG or markup from the sanitizer (GH-2, `field-dom.test.js`, `field.spec.js`) |
 | `removeClass`, `removeIcon`, `removeLabel`, `removeTitle` | Clear button | 4.4.7 | | Done | GH-2, `field-dom.test.js`, `field.spec.js` |
-| `uploadClass`, `uploadIcon`, `uploadLabel`, `uploadTitle` | Upload button | 4.4.7 | | To do | |
-| `cancelClass`, `cancelIcon`, `cancelLabel`, `cancelTitle` | Cancel button | 4.4.7 | | To do | |
+| `uploadClass`, `uploadIcon`, `uploadLabel`, `uploadTitle` | Upload button | 4.4.7 | | Done | GH-3, `upload-dom.test.js`, `upload.spec.js` |
+| `cancelClass`, `cancelIcon`, `cancelLabel`, `cancelTitle` | Cancel button | 4.4.7 | | Done | GH-3, `upload-dom.test.js`, `upload.spec.js` |
 | `pauseClass`, `pauseIcon` | Pause button | 5.x | | To do | |
 | `mainTemplate`, `layoutTemplates`, `customLayoutTags` | Markup of the parts | 4.4.7 | | To do | Templates pass through the sanitizer |
 | `elCaptionContainer`, `elCaptionText`, `elErrorContainer` | Parts placed in host elements | 4.4.7 | | Done | Given back on dispose (GH-2, `field-dom.test.js`) |
@@ -85,25 +85,32 @@ engines).
 
 ## 3. Upload
 
+The uploads of GH-3 are described in the [interaction contract](interaction-contract.md#uploads);
+their tests are `tests/unit/upload-request.test.js` (the engine, with a fake
+`XMLHttpRequest`), `tests/unit/upload-dom.test.js` (the field, in jsdom) and
+`tests/browser/upload.spec.js` (three engines, simulated routes).
+
 | Option | Behavior | Version | Manager | Status | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `uploadUrl` | Upload route; without it, the files go with the form submit | 4.4.7 | ✓ | To do | |
-| `uploadAsync` | One request per file (`true`) or one per batch | 4.4.7 | ✓ (default `true`) | To do | |
-| Upload at selection | The Manager calls `upload` on `filebatchselected` | — | ✓ | To do | `autoUpload` option (decision of 2026-12-17) |
-| `uploadExtraData` | Extra fields, object or function | 4.4.7 | ✓ (`setExtraData()`) | To do | |
-| `ajaxSettings`, `mergeAjaxCallbacks` | jQuery ajax settings | 4.4.7 | | To do | Replaced by `headers`, `withCredentials`, `method` and hooks |
-| `uploadUrlThumb` | Upload of a single thumbnail | 4.4.7 | | To do | |
-| `uploadParamNames` | Names of the request fields | 5.x | | To do | |
-| `encodeUrl` | URL encoding | 5.x | | To do | |
-| `maxAjaxThreads`, `queueDelay`, `processDelay`, `progressDelay`, `bitrateUpdateDelay` | Parallel requests and timings | 5.x | | To do | |
-| `retryErrorUploads` | Failed files can be uploaded again | 4.4.7 | | To do | |
-| `removeFromPreviewOnError` | A refused file leaves the preview | 4.4.7 | | To do | |
-| `preProcessUpload` | Hook before each request | 5.x | | To do | |
+| `uploadUrl` | Upload route; without it, the files go with the form submit | 4.4.7 | ✓ | Done | Asynchronous upload with `XMLHttpRequest` (GH-3, `upload-dom.test.js`, `upload.spec.js`); the submit of the form comes with GH-4 |
+| `uploadAsync` | One request per file (`true`) or one per batch | 4.4.7 | ✓ (default `true`) | Done | All the requests at once, as 4.4.7 (GH-3, `upload-dom.test.js`, `upload.spec.js`) |
+| Upload at selection | The Manager calls `upload` on `filebatchselected` | — | ✓ | Done | `autoUpload` option (decision of 2026-12-17; GH-3, `upload-dom.test.js`, `upload.spec.js`) |
+| `uploadExtraData` | Extra fields, object or function | 4.4.7 | ✓ (`setExtraData()`) | Done | Function of `(id, index, file)`; alone when there are no files (GH-3, `upload-request.test.js`, `upload-dom.test.js`, `upload.spec.js`) |
+| `ajaxSettings`, `mergeAjaxCallbacks` | jQuery ajax settings | 4.4.7 | | Done | Replaced by `uploadMethod`, `headers`, `withCredentials`, `beforeSend` and `parseResponse` (GH-3, `upload-request.test.js`, `upload-dom.test.js`, `upload.spec.js`) |
+| `uploadUrlThumb` | Upload of a single thumbnail | 4.4.7 | | To do | With the upload button of each preview (GH-6) |
+| `uploadParamNames` | Names of the request fields | 5.x | | To do | With the resumable uploads (GH-12); `file_id` is sent as 4.4.7 |
+| `encodeUrl` | URL encoding | 5.x | | Done | `encodeURI`, default `true` as 5.x (GH-3, `upload-request.test.js`, `upload-dom.test.js`) |
+| `maxAjaxThreads`, `queueDelay`, `processDelay`, `progressDelay`, `bitrateUpdateDelay` | Parallel requests and timings | 5.x | | To do | GH-12 |
+| `retryErrorUploads` | Failed files can be uploaded again | 4.4.7 | | Done | Without it the failed files leave the stack (GH-3, `upload-dom.test.js`, `upload.spec.js`) |
+| `removeFromPreviewOnError` | A refused file leaves the preview | 4.4.7 | | To do | With the previews (GH-6) |
+| `preProcessUpload` | Hook before each request | 5.x | | Done | `preProcessUpload(fileId, file)` gives what is sent (GH-3, `upload-dom.test.js`) |
+| Clear on error | The Manager clears the field when an upload fails and shows the message | — | ✓ | Done | `clearOnUploadError` option (GH-3, `upload-dom.test.js`, `upload.spec.js`) |
 | `enableResumableUpload`, `resumableUploadOptions` | Chunked, resumable uploads with pause | 5.x | | To do | Last phase of the plan |
-| `progressClass`, `progressCompleteClass`, `progressErrorClass`, `progressThumbClass`, `progressInfoClass`, `progressPauseClass`, `progressUploadThreshold` | Progress bars | 4.4.7 / 5.x | ✓ (default) | To do | Native `<progress>` or `role="progressbar"` |
-| Response | `{}` = success; `{ error }` = refused; `initialPreview*` in the answer updates the preview | 4.4.7 | ✓ | To do | |
-| HTTP error | Message of the server, `showAjaxErrorDetails` | 4.4.7 | ✓ (`{ message }` of the Manager) | To do | Adapter for the error message |
-| Header `X-Requested-With` | Sent by jQuery ajax | 4.4.7 | ✓ | To do | Sent by default, can be turned off (decision of 2026-12-17) |
+| `progressClass`, `progressCompleteClass`, `progressErrorClass`, `progressUploadThreshold` | Progress bar | 4.4.7 | ✓ (default) | Done | `role="progressbar"` with `aria-valuenow` and `aria-valuetext` (GH-3, `upload-dom.test.js`, `upload.spec.js`) |
+| `progressThumbClass`, `progressInfoClass`, `progressPauseClass` | Progress of the previews, statistics and pause | 5.x | | To do | GH-6, GH-12 |
+| Response | `{}` = success; `{ error }` = refused; `initialPreview*` in the answer updates the preview | 4.4.7 | ✓ | Done | The answer is in `response`; the preview is updated by GH-7 (GH-3, `upload-request.test.js`, `upload.spec.js`) |
+| HTTP error | Message of the server, `showAjaxErrorDetails` | 4.4.7 | ✓ (`{ message }` of the Manager) | Done | `msgAjaxError` followed by the `message` of the answer or its text; `parseResponse` for another convention (GH-3, `upload-request.test.js`, `upload.spec.js`) |
+| Header `X-Requested-With` | Sent by jQuery ajax | 4.4.7 | ✓ | Done | Sent by default, removed with `headers: { 'X-Requested-With': null }` (decision of 2026-12-17; GH-3, `upload-request.test.js`, `upload.spec.js`) |
 
 ## 4. Previews and zoom
 
@@ -168,13 +175,14 @@ is shown by the task of its part.
 
 | Method | Behavior | Version | Manager | Status |
 | --- | --- | --- | --- | --- |
-| `upload` | Uploads the selected files | 4.4.7 | ✓ | To do |
-| `cancel` | Aborts the uploads in progress | 4.4.7 | | To do |
+| `upload` | Uploads the selected files | 4.4.7 | ✓ | Done (GH-3, `upload-dom.test.js`, `upload.spec.js`) |
+| `cancel` | Aborts the uploads in progress | 4.4.7 | | Done (GH-3, `upload-dom.test.js`, `upload.spec.js`) |
 | `clear` | Clears the selection and the preview | 4.4.7 | ✓ | Done (GH-2, `field-dom.test.js`, `field.spec.js`) |
 | `reset` | Back to the initial state | 4.4.7 | | To do |
 | `refresh(options)` | Rebuilds with new options | 4.4.7 | | To do |
 | `destroy` | Removes the component (`dispose()`) | 4.4.7 | | To do |
-| `disable`, `enable`, `lock`, `unlock` | Disabled and locked (during upload) states | 4.4.7 | | To do |
+| `lock`, `unlock` | Locked state during the upload | 4.4.7 | | Done (GH-3, `upload-dom.test.js`, `upload.spec.js`) |
+| `disable`, `enable` | Disabled state | 4.4.7 | | To do |
 | `getFileStack`, `getFilesCount` | Files waiting for upload | 4.4.7 | | Done (GH-2, `field-dom.test.js`, `field.spec.js`) |
 | `addToStack`, `clearStack`, `updateStack` | Changes to the files waiting | 4.4.7 | | To do |
 | `getPreview`, `getFrames`, `getExif`, `readFiles`, `zoom` | Previews and reading | 4.4.7 | | To do |
@@ -193,11 +201,12 @@ implement them.
 | `fileclear`, `filecleared` | Clear | 4.4.7 | | Done (GH-2, `field-dom.test.js`, `field.spec.js`) |
 | `filereset`, `filepreremove`, `fileremoved`, `filesuccessremove` | Reset and removal | 4.4.7 | | To do |
 | `fileloaded`, `fileimageloaded`, `fileimagesloaded`, `fileimageloaderror`, `fileimageresized`, `fileimagesresized`, `fileimageresizeerror`, `fileimageresizeexception`, `fileimageoriented` | Reading and images | 4.4.7 | | To do |
-| `filepreajax`, `filepreupload`, `fileuploaded`, `filebatchpreupload`, `filebatchuploadsuccess`, `filebatchuploadcomplete` | Upload | 4.4.7 | | To do |
+| `filepreajax`, `filepreupload`, `fileuploaded`, `filebatchpreupload`, `filebatchuploadsuccess`, `filebatchuploadcomplete` | Upload | 4.4.7 | | Done (GH-3, `upload-dom.test.js`, `upload.spec.js`) |
 | `fileerror`, `filefoldererror` | Errors of the selection | 4.4.7 | | Done (GH-2, `field-dom.test.js`, `field.spec.js`) |
-| `fileuploaderror`, `filebatchuploaderror`, `filecustomerror` | Errors of the upload | 4.4.7 | ✓ (`fileuploaderror`) | To do: GH-2 raises `fileuploaderror` for the files refused with an upload route, as the original |
+| `fileuploaderror`, `filebatchuploaderror`, `filecustomerror` | Errors of the upload | 4.4.7 | ✓ (`fileuploaderror`) | Done (GH-3, `upload-dom.test.js`, `upload.spec.js`) |
 | `filebeforedelete`, `filepredelete`, `filedeleted`, `filedeleteerror` | Delete of initial files | 4.4.7 | | To do |
-| `filelock`, `fileunlock`, `filedisabled`, `fileenabled`, `filesorted`, `filezoom` and the zoom window events | States, sorting, zoom | 4.4.7 | | To do |
+| `filelock`, `fileunlock` | Lock | 4.4.7 | | Done (GH-3, `upload-dom.test.js`) |
+| `filedisabled`, `fileenabled`, `filesorted`, `filezoom` and the zoom window events | States, sorting, zoom | 4.4.7 | | To do |
 | Pause, resume, chunk and resumable upload events | Resumable uploads | 5.x | | To do |
 
 ## Intended differences
@@ -238,3 +247,16 @@ In addition to the notes in the tables:
   - the `audio` rule of `fileTypeSettings` reads the MIME type, where 4.4.7 read the name
     twice;
   - `allowedFileExtensions` also sets `accept` on the input, when the page has not set it.
+- The uploads (GH-3), see the [interaction contract](interaction-contract.md#uploads):
+  - `XMLHttpRequest` with `uploadMethod`, `headers`, `withCredentials`, `beforeSend` and
+    `parseResponse` instead of jQuery `ajaxSettings`; an empty answer is a success;
+  - an HTTP error shows `msgAjaxError` and, with `showAjaxErrorDetails`, the `message` of
+    the answer or its text, as text (4.4.7 showed the status text and the answer in `<pre>`);
+  - a "before" event canceled without a message skips its file (`filepreajax`,
+    `filepreupload`) or the upload (`filebatchpreupload`); with a message it stops the upload
+    with `filecustomerror`, as the abort object of the original;
+  - the progress ends with `msgUploadError` when a file failed (4.4.7 ended with "Done" in the
+    asynchronous mode);
+  - `clear()` during an upload stops it, and `dispose()` aborts it without events;
+  - the caption keeps naming the files of the last choice after the upload;
+  - `clearOnUploadError` replaces the handler of `fileuploaderror` that cleared the field.

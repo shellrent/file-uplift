@@ -148,6 +148,7 @@ own content:
 | `js/src/file-uplift.js` | `FileUplift` class: identity, element check, configuration, events; the field, selection and validation flow (GH-2) |
 | `js/src/field/view.js`, `js/src/field/drop.js` | DOM of the field (caption, buttons, drop zone, error box, live region); content of a drop and guard of the document (GH-2) |
 | `js/src/util/validation.js`, `js/src/util/size.js` | Validation rules and size formatting, pure functions (GH-2) |
+| `js/src/upload/request.js` | Upload engine independent of the field: headers, body, `XMLHttpRequest`, meaning of the answers (GH-3) |
 | `js/src/options.js` | Option set with defaults and types, by group and task |
 | `js/src/events.js` | Event names, "before" events, dispatch helpers |
 | `js/src/data-api.js` | `init(root)`, automatic initialization, shared listeners |
@@ -163,6 +164,7 @@ own content:
 | `docs/component-contract.md` | Contract of identity, configuration, texts, events and initialization |
 | `docs/interaction-contract.md` | Contract of the field: structure, states, selection, validation, drag and drop, events of the selection (GH-2) |
 | `docs/assets/` | Logo (light and dark) and cover, for the README and the future site |
+| `tests/unit/support/fake-xhr.js` | Fake `XMLHttpRequest` of the upload tests (GH-3) |
 | `tests/unit/`, `tests/browser/` | Vitest tests (the `*-dom.test.js` files in jsdom) and Playwright tests (`support/` with the test page) |
 | `.github/` | CI, release with trusted publishing, Dependabot |
 
@@ -184,6 +186,13 @@ own content:
   `getFilesCount()`, `getFileStack()`, theme of the field,
   [interaction contract](interaction-contract.md). Checked locally on 2026-12-17: `npm run
   check`, `npm run test:browser:all`, comparison page with 4.4.7 and 5.5.4 in Chromium.
+- GH-3 (upload engine), on the branch `feat/3-upload-engine`, started from
+  `feat/2-field-validation` while the pull requests of GH-1 and GH-2 wait: asynchronous and
+  batch uploads with `XMLHttpRequest`, extra data, request options, answers and errors,
+  progress, lock, cancel, retry, `autoUpload`, `clearOnUploadError`, upload and cancel
+  buttons, events and methods; simulated routes for echo, refused batch, invalid JSON,
+  closed connection and slow upload. Checked locally on 2026-12-18: `npm run check`,
+  `npm run test:browser:all`, comparison page with 4.4.7 and 5.5.4 in Chromium.
 - No version published.
 - The maintainer created on 2026-12-17 the DNS record of `file-uplift.shellrent.dev`, a CNAME
   to `shellrent.github.io`, for the documentation site of GH-10. Logo and cover are in
@@ -262,6 +271,39 @@ What the Manager does today, to cover without changing the server routes:
   (manager-shellrent#6003): the Bootstrap variant should look right with Bootstrap 5.
 - The API v3 of the Manager uses a separate upload flow (`ApiUpload`): it does not involve
   this component.
+
+## Choices to confirm (GH-3)
+
+Proposals of GH-3, not decisions yet: confirm them before building on them.
+
+- **Request options:**
+  - `uploadMethod` (`POST`) and `withCredentials`;
+  - `headers`, an object or a function, over `X-Requested-With: XMLHttpRequest`; a null value
+    removes a header, the default one included;
+  - `beforeSend(xhr, request)`;
+  - `parseResponse(answer)`, which returns `{ error, response }` or nothing.
+
+  GH-7 reuses `headers` and `withCredentials` for the delete requests.
+- **Error messages:**
+  - an HTTP error, an answer that is not JSON or a network error shows `msgAjaxError`;
+  - with `showAjaxErrorDetails`, on a new line, the `message` of the JSON answer (the
+    Manager) or the text of the server;
+  - `{ error }` refuses the file with any status;
+  - an empty body is a success.
+- **`clearOnUploadError`** (default false): on an error the field is emptied without
+  `fileclear`, and the message stays. It is the behavior of the Manager.
+- **Cancel as the original:** each aborted file raises `fileuploaderror` with
+  `msgUploadAborted`, and the files stay for a new upload.
+- **Canceled "before" events:** without a message, `filepreajax` and `filepreupload` skip
+  their file and `filebatchpreupload` the upload. With a message the whole upload stops with
+  `filecustomerror`.
+- **Lock:** the lock disables the input without `filedisabled`; `disable()` and `enable()`
+  come with GH-4. `clear()` during an upload stops it, with `fileunlock`; `dispose()` aborts
+  without events.
+- **Final progress:** `msgUploadError` when a file failed, also in the asynchronous mode,
+  where 4.4.7 ended with "Done".
+- **Caption after the upload:** it keeps naming the files of the last choice, as the
+  original, until the field is cleared.
 
 ## How to maintain this documentation
 
