@@ -3,6 +3,34 @@
 // for the resized copy, instead of the canvas-to-blob and piexif plugins of the original.
 import { exifOrientation, withoutOrientation } from '../util/image.js'
 
+// A browser may never answer for an image (seen once in Firefox, in the CI): without a limit
+// the choice would wait for ever, with neither the file nor an error.
+export const IMAGE_TIMEOUT = 30_000
+// What an operation in progress needs, kept from the garbage collector until it ends.
+const working = new Set()
+
+const settled = (promise, label, ...needed) => {
+  const work = { promise, needed }
+  working.add(work)
+  let timer
+  const limit = new Promise((resolve, reject) => {
+    timer = setTimeout(() => reject(new Error(`${label} did not end in ${IMAGE_TIMEOUT / 1000} seconds.`)), IMAGE_TIMEOUT)
+  })
+  return Promise.race([promise, limit]).finally(() => {
+    clearTimeout(timer)
+    working.delete(work)
+  })
+}
+
+const decode = source => {
+  const promise = createImageBitmap(source)
+  return settled(promise, 'The decoding of the image', source).catch(error => {
+    // A bitmap that arrives after the limit is not used.
+    promise.then(bitmap => bitmap.close?.(), () => {})
+    throw error
+  })
+}
+
 
 /**
  * The dimensions of an image, decoded without showing it, as the browser shows it (EXIF
@@ -13,7 +41,7 @@ export const measure = async file => {
     return null
   }
   try {
-    const bitmap = await createImageBitmap(file)
+    const bitmap = await decode(file)
     const size = { width: bitmap.width, height: bitmap.height }
     bitmap.close?.()
     return size
@@ -45,9 +73,9 @@ export const decodeImage = async (file, { orient = true } = {}) => {
     } catch {
       // An EXIF that cannot be read is left to the browser.
     }
-    if (upright) return createImageBitmap(new Blob([upright], { type: file.type }))
+    if (upright) return decode(new Blob([upright], { type: file.type }))
   }
-  return createImageBitmap(file)
+  return decode(file)
 }
 
 // A canvas of the given size: an OffscreenCanvas where the browser has it.
@@ -70,5 +98,5 @@ export const redraw = async (bitmap, { width, height, type, quality }) => {
   if (!context) throw new Error('The canvas has no 2D context.')
   context.imageSmoothingQuality = 'high'
   context.drawImage(bitmap, 0, 0, width, height)
-  return encode(canvas, type, quality)
+  return settled(encode(canvas, type, quality), 'The encoding of the image', canvas, bitmap)
 }

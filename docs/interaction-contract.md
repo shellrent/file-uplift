@@ -187,7 +187,8 @@ than `resizeIfSizeMoreThan` kilobytes, and with a limit (`maxImageWidth`, `maxIm
 - the resized file has no EXIF data;
 - an image that cannot be decoded is refused with `msgImageResizeError`
   (`fileimageresizeerror`), one that cannot be redrawn with `msgImageResizeException`
-  (`fileimageresizeexception`), as the other refused files.
+  (`fileimageresizeexception`), as the other refused files. The same when the browser does not
+  answer within 30 seconds.
 
 ## Drag and drop
 
