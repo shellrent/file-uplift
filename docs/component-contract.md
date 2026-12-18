@@ -102,7 +102,7 @@ give their types.
 | Selection and validation (GH-2) | `autoReplace`, `required`, `minFileCount`, `maxFileCount`, `maxTotalFileCount`, `validateInitialCount`, `minFileSize`, `maxFileSize`, `maxMultipleFileSize`, `bytesToKB`, `fileSizeGetter`, `allowedFileTypes`, `allowedFileExtensions`, `fileTypeSettings`, image dimensions, `slugCallback`, `generateFileId`, `textEncoding`, the error box options |
 | Upload (GH-3, GH-12) | `uploadUrl`, `uploadMethod`, `headers`, `withCredentials`, `beforeSend`, `parseResponse`, `clearOnUploadError`, `uploadUrlThumb`, `uploadAsync`, `autoUpload`, `uploadExtraData`, `uploadParamNames`, `encodeUrl`, `showAjaxErrorDetails`, `retryErrorUploads`, `removeFromPreviewOnError`, `preProcessUpload`, the progress classes and `progressUploadThreshold`, the timings of parallel requests, `enableResumableUpload`, `resumableUploadOptions` |
 | Previews and zoom (GH-6) | allowed and disabled preview types, extensions and MIME types, icons, sizes, templates, `maxFilePreviewSize`, `fileActionSettings`, zoom buttons and height, `reversePreviewOrder`, PDF renderer |
-| Initial preview and delete (GH-7) | `initialPreview*`, `overwriteInitial`, `deleteUrl`, `deleteExtraData` |
+| Initial preview and delete (GH-7) | `initialPreview*`, `overwriteInitial`, `deleteUrl`, `deleteMethod`, `deleteExtraData` |
 | Images (GH-8) | `resize*`, `autoOrientImage`, `autoOrientImageInitial`, `rotatableFileExtensions`, `showExifErrorLog` |
 | Texts and sanitizer (GH-1) | `locale`, `labels`, `sanitize`, `sanitizeFn`, `allowList` |
 

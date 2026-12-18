@@ -216,7 +216,8 @@ Do not set them by hand:
 | `file-uplift-progress`, `file-uplift-progress-bar`, `file-uplift-progress-active`, `file-uplift-progress-complete`, `file-uplift-progress-error` | Progress, bar and its states |
 | `file-uplift-live` | Live region of the announcements |
 | `file-uplift-preview-close`, `file-uplift-default-preview`, `file-uplift-default-preview-clickable`, `file-uplift-preview-status`, `file-uplift-hide-content` | Close button, default content and status of the preview; preview with `hideThumbnailContent` (GH-6) |
-| `file-uplift-thumbnails`, `file-uplift-frame`, `file-uplift-frame-dragging` | List of the frames, a frame (its state in `data-file-uplift-status`: `new`, `loading`, `success`, `error`), a frame dragged |
+| `file-uplift-thumbnails`, `file-uplift-frame`, `file-uplift-frame-dragging` | List of the frames, a frame (its state in `data-file-uplift-status`: `new`, `loading`, `success`, `error`; `initial` and `deleting` for a file on the server), a frame dragged |
+| `file-uplift-frame-initial`, `file-uplift-frame-download` | Frame of a file on the server and its download link (GH-7) |
 | `file-uplift-frame-content`, `file-uplift-content-<category>`, `file-uplift-frame-icon`, `file-uplift-preview-image`, `file-uplift-preview-text`, `file-uplift-preview-html`, `file-uplift-preview-pdf`, `file-uplift-preview-video`, `file-uplift-preview-audio`, `file-uplift-preview-object` | Content of a frame or of the zoom, by category |
 | `file-uplift-frame-footer`, `file-uplift-frame-caption`, `file-uplift-frame-size`, `file-uplift-frame-progress`, `file-uplift-frame-indicator`, `file-uplift-frame-actions`, `file-uplift-frame-other` | Footer of a frame |
 | `file-uplift-frame-button`, `file-uplift-frame-upload`, `file-uplift-frame-zoom`, `file-uplift-frame-remove`, `file-uplift-frame-drag` | Actions of a frame |

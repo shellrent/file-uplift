@@ -20,7 +20,7 @@ its stack:
 | Method | Behavior |
 | --- | --- |
 | `clear()` | Empties the stack, the input, the errors and the progress, unless `fileclear` is canceled (with `message`, shown in the error box); stops an upload in progress; raises `filecleared` |
-| `reset()` | Brings the field back to its initial state, unless `filereset` is canceled. The initial preview of GH-7 will be restored here |
+| `reset()` | Brings the field back to its initial state, unless `filereset` is canceled: the files on the server show again (GH-7) |
 | `refresh(options)` | Merges the options with the current ones and rebuilds the field, keeping the files waiting, the errors and the focus. An invalid configuration throws `TypeError` or `RangeError` and leaves the instance as it was. An upload in progress stops. Returns `true`, or `false` after `dispose()` |
 | `enable()`, `disable()` | Change `disabled` of the input and the state of the field, with `fileenabled` and `filedisabled`. During an upload the new state applies when the lock ends |
 | `upload()`, `cancel()`, `lock()`, `unlock()` | See the [uploads](interaction-contract.md#uploads) |

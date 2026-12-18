@@ -4,8 +4,7 @@ This document describes what the field does and how it reacts, as verified by th
 structure, selection, validation, drag and drop, keyboard, focus, accessibility, the
 uploads, the previews, the zoom and their events. Identity, configuration, texts and initialization are in the
 [component contract](component-contract.md); methods, field state and resources in the
-[lifecycle contract](lifecycle-contract.md). The files already on the server are added by
-GH-7.
+[lifecycle contract](lifecycle-contract.md).
 
 ## Structure
 
@@ -386,6 +385,76 @@ close it, `filezoomprev` and `filezoomnext` move it. Each carries `{ previewId, 
 
 `zoom(previewId)` opens it from a script. A frame removed while it is shown closes it.
 
+## Files on the server
+
+The files already on the server (GH-7) come from `initialPreview`: an array, or a string split
+by `initialPreviewDelimiter`. `initialPreviewConfig[i]` and `initialPreviewThumbTags[i]`
+belong to the item at the same position. Each file gets a frame among the others, with the
+state `initial` and the class `file-uplift-frame-initial`.
+
+**Content.**
+
+- **Markup by default.** The markup passes through the sanitizer of the previews. The keys of
+  its tags (`{title}`…) are filled with escaped values.
+- **Data** (`initialPreviewAsData`, or `previewAsData` of a file). The content of the
+  category `type` (by default `initialPreviewFileType`): a URL for images, PDF and media, or
+  the text itself for `text` and `html`. A URL that is not safe (`javascript:`, a `data:`
+  URL that is not an image, video or audio) gives the icon.
+
+**Configuration of a file.**
+
+- `caption` (or `filename`) is the name and `size` the size.
+- `frameClass` adds classes. `frameAttr` sets `title`, `data-*` and `aria-*` (the other
+  attributes are left out).
+- `filetype` is the MIME type.
+- `showDelete`, `showDownload`, `showZoom` and `showDrag` go over `fileActionSettings`. The
+  delete also follows `initialPreviewShowDelete`.
+
+**Download.** A link to `downloadUrl` of the file, or `initialPreviewDownloadUrl`, with
+`{key}` and `{filename}` filled. There is no link with `downloadUrl: false` or for a URL
+that is not safe. The zoom downloads from the same URL.
+
+**A new choice.**
+
+- **`overwriteInitial` (default).** A new choice hides the files on the server. `clear()`
+  leaves them hidden and `reset()` (also the reset of the form) shows them again.
+- **Without `overwriteInitial`.** The new files join them, and `clear()` keeps them.
+- **Counting.** `validateInitialCount` (without `overwriteInitial`) counts the files on the
+  server in `maxFileCount`, `minFileCount` and `required`. `maxTotalFileCount` counts the
+  files on the server, those waiting and the new ones, with `msgTotalFilesTooMany`.
+- **Caption.** It counts the files on the server, or shows `initialCaption`.
+
+**Delete.** The remove button of a file on the server deletes it on the server, as the
+original.
+
+- **Target.** It needs a URL, `url` of the file or `deleteUrl`, and a `key`. Without them
+  the button is disabled.
+- **Before the request.**
+  - `filebeforedelete` comes first, with `{ id, key, extra }`. It is cancelable, with
+    `message`. A handler can wait for a confirmation with `event.waitUntil(promise)`: a
+    promise that resolves to `false`, or rejects, cancels.
+  - Then `filepredelete`, cancelable, with the body in `data`.
+- **The request.**
+  - The body is `key` and the extra data, form-encoded. The extra data are `extra` of the
+    file, or `deleteExtraData`, an object or a function of `(key, id)`.
+  - The method is `deleteMethod` (POST), with the request options of the uploads: `headers`
+    with `X-Requested-With`, `withCredentials`, `beforeSend`, `parseResponse`.
+  - The answer is read with the same conventions, for the operation `deleteThumb`.
+  - During the delete the frame has the state `deleting` and its buttons are disabled.
+- **Success.** The frame leaves and `filedeleted` comes with
+  `{ id, key, extra, response, xhr, status }`. With nothing left, the field starts again.
+- **Failure.** The frame stays, its remove button gets `removeErrorClass`, and the message
+  shows with `filedeleteerror`.
+- `dispose()` aborts a delete in progress without events.
+
+**Preview from the upload answer.** An answer with `initialPreview` (and
+`initialPreviewConfig`, `initialPreviewThumbTags`, `initialPreviewAsData`) turns the uploaded
+files into files on the server, in the place of their frames.
+
+- With `append: false` the answer replaces the other files on the server.
+- `getPreview()` returns the files on the server in the order of their frames.
+- `filesorted` carries their configurations in `initialPreviewConfig`.
+
 ## Forms
 
 Without an upload route the files go with the form. The input holds the files waiting,
@@ -433,6 +502,9 @@ All are dispatched on the input, with the payload as properties of the event.
 | `fileuploaderror` | A file refused with an upload route, as in the original | as `fileerror` |
 | `filefoldererror` | Folders in a drop | `folders`, `message` |
 | `fileclear` | Before a clear; cancelable, with `message` | — |
+| `filebeforedelete` | Before the delete of a file on the server; cancelable, with `message` and `waitUntil(promise)` | `id`, `key`, `extra` |
+| `filepredelete` | Before its request is sent; cancelable, with `message` | `id`, `key`, `extra`, `data` |
+| `filedeleted`, `filedeleteerror` | The file deleted, or not | `id`, `key`, `extra`, `response`, `xhr`, `status`; `message` on error |
 | `filereset` | Before a reset, also of the form; cancelable, with `message` | — |
 | `filedisabled`, `fileenabled` | After `disable()` and `enable()` | — |
 | `fileloaded` | A file of a choice read for its preview | `file`, `previewId`, `index`, `reader` (text and HTML) |

@@ -37,3 +37,8 @@ All notable changes to `@shellrent/file-uplift`. The format follows
   and progress of the upload, actions to upload, remove and zoom, sorting by drag and
   keyboard, a zoom in a native `<dialog>`, the zoom events, `getFrames()`, `getPreview()`,
   `readFiles()` and `zoom()` (GH-6).
+- Files already on the server: `initialPreview` as markup or data, download, delete with
+  `filebeforedelete` (also with an asynchronous confirmation), `filepredelete`,
+  `filedeleted` and `filedeleteerror`, `deleteMethod`, `overwriteInitial`,
+  `validateInitialCount`, `maxTotalFileCount`, and the preview of the stored files from the
+  upload answer (GH-7).
