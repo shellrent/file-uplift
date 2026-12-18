@@ -370,10 +370,14 @@ own content:
     `file-uplift.shellrent.dev`, with HTTPS enforced; the first deploy comes with the merge of
     GH-10;
   - private vulnerability reporting, which `SECURITY.md` points to;
-  - the rulesets of Super Select. `main`: pull request and the seven checks of the CI, no
-    deletion nor force push. `v*` tags: only the administrators create, move or delete them.
-  - Not done, unlike Super Select: CodeQL, with its rule on `main`, secret scanning,
-    Dependabot security updates, and the `npm` environment of the release (GH-11).
+  - the rulesets of Super Select. `main`: pull request, the seven checks of the CI and
+    the CodeQL results, no deletion nor force push. `v*` tags: only the administrators create,
+    move or delete them;
+  - CodeQL (default setup, weekly and on every pull request), secret scanning with push
+    protection, Dependabot alerts and security updates. The first analysis has one alert,
+    `js/insecure-randomness` on the unique ids of the elements (`getUID()`), a false positive
+    as in Super Select;
+  - not done yet: the `npm` environment of the release (GH-11).
 - No version published.
 - The maintainer created on 2026-12-17 the DNS record of `file-uplift.shellrent.dev`, a CNAME
   to `shellrent.github.io`, for the documentation site of GH-10. Logo and cover are in
