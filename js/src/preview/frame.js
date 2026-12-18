@@ -115,7 +115,7 @@ const actionButton = (name, actions, labels, config, describedBy) => {
  * indicator and the actions. The frame of a file refused before the upload has only the
  * remove action.
  */
-export const createFrame = ({ id, name, size, content, config, labels, actions, sortable, refused = false }) => {
+export const createFrame = ({ id, name, size, content, config, labels, actions, sortable, refused = false, download = null }) => {
   const frame = element('li', 'file-uplift-frame', { id, 'data-file-uplift-status': refused ? 'error' : 'new' })
   frame.classList.add(...classes(config.frameClass))
   const captionId = `${id}-caption`
@@ -135,6 +135,15 @@ export const createFrame = ({ id, name, size, content, config, labels, actions, 
   const buttons = element('div', 'file-uplift-frame-actions')
   const parts = {}
   if (actions.showUpload && !refused) parts.upload = actionButton('upload', actions, labels, config, captionId)
+  // The download of a file on the server (GH-7): a link with the name of the file.
+  if (download) {
+    const title = labels.fileActionSettings.downloadTitle
+    parts.download = element('a', 'file-uplift-frame-button file-uplift-frame-download', {
+      href: download.url, download: download.name, title, 'aria-label': title, 'aria-describedby': captionId
+    })
+    parts.download.classList.add(...classes(actions.downloadClass))
+    parts.download.append(createIcon('frame-download', actions.downloadIcon, config))
+  }
   if (actions.showZoom && !refused) parts.zoom = actionButton('zoom', actions, labels, config, captionId)
   if (actions.showRemove) parts.remove = actionButton('remove', actions, labels, config, captionId)
   if (actions.showDrag && sortable && !refused) {

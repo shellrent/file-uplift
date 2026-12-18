@@ -2,7 +2,9 @@
 // its object URL, the reading of text and HTML, the status and the progress of the upload,
 // the actions and the sorting by drag and by keyboard. FileUplift owns the files and the
 // events; this class only builds and updates the frames and reports what the user does.
-import { createContent, createFrame, setFrameProgress, setFrameStatus } from './frame.js'
+import { classes, cleanHtml, element } from '../field/view.js'
+import { createContent, createFrame, previewAllowList, setFrameProgress, setFrameStatus } from './frame.js'
+import { deleteTargetOf, downloadUrlFor, fillTags, frameAttributes, isSafeUrl } from './initial.js'
 import { canPreview, categoryOf, iconFor, readsText } from './types.js'
 
 // The actions of each file of the original, with the classes and icons of `fileActionSettings`
@@ -12,7 +14,11 @@ const DEFAULT_ACTIONS = {
   showUpload: true,
   showZoom: true,
   showDrag: true,
+  showDelete: null,
+  showDownload: null,
   removeClass: '',
+  downloadClass: '',
+  downloadIcon: null,
   removeErrorClass: '',
   removeIcon: null,
   uploadClass: '',
@@ -92,6 +98,11 @@ export default class PreviewList {
     }
   }
 
+  /** The actions of the frames, from `fileActionSettings`. */
+  get actionSettings() {
+    return this._actions
+  }
+
   get records() {
     return [...this._records]
   }
@@ -111,6 +122,7 @@ export default class PreviewList {
    * HTML are read with FileReader; the other categories use an object URL.
    */
   add(entry, { refused = false } = {}) {
+    if (entry.initial) return this._addInitial(entry)
     const config = this._config
     const { file, name } = entry
     const id = `${this._uid}-frame-${++this._counter}`
@@ -125,15 +137,83 @@ export default class PreviewList {
       id, name, size: this._formatSize(file.size), content, config, labels: this._labels, actions: this._actions, sortable: this._sortable, refused
     }))
     setFrameStatus(record, record.status, this._statusOptions())
-    if (config.reversePreviewOrder) {
-      this._records.unshift(record)
-      this._container.prepend(record.frame)
-    } else {
-      this._records.push(record)
-      this._container.append(record.frame)
-    }
+    // FileUplift puts the frames in their order (`reorder`), `reversePreviewOrder` included.
+    this._records.push(record)
+    this._container.append(record.frame)
     this._load(record, iconic)
     return record
+  }
+
+  /**
+   * A frame for a file on the server (GH-7): its markup through the sanitizer, or with
+   * `previewAsData` the content of its category from a safe URL; download, delete, zoom and
+   * drag as its configuration and `fileActionSettings` say.
+   */
+  _addInitial(entry) {
+    const config = this._config
+    const settings = entry.config
+    const id = `${this._uid}-frame-${++this._counter}`
+    const media = entry.asData && !['text', 'html'].includes(entry.category)
+    const url = media && isSafeUrl(entry.content) ? entry.content : ''
+    const download = downloadUrlFor(entry, config)
+    const record = {
+      entry, id, category: entry.category, shown: true, icon: null, url, text: entry.content, reader: null, status: 'initial',
+      initial: true, downloadUrl: download, downloadName: settings.filename ?? settings.caption ?? ''
+    }
+    const content = this._initialContent(record, false)
+    const pick = (name, fallback) => settings[name] ?? this._actions[name] ?? fallback
+    const actions = {
+      ...this._actions,
+      showUpload: false,
+      showRemove: pick('showDelete', config.initialPreviewShowDelete),
+      showZoom: pick('showZoom', true),
+      showDrag: pick('showDrag', true)
+    }
+    const showDownload = pick('showDownload', true) && Boolean(download)
+    Object.assign(record, createFrame({
+      id, name: entry.name, size: settings.size ? this._formatSize(settings.size) : '', content, config, labels: this._labels, actions,
+      sortable: this._sortable, download: showDownload ? { url: download, name: record.downloadName } : null
+    }))
+    record.frame.dataset.fileUpliftStatus = 'initial'
+    record.frame.classList.add('file-uplift-frame-initial', ...classes(settings.frameClass))
+    for (const [name, value] of frameAttributes(settings)) record.frame.setAttribute(name, value)
+    record.indicator.hidden = true
+    // A file that cannot be deleted (no URL or no key) keeps its button, disabled, as the original.
+    record.cannotDelete = !deleteTargetOf(entry, config)
+    if (record.remove && record.cannotDelete) record.remove.disabled = true
+    this._records.push(record)
+    this._container.append(record.frame)
+    return record
+  }
+
+  // The content of a file on the server, in a frame or in the zoom.
+  _initialContent(record, zoom) {
+    const config = this._config
+    const { entry } = record
+    if (entry.asData) {
+      const data = ['text', 'html'].includes(entry.category) ? entry.content : record.url
+      if (data || ['text', 'html'].includes(entry.category)) {
+        return createContent({
+          category: entry.category, data, file: { type: entry.config.filetype ?? '' }, name: entry.name, config,
+          icon: null, iconic: false, style: styleFor(config, entry.category, zoom),
+          template: templateFor(config, entry.category), tags: { ...tagsOf(config), ...entry.tags }, zoom
+        })
+      }
+      return createContent({ category: 'other', data: '', file: null, name: entry.name, config, icon: null, iconic: true, style: null, template: null })
+    }
+    const wrapper = element('div', `file-uplift-frame-content file-uplift-content-${entry.category}`)
+    let html = cleanHtml(fillTags(entry.content, entry.tags), { ...config, allowList: previewAllowList(config.allowList ?? {}) })
+    if (zoom && typeof config.sanitizeZoomCache === 'function') html = config.sanitizeZoomCache(html)
+    wrapper.innerHTML = html
+    return wrapper
+  }
+
+  /** Puts the frames in the order of the given entries. */
+  reorder(entries) {
+    const sorted = entries.map(entry => this.find(entry)).filter(Boolean)
+    if (sorted.length !== this._records.length || sorted.every((record, index) => record === this._records[index])) return
+    this._records = sorted
+    for (const record of sorted) this._container.append(record.frame)
   }
 
   _contentOptions(record, { iconic, data, zoom = false }) {
@@ -189,6 +269,7 @@ export default class PreviewList {
 
   /** The content of a frame for the zoom, with `previewZoomSettings`. */
   zoomContent(record) {
+    if (record.initial) return this._initialContent(record, true)
     const iconic = !record.shown || (Boolean(record.icon) && this._config.preferIconicZoomPreview)
     const data = readsText(record.category) ? record.text ?? '' : record.url
     return createContent(this._contentOptions(record, { iconic, data, zoom: true }))
@@ -210,7 +291,10 @@ export default class PreviewList {
   /** Disables the actions during a lock. */
   setLocked(locked) {
     for (const record of this._records) {
-      for (const button of record.frame.querySelectorAll('.file-uplift-frame-button')) button.disabled = locked
+      for (const button of record.frame.querySelectorAll('.file-uplift-frame-button')) {
+        // A file being deleted, or that cannot be deleted, keeps its buttons disabled (GH-7).
+        button.disabled = locked || Boolean(record.busy) || (button === record.remove && Boolean(record.cannotDelete))
+      }
     }
   }
 
@@ -232,7 +316,8 @@ export default class PreviewList {
     record.reader?.abort()
     record.reader = null
     for (const media of record.frame.querySelectorAll('video, audio')) media.pause?.()
-    if (record.url) URL.revokeObjectURL(record.url)
+    // The URL of a file on the server belongs to the application, not to the preview.
+    if (record.url && !record.initial) URL.revokeObjectURL(record.url)
   }
 
   dispose() {
