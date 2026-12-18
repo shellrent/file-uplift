@@ -367,8 +367,8 @@ own content:
   check`, the component tests, the integrations and the site on the three engines.
 - **Repository settings, 2026-12-18.** The repository is public. At the request of the maintainer:
   - GitHub Pages with "GitHub Actions" as the source and the domain
-    `file-uplift.shellrent.dev`; the first deploy comes with the merge of GH-10. Still to do:
-    "Enforce HTTPS", when GitHub has issued the certificate;
+    `file-uplift.shellrent.dev`, with HTTPS enforced; the first deploy comes with the merge of
+    GH-10;
   - private vulnerability reporting, which `SECURITY.md` points to;
   - the rulesets of Super Select. `main`: pull request and the seven checks of the CI, no
     deletion nor force push. `v*` tags: only the administrators create, move or delete them.
