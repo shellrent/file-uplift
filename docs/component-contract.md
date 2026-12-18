@@ -14,9 +14,9 @@ later tasks are read and checked, but do nothing yet.
 
 ## Identity, instances and exports
 
-| Class | `NAME` | `DATA_KEY` | `EVENT_KEY` |
-| --- | --- | --- | --- |
-| `FileUplift` | `file-uplift` | `file-uplift` | `.file-uplift` |
+| Class | `NAME` | `DATA_KEY` | `EVENT_KEY` | Optional jQuery plugin |
+| --- | --- | --- | --- | --- |
+| `FileUplift` | `file-uplift` | `file-uplift` | `.file-uplift` | `$.fn.fileUplift` |
 
 `BaseComponent` derives `DATA_KEY` from `NAME`, `EVENT_KEY` from `DATA_KEY` and
 `eventName(name)` by appending `EVENT_KEY`: `FileUplift.eventName('fileuploaded')` is
@@ -41,7 +41,9 @@ option types, `RangeError` for labels and `locale`. Without a DOM (for example i
 import works, while construction and `init()` throw an explicit error.
 
 The ESM and CommonJS entry points export `FileUplift`, `init` and `VERSION`, as named
-exports only; the UMD build exposes the same object as `window.fileUplift`. The TypeScript
+exports only; the UMD build exposes the same object as `window.fileUplift`. The module of the
+jQuery adapter exports `registerJQuery`; its UMD bundle exposes `window.fileUpliftJQuery`, the
+core API with `registerJQuery`. The TypeScript
 declarations describe the options (`FileUpliftOptions`), the texts (`FileUpliftLabels`)
 and the events (`FileUpliftEventName`, `FileUpliftEventMap`).
 
@@ -200,3 +202,62 @@ The library adds no listener to `document` or `window` at import, apart from the
 every instance are registered once, with the first instance or the first `init()`: today
 the guard of the drop zones, on `dragover` and `drop` of `document` (GH-2). Nothing is
 added to `window`.
+
+## Optional jQuery
+
+The core contains nothing jQuery: a test looks for the word in its sources and in its
+built files. Without the adapter, jQuery in the page changes nothing: no plugin and no jQuery
+events.
+
+The adapter (GH-9) is `@shellrent/file-uplift/jquery` (source `js/jquery.js`), or the bundle
+`file-uplift.jquery.js`, which includes the core and is loaded in its place. jQuery 3.7.1 or
+later, or 4, is an optional peer dependency and is in no bundle.
+
+- **Registration.** In a page with `window.jQuery` it registers `$.fn.fileUplift` at once. If
+  jQuery comes later in the page, it registers at `DOMContentLoaded`.
+- **`registerJQuery($)`** registers on an instance that is not global. It can be called more
+  than once, and throws `TypeError` when the argument is not jQuery. The events go to the
+  last registered instance.
+- **`data-file-uplift-no-jquery`** on the `<body>` prevents the plugin and the events.
+
+```js
+$('#docs').fileUplift({ uploadUrl: '/upload' })
+  .on('fileuploaded.file-uplift', (event, payload) => console.log(payload.response))
+$('#docs').fileUplift('upload')
+const files = $('#docs').fileUplift('getFileStack')
+```
+
+**The plugin.**
+
+- `$(el).fileUplift(options)` creates the instances. On an element that already has one the
+  options are not applied: `refresh` changes them.
+- `$(el).fileUplift('method', ...args)` calls a public method, creating the instance when there
+  is none (`dispose` and `destroy` create nothing). A private or unknown method throws
+  `TypeError`.
+- `getFileStack`, `getFilesCount`, `getFrames`, `getPreview` and `getExif` return the value of
+  the first element, `undefined` on an empty collection. The others return the jQuery object.
+- jQuery objects among the options become the element they wrap.
+- The texts among the options, as in bootstrap-fileinput (`browseLabel`, the titles in
+  `fileActionSettings`…), move into `labels`, which wins over them. With `refresh` they join
+  the current labels.
+- `$.fn.fileUplift.Constructor` is `FileUplift`; `$.fn.fileUplift.noConflict()` gives the
+  previous plugin back and returns this one.
+
+**The events.** Every event reaches the jQuery handlers, delegated ones included, before the
+native listeners, once each.
+
+- The payload is on the event and in the second argument, `(event, payload)`. jQuery uses
+  `event.data` for itself: the `data` of `filepredelete` is in `payload.data`.
+- The handlers are bound with the suffix, `fileuploaded.file-uplift`. Without it they are not
+  called.
+- `preventDefault()` and `event.message` work from both sides; so does `event.waitUntil()` of
+  `filebeforedelete`. `return false` cancels and stops the propagation, as always in jQuery.
+- `stopPropagation()` in a jQuery handler also stops the native event.
+- A handler that throws does not stop the component: the error is reported to the window, as
+  for a native listener. The jQuery handlers after it are not called.
+- After `dispose()` no event is raised. The handlers belong to the page: they stay, and
+  receive the events of a new instance.
+
+The tests are in [jquery.spec.js](../tests/browser/jquery.spec.js), with jQuery 4 and 3.7 on
+the three engines. The calls of bootstrap-fileinput are translated in the
+[migration guide](migration.md).

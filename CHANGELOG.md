@@ -48,3 +48,8 @@ All notable changes to `@shellrent/file-uplift`. The format follows
   `autoOrientImageInitial`, `rotatableFileExtensions`, `showExifErrorLog`) without piexif,
   `getExif()`, and the events `fileimageresized`, `fileimagesresized`,
   `fileimageresizeerror`, `fileimageresizeexception` and `fileimageoriented` (GH-8).
+- Optional jQuery adapter, `@shellrent/file-uplift/jquery` or the bundle
+  `file-uplift.jquery.js`: the `$.fn.fileUplift` plugin with every public method, the events
+  for the jQuery handlers, `registerJQuery()`, `noConflict()` and
+  `data-file-uplift-no-jquery`, for jQuery 3.7 and 4 (GH-9).
+- [Migration guide](docs/migration.md) from bootstrap-fileinput (GH-9).
