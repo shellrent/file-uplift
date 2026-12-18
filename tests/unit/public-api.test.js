@@ -3,6 +3,8 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import * as api from '../../js/index.esm.js'
 import umd from '../../js/index.umd.js'
+import jqueryUmd from '../../js/index.jquery.umd.js'
+import { registerJQuery } from '../../js/jquery.js'
 import metadata from '../../package.json' with { type: 'json' }
 
 const EXPORTS = ['FileUplift', 'VERSION', 'init']
@@ -34,6 +36,17 @@ describe('public API', () => {
     for (const name of EXPORTS) {
       expect(umd[name]).toBe(api[name])
     }
+  })
+
+  it('keeps the jQuery adapter in an entry of its own, which can be imported without a DOM', () => {
+    expect(Object.keys(jqueryUmd).sort()).toEqual([...EXPORTS, 'registerJQuery'])
+    expect(jqueryUmd.FileUplift).toBe(api.FileUplift)
+    expect(() => registerJQuery({})).toThrow(/A jQuery instance is required/)
+    const jQuery = Object.assign(() => {}, { fn: { jquery: '4.0.0' }, Event: () => {} })
+    expect(() => registerJQuery(jQuery)).toThrow(/requires a browser DOM/)
+    expect(metadata.exports['./jquery'].import.default).toBe('./dist/js/file-uplift.jquery.esm.mjs')
+    expect(metadata.peerDependenciesMeta.jquery.optional).toBe(true)
+    expect(metadata.dependencies).toBeUndefined()
   })
 
   it('declares every option, label, event and export in the TypeScript declarations', async () => {

@@ -17,7 +17,8 @@ let uidEvent = 1
 // event system (for example a separate, optional adapter). The core does not know which.
 // A bridge receives (element, eventName, detail) before the native dispatch and may
 // return { propagationStopped, immediatePropagationStopped, defaultPrevented,
-// preventDefault } to align the two systems.
+// preventDefault } to align the two systems; what it writes in `detail` reaches the native
+// event (the `message` of a canceled event, GH-9).
 let eventBridge = null
 const customEvents = {
   mouseenter: 'mouseover',

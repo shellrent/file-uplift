@@ -120,6 +120,12 @@ describe('frames', () => {
     expect(txt.querySelector('textarea')).toBeNull()
   })
 
+  it('shows previewFileIcon for the files without an icon of their extension', async () => {
+    const { input, host } = create({ previewFileIcon: '<i class="app-file" onclick="x()"></i>', previewFileIconSettings: { zip: '<i class="app-zip"></i>' } })
+    await choose(input, [file('a.zip', 'application/zip'), file('b.bin', 'application/octet-stream')])
+    expect(frames(host).map(frame => frame.querySelector('.file-uplift-frame-icon i').outerHTML)).toEqual(['<i class="app-zip"></i>', '<i class="app-file"></i>'])
+  })
+
   it('renders the content templates through the sanitizer, with the custom tags', async () => {
     const { input, host } = create({
       previewContentTemplates: { text: '<pre class="app-text" title="{caption}">{data}</pre><span>{owner}</span><script>bad()</script>' },

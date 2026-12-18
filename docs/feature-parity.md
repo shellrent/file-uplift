@@ -18,7 +18,9 @@ the test.
   *5.x* rows are planned as indicated in the *Version* column.
 - **Intended differences:** *Notes* column, and the final section.
 
-Initial status of every row: **To do**.
+Initial status of every row: **To do**. The public [migration guide](migration.md) names
+every option, text, method and event of these tables, with its counterpart or the recorded
+difference (GH-9, `tests/unit/migration.test.js`).
 
 ## 1. Field and layout
 
@@ -35,7 +37,7 @@ engines).
 | `showUpload` | Button that starts the upload | 4.4.7 | ✓ (`false`) | Done | Without an upload route it submits the form (GH-3, `upload-dom.test.js`, `upload.spec.js`) |
 | `showCancel` | Button that aborts the upload | 4.4.7 | | Done | Shown during the upload (GH-3, `upload-dom.test.js`, `upload.spec.js`) |
 | `showClose` | Close icon of the preview | 4.4.7 | | Done | It clears the field (GH-6, `preview-dom.test.js`, `previews.spec.js`) |
-| `showUploadedThumbs` | Keeps the thumbnails of uploaded files | 4.4.7 | ✓ (`false`) | To do | |
+| `showUploadedThumbs` | Keeps the thumbnails of uploaded files | 4.4.7 | ✓ (`false`) | Done | GH-6, `preview-dom.test.js` |
 | `showPause` | Pause button (resumable uploads) | 5.x | | To do | With resumable uploads |
 | `showUploadStats` | Speed and remaining time during the upload | 5.x | | To do | |
 | `showDescriptionClose` | Close button of the description of the error | 5.x | | To do | |
@@ -49,7 +51,7 @@ engines).
 | `uploadClass`, `uploadIcon`, `uploadLabel`, `uploadTitle` | Upload button | 4.4.7 | | Done | GH-3, `upload-dom.test.js`, `upload.spec.js` |
 | `cancelClass`, `cancelIcon`, `cancelLabel`, `cancelTitle` | Cancel button | 4.4.7 | | Done | GH-3, `upload-dom.test.js`, `upload.spec.js` |
 | `pauseClass`, `pauseIcon` | Pause button | 5.x | | To do | |
-| `mainTemplate`, `layoutTemplates`, `customLayoutTags` | Markup of the parts | 4.4.7 | | To do | Templates pass through the sanitizer |
+| `mainTemplate`, `layoutTemplates`, `customLayoutTags` | Markup of the parts | 4.4.7 | | Not supported | The component builds its structure: classes, tokens and the `el*` options change its look (decision of 2026-12-18, GH-9) |
 | `elCaptionContainer`, `elCaptionText`, `elErrorContainer` | Parts placed in host elements | 4.4.7 | | Done | Given back on dispose (GH-2, `field-dom.test.js`) |
 | `elPreviewContainer`, `elPreviewImage`, `elPreviewStatus` | Preview parts placed in host elements | 4.4.7 | | Done | Given back on dispose (GH-6, `preview-dom.test.js`, `previews.spec.js`) |
 | `initialCaption` | Caption before any selection | 4.4.7 | | Done | Only with `overwriteInitial: false`, as the original (GH-2, `field-dom.test.js`) |
@@ -201,11 +203,15 @@ is shown by the task of its part.
 | `getExif` | EXIF data of an image | 4.4.7 | | Done (GH-8, `image-dom.test.js`): `{ orientation }` only |
 | `pause`, `resume`, `getFileList` and the other 5.x methods | Resumable uploads | 5.x | | To do |
 
+Every method also works through the optional jQuery plugin, `$(el).fileUplift('method')`
+(GH-9, `tests/browser/jquery.spec.js`).
+
 ## 9. Events
 
 The events keep the names of the original and are dispatched as `<name>.file-uplift`, with
 the payload in properties of the event and `preventDefault()` on the "before" events
-(decision of 2026-12-17). Changes of name or meaning go in the *Notes* of the tasks that
+(decision of 2026-12-17). With the jQuery adapter each one also reaches the jQuery handlers
+(GH-9, `tests/browser/jquery.spec.js`). Changes of name or meaning go in the *Notes* of the tasks that
 implement them.
 
 | Events | When | Version | Manager | Status |
@@ -339,3 +345,12 @@ In addition to the notes in the tables:
   - `autoOrientImage` is `true` everywhere (5.x left it out in Safari on iOS, which oriented
     images by itself);
   - `fileimageresized` carries `previewId`, `index` and `file`.
+- jQuery (GH-9), see the [component contract](component-contract.md#optional-jquery):
+  - the plugin is an optional adapter, `$.fn.fileUplift`, with the events suffixed by
+    `.file-uplift` and the payload as properties and second argument;
+  - a method that reads a value returns the one of the first element (4.4.7 returned a list
+    for more elements); an unknown method throws;
+  - the value returned by a handler counts only when it is `false`: promises and abort objects
+    become `event.waitUntil()` and `event.message`. In `filebeforedelete` of 4.4.7 `true`
+    stopped the delete; here the promise answers whether to go on;
+  - the texts among the options move into `labels` only through the adapter.

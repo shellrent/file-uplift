@@ -31,7 +31,9 @@ the error conventions of bootstrap-fileinput, as described in the
 with the form; reset, `required`, `disabled` and the methods are in the
 [lifecycle contract](docs/lifecycle-contract.md). Each file gets a preview, with its actions,
 sorting and a zoom in a native `<dialog>`; the files already on the server show with
-download and delete. Images can be resized before the upload and follow their EXIF
+download and delete. An optional [jQuery adapter](docs/component-contract.md#optional-jquery)
+adds the `fileUplift` plugin, and the [migration guide](docs/migration.md) translates the calls
+of bootstrap-fileinput. Images can be resized before the upload and follow their EXIF
 orientation, with the browser's own APIs.
 
 ```html
@@ -106,6 +108,8 @@ The tests start their own server on port 4193.
 
 - `dist/js/file-uplift.esm.mjs` and `dist/js/file-uplift.cjs`: ESM and CommonJS modules, named exports `FileUplift`, `init` and `VERSION`.
 - `dist/js/file-uplift.js`: UMD, exposes the same API as `window.fileUplift`.
+- `dist/js/file-uplift.jquery.esm.mjs` and `.cjs`: the optional jQuery adapter (`@shellrent/file-uplift/jquery`), exports `registerJQuery`.
+- `dist/js/file-uplift.jquery.js`: UMD with the core and the adapter, to load in place of `file-uplift.js`; exposes `window.fileUpliftJQuery`.
 - `dist/types/`: ESM and CommonJS declarations.
 - `dist/css/file-uplift.css` and `.rtl.css`: standalone theme in both directions.
 - `dist/css/themes/bootstrap/`: variant with a Bootstrap palette, which does not require Bootstrap.
