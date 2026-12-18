@@ -11,7 +11,8 @@
 //   ungrammatical in the original are translated;
 // - `closeTitle` names the close button of the error box, which the original labelled
 //   "Close" in English in every language (GH-2);
-// - `msgMoved` announces the new position of a preview sorted with the keyboard (GH-6).
+// - `msgMoved` announces the new position of a preview sorted with the keyboard (GH-6);
+// - `msgTotalFilesTooMany` is the text of 5.x for `maxTotalFileCount` (GH-7).
 //
 // Placeholders are named, as in the original (`{name}`, `{size}`, `{n}`…), and
 // `formatLabel` fills them as text.
@@ -36,6 +37,7 @@ const en = {
   msgSizeTooLarge: 'File "{name}" ({size} KB) exceeds maximum allowed upload size of {maxSize} KB.',
   msgFilesTooLess: 'You must select at least {n} {files} to upload.',
   msgFilesTooMany: 'Number of files selected for upload ({n}) exceeds maximum allowed limit of {m}.',
+  msgTotalFilesTooMany: 'You can upload a maximum of {m} files ({n} files detected).',
   msgFileNotFound: 'File "{name}" not found!',
   msgFileSecured: 'Security restrictions prevent reading the file "{name}".',
   msgFileNotReadable: 'File "{name}" is not readable.',
@@ -124,6 +126,7 @@ const it = {
   msgSizeTooLarge: 'Il file "{name}" ({size} KB) eccede la dimensione massima di caricamento di {maxSize} KB.',
   msgFilesTooLess: 'Devi selezionare almeno {n} {files} da caricare.',
   msgFilesTooMany: 'Il numero di file selezionati per il caricamento ({n}) eccede il numero massimo di file accettati {m}.',
+  msgTotalFilesTooMany: 'Puoi caricare al massimo {m} file ({n} file rilevati).',
   msgFileNotFound: 'File "{name}" non trovato!',
   msgFileSecured: 'Restrizioni di sicurezza impediscono la lettura del file "{name}".',
   msgFileNotReadable: 'Il file "{name}" non è leggibile.',

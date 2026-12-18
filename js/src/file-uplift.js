@@ -10,6 +10,7 @@ import {
 import { Default, DefaultType } from './options.js'
 import { appendData, extraDataFor, headersFor, interpret, send, uploadUrlFor } from './upload/request.js'
 import { createThumbnails } from './preview/frame.js'
+import { contentsOf, deleteTargetOf, initialEntries, initialEntry, previewOf } from './preview/initial.js'
 import PreviewList from './preview/list.js'
 import Zoom from './preview/zoom.js'
 import { formatSize } from './util/size.js'
@@ -80,7 +81,12 @@ class FileUplift extends BaseComponent {
     this._uploaded = 0
     // The files with a frame in the preview, in its order (GH-6): those waiting, those
     // uploaded (`showUploadedThumbs`) and those refused with an upload route.
-    this._previewEntries = []
+    // The files already on the server (GH-7): those of `initialPreview`, then those that the
+    // upload answers return; hidden by a new choice with `overwriteInitial`.
+    this._initial = initialEntries(this._config)
+    this._initialHidden = false
+    this._previewEntries = [...this._initial]
+    this._deletes = new Set()
     // The interface lives in a new host that takes the place of the <input> and contains it,
     // in the browse button (GH-2).
     this._element = document.createElement('div')
@@ -125,7 +131,8 @@ class FileUplift extends BaseComponent {
       if (message) this._showErrors([{ message, silent: true }])
       return
     }
-    this._resetState()
+    // The files on the server stay when they are not replaced by new ones, as the original.
+    this._resetState({ keepInitial: !this._config.overwriteInitial })
     this._trigger('filecleared')
   }
 
@@ -147,7 +154,8 @@ class FileUplift extends BaseComponent {
       this._syncInput()
       return
     }
-    this._resetState()
+    // The files on the server come back (GH-7).
+    this._resetState({ keepInitial: true })
   }
 
   /**
@@ -223,9 +231,7 @@ class FileUplift extends BaseComponent {
    * the server come with GH-7.
    */
   getPreview() {
-    const config = this._config
-    const content = Array.isArray(config?.initialPreview) ? config.initialPreview : String(config?.initialPreview ?? '').split(config?.initialPreviewDelimiter).filter(Boolean)
-    return { content: [...content], config: [...(config?.initialPreviewConfig ?? [])], tags: [...(config?.initialPreviewThumbTags ?? [])] }
+    return previewOf(this._initial ?? [])
   }
 
   /** Chooses the given files, as a choice in the dialog (GH-6). */
@@ -253,7 +259,7 @@ class FileUplift extends BaseComponent {
     const count = this._stack.length
     this._errors = []
     // `required` and `minFileCount` are checked here, as in the original (decision of GH-2).
-    const rule = this._requirement(count)
+    const rule = this._requirement(count + this._initialCounted())
     if (rule) {
       this._showErrors([rule])
       return
@@ -345,7 +351,11 @@ class FileUplift extends BaseComponent {
   dispose() {
     // A selection still reading images and the requests in progress stop here, without events.
     this._selection = null
-    if (this._element) this._stopRun({ quiet: true })
+    if (this._element) {
+      this._stopRun({ quiet: true })
+      // The deletes in progress (GH-7) stop too, without events.
+      for (const request of [...this._requests]) request.abort()
+    }
     super.dispose()
   }
 
@@ -449,11 +459,11 @@ class FileUplift extends BaseComponent {
   // also those already uploaded, and only `required`.
   _submitRequirement() {
     const ajax = this._isAjax()
-    return this._requirement(this._stack.length + (ajax ? this._uploaded : 0), { minimum: !ajax })
+    return this._requirement(this._stack.length + (ajax ? this._uploaded : 0) + this._initialCounted(), { minimum: !ajax })
   }
 
   // The state of an empty field, shared by clear(), reset() and the reset of the form.
-  _resetState() {
+  _resetState({ keepInitial = true } = {}) {
     // An upload in progress stops without the events of its requests.
     this._stopRun()
     this._selection = null
@@ -464,9 +474,11 @@ class FileUplift extends BaseComponent {
     this._errors = []
     this._new = true
     this._progress.hidden = true
-    this._previewEntries = []
+    this._initialHidden = !keepInitial
+    this._previewEntries = keepInitial ? [...this._initial] : []
     this._zoom?.close()
-    this._list?.clear()
+    this._list?.clear(record => !this._previewEntries.includes(record.entry))
+    this._renderFrames()
     this._sync()
   }
 
@@ -873,7 +885,12 @@ class FileUplift extends BaseComponent {
       return
     }
     this._errors = []
-    const count = validateCount({ selected: selected.length, stacked: ajax ? this._stack.length : 0, maxFileCount: config.maxFileCount, autoReplace: config.autoReplace, labels })
+    const count = validateCount({ selected: selected.length, stacked: (ajax ? this._stack.length : 0) + this._initialCounted(), maxFileCount: config.maxFileCount, autoReplace: config.autoReplace, labels })
+    // `maxTotalFileCount` (5.x): the files on the server count too (GH-7).
+    const total = this._initialShown().length + (ajax && !count.replace ? this._stack.length : 0) + selected.length
+    if (!count.error && config.maxTotalFileCount > 0 && total > config.maxTotalFileCount) {
+      count.error = { message: formatLabel(labels.msgTotalFilesTooMany, { m: config.maxTotalFileCount, n: total }) }
+    }
     if (count.error) {
       if (!ajax) this._emptyInput()
       this._shown = [...this._stack]
@@ -887,7 +904,10 @@ class FileUplift extends BaseComponent {
     // them without an upload route; with one, when the new files do not join others
     // waiting, all but the uploaded ones (`showUploadedThumbs`).
     if (!ajax || !this._stack.length) {
-      this._previewEntries = ajax && config.showUploadedThumbs ? this._previewEntries.filter(entry => entry.status === 'success') : []
+      // The files on the server stay unless `overwriteInitial` replaces them (GH-7).
+      if (config.overwriteInitial) this._initialHidden = true
+      this._previewEntries = this._previewEntries.filter(entry => (entry.initial && !config.overwriteInitial) ||
+        (ajax && config.showUploadedThumbs && entry.status === 'success'))
     }
     const accepted = []
     const failures = []
@@ -910,7 +930,9 @@ class FileUplift extends BaseComponent {
       }
       const entry = { file, id: this._fileId(file), name, status: 'new' }
       accepted.push(entry)
-      this._previewEntries.push(entry)
+      // The frames are in the order of `_previewEntries`: the newest first with `reversePreviewOrder`.
+      if (config.reversePreviewOrder) this._previewEntries.unshift(entry)
+      else this._previewEntries.push(entry)
     }
     if (!ajax && failures.length) {
       // The form would send the refused file: the field is emptied, as the original.
@@ -976,12 +998,131 @@ class FileUplift extends BaseComponent {
     for (const entry of pending) {
       const record = list.add(entry, { refused: Boolean(entry.refused) })
       if (record.content.querySelector('img')) this._loading.images++
-      if (entry.status !== 'new') list.setStatus(record, entry.status)
+      if (entry.status !== 'new' && !entry.initial) list.setStatus(record, entry.status)
     }
+    list.reorder(this._previewEntries)
     this._zoom?.refresh()
   }
 
+  // The files on the server that are shown, and those that count with the new ones
+  // (`validateInitialCount` without `overwriteInitial`, as `_getFileCount` of the original).
+  _initialShown() {
+    return this._initialHidden ? [] : this._initial
+  }
+
+  _initialCounted() {
+    return this._config.validateInitialCount && !this._config.overwriteInitial ? this._initialShown().length : 0
+  }
+
+  /**
+   * An upload answer with `initialPreview` (and `initialPreviewConfig`,
+   * `initialPreviewThumbTags`): the uploaded files become files on the server, in the place
+   * of their frames; with `append: false` they replace the others, as `_initUploadSuccess`.
+   */
+  _previewFromAnswer(response, entries) {
+    if (!response || typeof response !== 'object') return
+    const config = this._config
+    const contents = contentsOf(response.initialPreview, config.initialPreviewDelimiter)
+    if (!contents.length) return
+    const created = contents.map((content, index) => initialEntry(content, response.initialPreviewConfig?.[index], response.initialPreviewThumbTags?.[index], {
+      asData: response.initialPreviewAsData ?? config.initialPreviewAsData, fileType: config.initialPreviewFileType
+    })).filter(entry => entry.content !== '')
+    if (response.append === false) {
+      this._previewEntries = this._previewEntries.filter(entry => !entry.initial)
+      this._initial = []
+    }
+    const position = Math.max(0, Math.min(...entries.map(entry => this._previewEntries.indexOf(entry)).filter(index => index >= 0), this._previewEntries.length))
+    this._previewEntries = this._previewEntries.filter(entry => !entries.includes(entry))
+    this._previewEntries.splice(Math.min(position, this._previewEntries.length), 0, ...created)
+    // The caption counts them as files on the server, no longer as files of the choice.
+    this._shown = this._shown.filter(entry => !entries.includes(entry))
+    // The files on the server follow the order of the frames, not the order of the answers.
+    this._initial.push(...created)
+    this._initial = [...this._previewEntries.filter(entry => entry.initial), ...this._initial.filter(entry => !this._previewEntries.includes(entry))]
+    this._initialHidden = false
+    this._renderFrames()
+  }
+
+  /**
+   * Deletes a file on the server (GH-7), as the original: `filebeforedelete` (cancelable; a
+   * handler can wait for a confirmation with `event.waitUntil(promise)`, false cancels), then
+   * `filepredelete`, the request with `{ key, ...extra }`, and `filedeleted` or
+   * `filedeleteerror`.
+   */
+  async _deleteInitial(record) {
+    const config = this._config
+    const labels = this._labels
+    const entry = record.entry
+    const target = deleteTargetOf(entry, config)
+    if (!target || this._deletes.has(record)) return
+    const extraSource = entry.config.extra ?? config.deleteExtraData
+    const extra = extraDataFor(extraSource, target.key, record.id)
+    const waits = []
+    const before = this._triggerBefore('filebeforedelete', { id: record.id, key: target.key, extra, waitUntil: promise => waits.push(promise) })
+    if (!this._element) return
+    if (!before.allowed) {
+      if (before.message) this._replaceErrors(before.message)
+      return
+    }
+    if (waits.length) {
+      const results = await Promise.allSettled(waits)
+      if (!this._element || results.some(result => result.status === 'rejected' || result.value === false)) return
+    }
+    const body = new URLSearchParams({ key: String(target.key) })
+    for (const [name, value] of Object.entries(extra)) body.append(name, typeof value === 'object' && value !== null ? JSON.stringify(value) : String(value))
+    const pre = this._triggerBefore('filepredelete', { id: record.id, key: target.key, extra, data: body })
+    if (!this._element) return
+    if (!pre.allowed) {
+      if (pre.message) this._replaceErrors(pre.message)
+      return
+    }
+    this._deletes.add(record)
+    record.busy = true
+    record.frame.dataset.fileUpliftStatus = 'deleting'
+    this._list.setLocked(this._locked)
+    const context = { index: null, file: null, files: [], formData: body, extra, batch: false, key: target.key }
+    const request = send({
+      url: uploadUrlFor(target.url, config.encodeUrl),
+      method: config.deleteMethod,
+      headers: headersFor(config.headers, context),
+      withCredentials: config.withCredentials,
+      beforeSend: config.beforeSend,
+      body,
+      context
+    })
+    this._requests.add(request)
+    const answer = await request.done
+    this._requests?.delete(request)
+    this._deletes?.delete(record)
+    record.busy = false
+    if (!this._element || !this._list?.records.includes(record)) return
+    const result = interpret(answer, { labels, operation: labels.ajaxOperations.deleteThumb, showAjaxErrorDetails: config.showAjaxErrorDetails, parseResponse: config.parseResponse })
+    const detail = { id: record.id, key: target.key, extra, response: result.response, xhr: answer.xhr, status: result.status }
+    if (!result.success) {
+      record.frame.dataset.fileUpliftStatus = 'initial'
+      this._list.setLocked(this._locked)
+      if (record.remove) record.remove.classList.add(...classes(this._list.actionSettings.removeErrorClass))
+      this._errors = []
+      this._showErrors([{ message: result.message, event: 'filedeleteerror', ...detail }])
+      return
+    }
+    this._initial = this._initial.filter(item => item !== entry)
+    this._removeEntryFrame(entry)
+    this._shown = [...this._stack]
+    if (!this._previewEntries.length && !this._stack.length) this._resetState({ keepInitial: true })
+    else this._sync()
+    this._focusControl()
+    this._trigger('filedeleted', detail)
+  }
+
+  // A message of a canceled delete replaces the errors shown (GH-7).
+  _replaceErrors(message) {
+    this._errors = []
+    this._showErrors([{ message, silent: true }])
+  }
+
   _frameIdOf(file) {
+    if (!file) return null
     return this._list?.records.find(record => record.entry.file === file)?.id ?? null
   }
 
@@ -1014,6 +1155,10 @@ class FileUplift extends BaseComponent {
       this._zoom.show(record, button)
       return
     }
+    if (entry.initial) {
+      if (action === 'remove') this._deleteInitial(record)
+      return
+    }
     if (action === 'upload') {
       if (this._isAjax() && this._stack.includes(entry) && !this._isDisabled()) {
         this._errors = []
@@ -1038,7 +1183,7 @@ class FileUplift extends BaseComponent {
     this._shown = [...this._stack]
     this._syncInput()
     if (!this._previewEntries.length && !this._stack.length) {
-      this._resetState()
+      this._resetState({ keepInitial: !this._initialHidden })
     } else {
       this._sync()
     }
@@ -1053,13 +1198,14 @@ class FileUplift extends BaseComponent {
     const order = this._list.records.map(item => item.entry)
     this._previewEntries = order
     this._stack = order.filter(entry => this._stack.includes(entry))
+    this._initial = [...order.filter(entry => entry.initial), ...this._initial.filter(entry => !order.includes(entry))]
     this._shown = [...this._stack]
     this._syncInput()
     this._syncCaption(this._errors.length > 0)
     this._zoom?.refresh()
     const position = formatLabel(this._labels.msgMoved, { name: record.entry.name, n: to + 1, total: order.length })
     this._announce(position)
-    this._trigger('filesorted', { previewId: record.id, oldIndex: from, newIndex: to, stack: this.getFileStack() })
+    this._trigger('filesorted', { previewId: record.id, oldIndex: from, newIndex: to, stack: this.getFileStack(), initialPreviewConfig: previewOf(this._initial).config })
   }
 
   _frameLoaded(record, reader) {
@@ -1159,6 +1305,7 @@ class FileUplift extends BaseComponent {
       this._stack = this._stack.filter(item => item !== entry)
       this._uploaded++
       this._setEntryStatus(entry, 'success')
+      this._previewFromAnswer(result.response, [entry])
       this._trigger('fileuploaded', { id: this._frameIdOf(entry.file), index, file: entry.file, files: this.getFileStack(), ...detail })
     } else {
       run.failed = true
@@ -1216,6 +1363,7 @@ class FileUplift extends BaseComponent {
         this._stack = this._stack.filter(item => !run.entries.includes(item))
         this._uploaded += run.entries.length
         for (const entry of run.entries) this._setEntryStatus(entry, 'success')
+        this._previewFromAnswer(result.response, run.entries)
         this._trigger('filebatchuploadsuccess', detail)
       } else {
         run.failed = true
@@ -1331,8 +1479,9 @@ class FileUplift extends BaseComponent {
       if (disabled) this._browse.setAttribute('aria-disabled', 'true')
       else this._browse.removeAttribute('aria-disabled')
     }
+    const initial = this._initialShown().length > 0
     if (this._removeButton) {
-      this._removeButton.hidden = this._new || this._locked
+      this._removeButton.hidden = (this._new && !initial) || this._locked
       this._removeButton.disabled = disabled
     }
     if (this._uploadButton) {
@@ -1343,7 +1492,7 @@ class FileUplift extends BaseComponent {
       this._cancelButton.hidden = !this._locked
     }
     if (this._zoneTitle) {
-      const hide = !this._new
+      const hide = !this._new || initial
       if (hide && this._zoneTitle.contains(document.activeElement)) this._focusControl()
       this._zoneTitle.hidden = hide
     }
@@ -1361,7 +1510,7 @@ class FileUplift extends BaseComponent {
     else box.hidden = !failed
     const frames = this._list?.records.length ?? 0
     if (this._defaultPreview) this._defaultPreview.hidden = frames > 0
-    if (this._previewClose) this._previewClose.hidden = this._new || this._locked
+    if (this._previewClose) this._previewClose.hidden = (this._new && !initial) || this._locked
     this._list?.setLocked(this._locked)
     if (this._previewStatus && !this._list?.loading) this._previewStatus.textContent = ''
     if (this._preview) {
@@ -1374,11 +1523,16 @@ class FileUplift extends BaseComponent {
     const config = this._config
     const labels = this._labels
     const shown = this._shown
+    // The files on the server count in the caption, as `_updateFileDetails` of the original.
+    const initial = this._initialShown?.().length ?? 0
     let text
-    if (this._new && !failed) {
+    if (this._new && !failed && initial) {
+      text = config.initialCaption || this._selectedText(initial)
+    } else if (this._new && !failed) {
       text = config.overwriteInitial ? '' : config.initialCaption
     } else {
-      text = shown.length === 1 ? shown[0].name : this._selectedText(shown.length)
+      const total = shown.length + initial
+      text = total === 1 && shown.length === 1 ? shown[0].name : this._selectedText(total)
     }
     const input = this._source
     const placeholder = input.getAttribute('placeholder') ??
