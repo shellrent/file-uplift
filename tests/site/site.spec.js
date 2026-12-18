@@ -64,7 +64,7 @@ test('the demos upload, refuse, delete, resize and send their files', async ({ p
   const requests = []
   page.on('request', request => request.method() === 'POST' && requests.push(request.url()))
   await page.goto('/demos')
-  await expect(page.locator('.demos .file-uplift')).toHaveCount(8)
+  await expect(page.locator('.demos .file-uplift')).toHaveCount(9)
   const output = id => page.locator(`output[for="${id}"]`)
 
   await page.setInputFiles('#demo-auto', text('a.txt'))
@@ -78,6 +78,12 @@ test('the demos upload, refuse, delete, resize and send their files', async ({ p
   expect(tops[0]).toBe(tops[1])
   await host(page, 'demo-multiple').getByRole('button', { name: 'Upload', exact: true }).click()
   await expect(output('demo-multiple')).toHaveText('Upload finished, 0 files waiting', uploaded)
+
+  await page.setInputFiles('#demo-chunks', { name: 'large.bin', mimeType: 'application/octet-stream', buffer: Buffer.alloc(700 * 1024) })
+  await host(page, 'demo-chunks').getByRole('button', { name: 'Upload', exact: true }).click()
+  await host(page, 'demo-chunks').getByRole('button', { name: 'Pause', exact: true }).click()
+  await host(page, 'demo-chunks').getByRole('button', { name: 'Resume', exact: true }).click()
+  await expect(output('demo-chunks')).toHaveText('Uploaded: large.bin, 3 chunks', uploaded)
 
   await page.setInputFiles('#demo-rules', text('d.txt'))
   await expect(host(page, 'demo-rules').locator('.file-uplift-error')).toContainText('Invalid extension for file "d.txt"')
@@ -108,7 +114,7 @@ test('the demos upload, refuse, delete, resize and send their files', async ({ p
 test('the demos follow the dark mode and are disposed when the page is left', async ({ page }) => {
   const errors = watchErrors(page)
   await page.goto('/demos')
-  await expect(page.locator('.demos .file-uplift')).toHaveCount(8)
+  await expect(page.locator('.demos .file-uplift')).toHaveCount(9)
   await expect(page.locator('html')).toHaveAttribute('data-file-uplift-theme', 'light')
   await page.locator('.VPNavBarAppearance .VPSwitchAppearance').click()
   await expect(page.locator('html')).toHaveAttribute('data-file-uplift-theme', 'dark')

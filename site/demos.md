@@ -32,6 +32,7 @@ onMounted(async () => {
   init(root())
   listen('demo-auto', 'fileuploaded', event => show('demo-auto', `Uploaded: ${event.file.name}`))
   listen('demo-multiple', 'filebatchuploadcomplete', event => show('demo-multiple', `Upload finished, ${event.files.length} files waiting`))
+  listen('demo-chunks', 'fileuploaded', event => show('demo-chunks', `Uploaded: ${event.file.name}, ${event.response.received} chunks`))
   listen('demo-stored', 'filebeforedelete', event => {
     if (!window.confirm('Delete this file?')) event.preventDefault()
   })
@@ -96,6 +97,22 @@ upload, remove, zoom and move it; "Upload" sends them all, one request per file.
 ```html
 <input type="file" name="attachments[]" multiple data-file-uplift data-file-uplift-upload-url="/upload"
   data-file-uplift-browse-on-zone-click data-file-uplift-max-file-count="5">
+```
+
+## Large files in chunks
+
+The file is cut in chunks of 256 KB. Pause the upload and resume it: only the missing chunks are
+sent. Under the bar, the remaining time and the speed. Try a file of some megabytes.
+
+<div class="demo vp-raw">
+  <label for="demo-chunks">Video</label>
+  <input id="demo-chunks" type="file" name="video" data-file-uplift data-file-uplift-config='{"uploadUrl": "/demo-api/upload-chunk?delay=250", "enableResumableUpload": true, "showPreview": false, "resumableUploadOptions": {"testUrl": "/demo-api/upload-chunk-test", "chunkSize": 256, "maxThreads": 2}}'>
+  <output for="demo-chunks"></output>
+</div>
+
+```html
+<input type="file" name="video" data-file-uplift
+  data-file-uplift-config='{"uploadUrl": "/upload-chunk", "enableResumableUpload": true, "resumableUploadOptions": {"testUrl": "/upload-status", "chunkSize": 256}}'>
 ```
 
 ## Validation
