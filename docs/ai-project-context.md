@@ -115,6 +115,21 @@ Made by the maintainer on the choices proposed in GH-5.
 | Touch targets | 44 px with `pointer: coarse`, also for the close button of the errors |
 | devDependencies | `@axe-core/playwright` and `bootstrap` 5.3, the same versions as Super Select |
 
+### Decisions of 2026-12-18: previews and zoom (GH-6)
+
+Made by the maintainer on the choices proposed in GH-6.
+
+| Topic | Decision |
+| --- | --- |
+| Default `allowedPreviewTypes` | Null: image, HTML, text, video, audio and PDF; `object`, `office` and `flash` are left out; `false` shows only icons |
+| Templates | `previewContentTemplates`, and `previewTemplates` with the same meaning, replace the content of a frame, with escaped tokens and through the sanitizer (media elements and `title` allowed); `previewMarkupTags` is not supported; `pdfRendererTemplate` is replaced by `previewContentTemplates.pdf` |
+| Frames of a refused choice | None without an upload route; with one, a frame with the error, as the original |
+| Actions on every frame | Upload of a single file (`uploadUrlThumb`, without `filebatchpreupload`), removal and sorting (native drag of the handle and its arrows) on every frame; the label `msgMoved` announces the position |
+| Zoom events | `filezoomshow`, `filezoomshown`, `filezoomhide`, `filezoomhidden`, `filezoomprev`, `filezoomnext` in place of `filezoom`, with `{ previewId, dialog }` |
+| Zoom | Native `<dialog>` with download, toggle header (heading and name hidden, buttons kept), full screen with the Fullscreen API, borderless, the arrows between the files, Escape back to the zoom button |
+| Last frame removed | With no file left the field starts again without `filereset` |
+| `id` of the events of a file | The id of its frame, null without the preview |
+
 ## How to port bootstrap-fileinput
 
 The work is a port of behavior, not of code. For every task:
@@ -341,37 +356,6 @@ What the Manager does today, to cover without changing the server routes:
   (manager-shellrent#6003): the Bootstrap variant should look right with Bootstrap 5.
 - The API v3 of the Manager uses a separate upload flow (`ApiUpload`): it does not involve
   this component.
-
-## Choices to confirm (GH-6)
-
-Proposals of GH-6, not decisions yet: confirm them before building on them.
-
-- **Default `allowedPreviewTypes`** (null): image, HTML, text, video, audio and PDF.
-  `object` (whose rule matches every file), `office` (its viewer needs a public URL) and
-  `flash` are left out, while 4.4.7 listed `object`. `false` shows only icons, as the
-  Manager wants.
-- **Templates of the content only.**
-  - `previewContentTemplates`, and `previewTemplates` with the same meaning, replace the
-    content of a frame. The tokens are escaped and the result goes through the sanitizer,
-    whose allow list gets the media elements and `title`.
-  - `previewMarkupTags` is not supported, so that the frame keeps its accessible structure.
-  - `pdfRendererTemplate` is replaced by `previewContentTemplates.pdf`.
-- **Frames of a refused choice.** Without an upload route none: the input no longer holds
-  the files. With an upload route a frame with the error, as the original.
-- **Actions on every frame.** The upload of a single file (`uploadUrlThumb`, without
-  `filebatchpreupload`), the removal and the sorting work on every frame, by native drag of
-  the handle and by its arrows. 4.4.7 sorted only the initial preview, with Sortable. The
-  new label `msgMoved` announces the position.
-- **Zoom events** `filezoomshow`, `filezoomshown`, `filezoomhide`, `filezoomhidden`,
-  `filezoomprev` and `filezoomnext` in the list of the events, in place of `filezoom`. The
-  original raised `filezoom` + the event of the modal. Their payload is
-  `{ previewId, dialog }`.
-- **Zoom:** a native `<dialog>` with download, toggle header (the heading and the name hide;
-  the buttons stay), full screen with the Fullscreen API and borderless, the arrows between
-  the files, and Escape that returns the focus to the zoom button.
-- **Last frame removed:** with no file left the field starts again without `filereset`;
-  4.4.7 called `reset()`.
-- **`id` of the events of a file:** the id of its frame, null without the preview.
 
 ## How to maintain this documentation
 
