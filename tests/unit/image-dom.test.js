@@ -126,6 +126,37 @@ describe('resize', () => {
     expect(events.filter(([name]) => name === 'fileimageresizeexception')).toHaveLength(1)
   })
 
+  it('refuses an image for which the browser never answers, instead of waiting for ever', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    try {
+      const { input, instance, events } = create()
+      const choose = async files => {
+        Object.defineProperty(input, 'files', { configurable: true, writable: true, value: files })
+        input.dispatchEvent(new Event('change'))
+        await vi.advanceTimersByTimeAsync(29_000)
+        const waiting = events.filter(([name]) => name.startsWith('fileimageresize')).length
+        await vi.advanceTimersByTimeAsync(2_000)
+        return waiting
+      }
+      const close = vi.fn()
+      let late
+      globalThis.createImageBitmap = () => new Promise(resolve => { late = resolve })
+      expect(await choose([fixture('landscape.jpg')])).toBe(0)
+      expect(events.findLast(([name]) => name.startsWith('fileimageresize'))[0]).toBe('fileimageresizeerror')
+      late({ close })
+      await vi.advanceTimersByTimeAsync(1)
+      expect(close).toHaveBeenCalled()
+      globalThis.createImageBitmap = async () => ({ width: 400, height: 200, close })
+      globalThis.OffscreenCanvas.prototype.convertToBlob = () => new Promise(() => {})
+      await choose([fixture('portrait.jpg')])
+      const [name, event] = events.findLast(([name]) => name.startsWith('fileimageresize'))
+      expect([name, event.message]).toEqual(['fileimageresizeexception', 'Error while resizing the image. The encoding of the image did not end in 30 seconds.'])
+      expect(instance.getFilesCount()).toBe(0)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('stops when the selection is replaced while an image is resized', async () => {
     const { input, instance } = create()
     Object.defineProperty(input, 'files', { configurable: true, writable: true, value: [fixture('landscape.jpg')] })

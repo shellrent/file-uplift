@@ -7,6 +7,11 @@ All notable changes to `@shellrent/file-uplift`. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- A choice no longer waits for ever when the browser never ends the decoding or the encoding of an
+  image to resize: after 30 seconds the image is refused with its message.
+
 ## [0.1.0-rc.1] - 2026-12-18
 
 Second release candidate, the first one published by the release workflow, with trusted
