@@ -42,3 +42,9 @@ All notable changes to `@shellrent/file-uplift`. The format follows
   `filedeleted` and `filedeleteerror`, `deleteMethod`, `overwriteInitial`,
   `validateInitialCount`, `maxTotalFileCount`, and the preview of the stored files from the
   upload answer (GH-7).
+- Images: resize before the upload (`resizeImage`, `resizePreference`, `resizeQuality`,
+  `resizeDefaultImageType`, `resizeIfSizeMoreThan`) with `createImageBitmap` and a canvas,
+  EXIF orientation of the preview and of the upload (`autoOrientImage`,
+  `autoOrientImageInitial`, `rotatableFileExtensions`, `showExifErrorLog`) without piexif,
+  `getExif()`, and the events `fileimageresized`, `fileimagesresized`,
+  `fileimageresizeerror`, `fileimageresizeexception` and `fileimageoriented` (GH-8).

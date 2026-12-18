@@ -220,6 +220,7 @@ own content:
 | `js/src/file-uplift.js` | `FileUplift` class: identity, element check, configuration, events; the field, selection and validation flow (GH-2) |
 | `js/src/field/view.js`, `js/src/field/drop.js` | DOM of the field (caption, buttons, drop zone, error box, live region); content of a drop and guard of the document (GH-2) |
 | `js/src/util/validation.js`, `js/src/util/size.js` | Validation rules and size formatting, pure functions (GH-2) |
+| `js/src/util/image.js`, `js/src/image/bitmap.js` | Images (GH-8): target size, type, which files are resized and oriented, the EXIF orientation read and reset without piexif (pure functions); decoding with `createImageBitmap` and the canvas of the resize |
 | `js/src/upload/request.js` | Upload engine independent of the field: headers, body, `XMLHttpRequest`, meaning of the answers (GH-3) |
 | `js/src/preview/` | Previews (GH-6): which preview a file gets (`types.js`), the DOM of the frames (`frame.js`), the list of frames with readings, statuses and sorting (`list.js`), the zoom in a `<dialog>` (`zoom.js`); the files on the server (`initial.js`, GH-7) |
 | `js/src/options.js` | Option set with defaults and types, by group and task |
@@ -299,6 +300,12 @@ own content:
   from the upload answer; simulated routes for delete and for an answer with a preview;
   `isSafeUrl` exported by the sanitizer. Checked locally on 2026-12-18: `npm run check`,
   `npm run test:browser:all`.
+- GH-8 (images), on the branch `feat/8-images` from `main` (GH-7 merged on 2026-12-18):
+  resize with `createImageBitmap` and a canvas, EXIF orientation read without piexif and
+  applied by the browser, `getExif`, the image events; test images in
+  `tests/fixtures/images/` with the script that generates them; a resize field on the
+  comparison page, with piexif on the 4.4.7 side. Checked locally on 2026-12-18: `npm run
+  check`, `npm run test:browser:all`, and the comparison with 4.4.7 in the three engines.
 - No version published.
 - The maintainer created on 2026-12-17 the DNS record of `file-uplift.shellrent.dev`, a CNAME
   to `shellrent.github.io`, for the documentation site of GH-10. Logo and cover are in

@@ -161,8 +161,8 @@ their tests are `tests/unit/initial.test.js`, `tests/unit/initial-dom.test.js` a
 
 | Option | Behavior | Version | Manager | Status | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `resizeImage`, `resizePreference`, `resizeQuality`, `resizeDefaultImageType`, `resizeIfSizeMoreThan` | Resize before the upload | 4.4.7 | | To do | `<canvas>` |
-| `autoOrientImage`, `autoOrientImageInitial`, `rotatableFileExtensions`, `showExifErrorLog` | EXIF orientation | 4.4.7 / 5.x | | To do | `createImageBitmap` with `imageOrientation`, no piexif |
+| `resizeImage`, `resizePreference`, `resizeQuality`, `resizeDefaultImageType`, `resizeIfSizeMoreThan` | Resize before the upload | 4.4.7 | | Done (GH-8, `image.test.js`, `image-dom.test.js`, `images.spec.js`) | `createImageBitmap` and a canvas (`OffscreenCanvas` where there is one); the minimum dimensions are checked before, the maximum ones not, as 4.4.7 |
+| `autoOrientImage`, `autoOrientImageInitial`, `rotatableFileExtensions`, `showExifErrorLog` | EXIF orientation | 4.4.7 / 5.x | | Done (GH-8, `image.test.js`, `image-dom.test.js`, `images.spec.js`) | The orientation of the browser; the EXIF read without piexif; without orientation, `image-orientation: none` and a copy of the bytes with orientation 1 |
 
 ## 7. Texts
 
@@ -198,7 +198,7 @@ is shown by the task of its part.
 | `getFileStack`, `getFilesCount` | Files waiting for upload | 4.4.7 | | Done (GH-2, `field-dom.test.js`, `field.spec.js`) |
 | `addToStack`, `clearStack`, `updateStack` | Changes to the files waiting | 4.4.7 | | Done (GH-4, `forms-dom.test.js`, `forms.spec.js`) |
 | `getPreview`, `getFrames`, `readFiles`, `zoom` | Previews and reading | 4.4.7 | | Done (GH-6, `preview-dom.test.js`, `previews.spec.js`); `getPreview` returns the initial preview of the options, GH-7 the files on the server |
-| `getExif` | EXIF data of an image | 4.4.7 | | To do (GH-8) |
+| `getExif` | EXIF data of an image | 4.4.7 | | Done (GH-8, `image-dom.test.js`): `{ orientation }` only |
 | `pause`, `resume`, `getFileList` and the other 5.x methods | Resumable uploads | 5.x | | To do |
 
 ## 9. Events
@@ -215,7 +215,7 @@ implement them.
 | `filereset` | Reset, also of the form | 4.4.7 | | Done (GH-4, `forms-dom.test.js`, `forms.spec.js`) |
 | `filepreremove`, `fileremoved`, `filesuccessremove` | Removal of a file | 4.4.7 | | Done (GH-6, `preview-dom.test.js`, `previews.spec.js`, `previews.spec.js`) |
 | `fileloaded`, `fileimageloaded`, `fileimagesloaded`, `fileimageloaderror` | Reading and images | 4.4.7 | | Done (GH-6, `preview-dom.test.js`, `previews.spec.js`, `previews.spec.js`) |
-| `fileimageresized`, `fileimagesresized`, `fileimageresizeerror`, `fileimageresizeexception`, `fileimageoriented` | Resizing and orientation | 4.4.7 | | To do (GH-8) |
+| `fileimageresized`, `fileimagesresized`, `fileimageresizeerror`, `fileimageresizeexception`, `fileimageoriented` | Resizing and orientation | 4.4.7 | | Done (GH-8, `image-dom.test.js`, `images.spec.js`) |
 | `filepreajax`, `filepreupload`, `fileuploaded`, `filebatchpreupload`, `filebatchuploadsuccess`, `filebatchuploadcomplete` | Upload | 4.4.7 | | Done (GH-3, `upload-dom.test.js`, `upload.spec.js`) |
 | `fileerror`, `filefoldererror` | Errors of the selection | 4.4.7 | | Done (GH-2, `field-dom.test.js`, `field.spec.js`) |
 | `fileuploaderror`, `filebatchuploaderror`, `filecustomerror` | Errors of the upload | 4.4.7 | ✓ (`fileuploaderror`) | Done (GH-3, `upload-dom.test.js`, `upload.spec.js`) |
@@ -317,3 +317,25 @@ In addition to the notes in the tables:
   - an uploaded file with `initialPreview` in its answer takes the place of its frame as a
     file on the server, also in the asynchronous mode (4.4.7 rebuilt the whole preview at
     the end of a batch).
+- Images (GH-8), see the [interaction contract](interaction-contract.md#images), checked on
+  the comparison page against 4.4.7 with piexif, with the images of `tests/fixtures/images`,
+  in Chromium, Firefox and WebKit:
+  - without EXIF orientation the resized files have the size, type and pixels of 4.4.7;
+  - a JPEG with an EXIF orientation is uploaded upright, as its preview: 4.4.7 drew the
+    `<img>` that the browsers now orient, then put the original EXIF back with piexif, so
+    the upload was turned twice;
+  - the resized file has no EXIF data (4.4.7 copied them with piexif), and keeps the name
+    and the date of the original (4.4.7 put a `Blob` without a name in the stack);
+  - an image that already fits keeps its file (4.4.7 encoded it again at the same size);
+  - the images are prepared at the choice, before the frames and `fileselect`: the files of
+    `filebatchselected` are already resized (4.4.7 resized them after their preview, so an
+    upload at `filebatchselected` could send the original);
+  - an image that cannot be resized is refused as the other invalid files (4.4.7 marked its
+    frame and left the file in the stack);
+  - the orientation is shown by the browser, without the `rotate-*` classes of 4.4.7;
+    `fileimageoriented` is raised for an orientation other than 1, with `previewId`, `file`
+    and `orientation` instead of `$img`;
+  - `getExif()` returns `{ orientation }`, not the piexif object;
+  - `autoOrientImage` is `true` everywhere (5.x left it out in Safari on iOS, which oriented
+    images by itself);
+  - `fileimageresized` carries `previewId`, `index` and `file`.
