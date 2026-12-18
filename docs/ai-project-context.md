@@ -144,11 +144,11 @@ Made by the maintainer on the choices proposed in GH-7.
 | Preview from the upload answer | The uploaded files become files on the server in the place of their frames, also file by file in the asynchronous mode; `append: false` replaces the others |
 | Download and delete buttons | `{key}` and `{filename}` in the download URL; a file without a delete URL or key keeps its remove button, disabled |
 
-## Choices to confirm (GH-8)
+### Decisions of 2026-12-18: images (GH-8)
 
-Proposals of GH-8, not decisions until the maintainer confirms them.
+Made by the maintainer on the choices proposed in GH-8.
 
-| Topic | Proposal |
+| Topic | Decision |
 | --- | --- |
 | Orientation of the upload | A JPEG with an EXIF orientation is uploaded upright, as its preview shows it. 4.4.7 with piexif turns it twice in today's browsers (checked on the comparison page in the three engines) |
 | EXIF of the resized files | The resized file has no EXIF data (camera, date, GPS…): no piexif to copy them, and no orientation to apply twice |
