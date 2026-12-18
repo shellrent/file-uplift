@@ -72,6 +72,21 @@ Made by the maintainer on the choices proposed in GH-2.
 | Icon options as content | `errorCloseButton` and `msgValidationErrorIcon` are the content of the theme's button and icon (`''` removes the close button); the label `closeTitle` names the close button |
 | Guard of the document | While a drop zone exists, a shared listener on `dragover` and `drop` of `document` keeps the browser from opening files dropped next to it |
 
+### Decisions of 2026-12-18: upload engine (GH-3)
+
+Made by the maintainer on the choices proposed in GH-3.
+
+| Topic | Decision |
+| --- | --- |
+| Request options | `uploadMethod` (`POST`), `withCredentials`, `headers` (an object or a function, over `X-Requested-With: XMLHttpRequest`; a null value removes a header, the default one included), `beforeSend(xhr, request)`, `parseResponse(answer)` returning `{ error, response }` or nothing. GH-7 reuses `headers` and `withCredentials` for the delete requests |
+| Error messages | An HTTP error, an answer that is not JSON or a network error shows `msgAjaxError`, followed on a new line, with `showAjaxErrorDetails`, by the `message` of the JSON answer or the text of the server; `{ error }` refuses the file with any status; an empty body is a success |
+| `clearOnUploadError` | Default false: on an error the field is emptied without `fileclear`, and the message stays (the behavior of the Manager) |
+| Cancel | As the original: each aborted file raises `fileuploaderror` with `msgUploadAborted`, and the files stay for a new upload |
+| Canceled "before" events | Without a message `filepreajax` and `filepreupload` skip their file, `filebatchpreupload` the upload; with a message the whole upload stops with `filecustomerror` |
+| Lock | The lock disables the input without `filedisabled`; `clear()` during an upload stops it, with `fileunlock`; `dispose()` aborts without events |
+| Final progress | `msgUploadError` when a file failed, also in the asynchronous mode |
+| Caption after the upload | It keeps naming the files of the last choice until the field is cleared |
+
 ## How to port bootstrap-fileinput
 
 The work is a port of behavior, not of code. For every task:
@@ -271,39 +286,6 @@ What the Manager does today, to cover without changing the server routes:
   (manager-shellrent#6003): the Bootstrap variant should look right with Bootstrap 5.
 - The API v3 of the Manager uses a separate upload flow (`ApiUpload`): it does not involve
   this component.
-
-## Choices to confirm (GH-3)
-
-Proposals of GH-3, not decisions yet: confirm them before building on them.
-
-- **Request options:**
-  - `uploadMethod` (`POST`) and `withCredentials`;
-  - `headers`, an object or a function, over `X-Requested-With: XMLHttpRequest`; a null value
-    removes a header, the default one included;
-  - `beforeSend(xhr, request)`;
-  - `parseResponse(answer)`, which returns `{ error, response }` or nothing.
-
-  GH-7 reuses `headers` and `withCredentials` for the delete requests.
-- **Error messages:**
-  - an HTTP error, an answer that is not JSON or a network error shows `msgAjaxError`;
-  - with `showAjaxErrorDetails`, on a new line, the `message` of the JSON answer (the
-    Manager) or the text of the server;
-  - `{ error }` refuses the file with any status;
-  - an empty body is a success.
-- **`clearOnUploadError`** (default false): on an error the field is emptied without
-  `fileclear`, and the message stays. It is the behavior of the Manager.
-- **Cancel as the original:** each aborted file raises `fileuploaderror` with
-  `msgUploadAborted`, and the files stay for a new upload.
-- **Canceled "before" events:** without a message, `filepreajax` and `filepreupload` skip
-  their file and `filebatchpreupload` the upload. With a message the whole upload stops with
-  `filecustomerror`.
-- **Lock:** the lock disables the input without `filedisabled`; `disable()` and `enable()`
-  come with GH-4. `clear()` during an upload stops it, with `fileunlock`; `dispose()` aborts
-  without events.
-- **Final progress:** `msgUploadError` when a file failed, also in the asynchronous mode,
-  where 4.4.7 ended with "Done".
-- **Caption after the upload:** it keeps naming the files of the last choice, as the
-  original, until the field is cleared.
 
 ## How to maintain this documentation
 
