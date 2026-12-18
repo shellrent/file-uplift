@@ -365,12 +365,15 @@ own content:
   integrations and site, the README with the usage of every feature, the distribution
   contract, the VitePress site and the Pages workflow. Checked locally on 2026-12-18: `npm run
   check`, the component tests, the integrations and the site on the three engines.
-- **To do by the maintainer for the site:** enable GitHub Pages with "GitHub Actions" as the
-  source and set the custom domain `file-uplift.shellrent.dev`. The Pages workflow does nothing
-  until then.
-- **The repository is public since 2026-12-18.** Still to do in its settings: private
-  vulnerability reporting, which `SECURITY.md` points to, and the rulesets of `main` and of the
-  `v*` tags, as in Super Select.
+- **Repository settings, 2026-12-18.** The repository is public. At the request of the maintainer:
+  - GitHub Pages with "GitHub Actions" as the source and the domain
+    `file-uplift.shellrent.dev`; the first deploy comes with the merge of GH-10. Still to do:
+    "Enforce HTTPS", when GitHub has issued the certificate;
+  - private vulnerability reporting, which `SECURITY.md` points to;
+  - the rulesets of Super Select. `main`: pull request and the seven checks of the CI, no
+    deletion nor force push. `v*` tags: only the administrators create, move or delete them.
+  - Not done, unlike Super Select: CodeQL, with its rule on `main`, secret scanning,
+    Dependabot security updates, and the `npm` environment of the release (GH-11).
 - No version published.
 - The maintainer created on 2026-12-17 the DNS record of `file-uplift.shellrent.dev`, a CNAME
   to `shellrent.github.io`, for the documentation site of GH-10. Logo and cover are in
