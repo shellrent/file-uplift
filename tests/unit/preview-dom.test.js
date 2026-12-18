@@ -552,7 +552,7 @@ describe('methods', () => {
     FakeXHR.instances[0].respond(200, {})
     await tick()
     expect(instance.getFrames('[data-file-uplift-status="success"]')).toHaveLength(1)
-    expect(instance.getPreview()).toEqual({ content: ['<img src="a">'], config: [{ caption: 'a' }], tags: [] })
+    expect(instance.getPreview()).toEqual({ content: ['<img src="a">'], config: [{ caption: 'a' }], tags: [{}] })
     instance.lock()
     instance.readFiles([file('c.txt')])
     instance.unlock()
