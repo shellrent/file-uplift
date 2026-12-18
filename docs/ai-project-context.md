@@ -187,6 +187,15 @@ the same day.
 | Site | As Super Select; the demos answer the uploads in the browser, so no file leaves it |
 | Pages workflow | It runs only when GitHub Pages is enabled in the repository, so that `main` has no failing workflow before |
 
+## Choices to confirm (GH-11)
+
+Proposals of GH-11, not decisions until the maintainer confirms them.
+
+| Topic | Proposal |
+| --- | --- |
+| Criteria of `1.0.0` | The Manager in production with File Uplift; no open bug; full parity with the 4.4.7 requirements, not only the *Manager* rows; the base code in the shared package, if it exists by then |
+| README of the release candidates | It installs `@next`, also from the CDN, until `1.0.0` |
+
 ## How to port bootstrap-fileinput
 
 The work is a port of behavior, not of code. For every task:
@@ -378,6 +387,11 @@ own content:
     `js/insecure-randomness` on the unique ids of the elements (`getUID()`), a false positive
     as in Super Select;
   - not done yet: the `npm` environment of the release (GH-11).
+- GH-11 (first release candidate), on the branch `chore/11-release-0.1.0-rc.0` from `main` (GH-10
+  merged on 2026-12-18, site online and checked): version `0.1.0-rc.0` with its changelog
+  entry and the release steps in the [distribution contract](distribution-contract.md#publication);
+  the example of the application that uploads at selection, with its test. The first publication
+  is manual; adoption in the Manager follows.
 - No version published.
 - The maintainer created on 2026-12-17 the DNS record of `file-uplift.shellrent.dev`, a CNAME
   to `shellrent.github.io`, for the documentation site of GH-10. Logo and cover are in
