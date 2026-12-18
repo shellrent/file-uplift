@@ -54,7 +54,10 @@ const submit = async page => {
   await page.locator('#submit').click()
   return page.evaluate(() => window.submitted)
 }
+// The events of the reading of the previews (GH-6) are tested in previews.spec.js.
+const PREVIEW_EVENTS = ['fileloaded', 'fileimageloaded', 'fileimagesloaded', 'fileimageloaderror']
 const events = page => page.evaluate(() => window.events.splice(0))
+  .then(list => list.filter(event => !PREVIEW_EVENTS.includes(typeof event === 'string' ? event : event.name)))
 const caption = page => page.locator('.file-uplift-caption-name')
 
 test('without an upload route the submit sends exactly the files waiting', async ({ page }) => {
@@ -150,9 +153,9 @@ test('disabled from the input, from a fieldset and from the methods', async ({ p
   await page.evaluate(() => window.instance.enable())
   await expect(host).not.toHaveClass(/file-uplift-disabled/)
   await page.setInputFiles('#field', [text('a.txt')])
-  await expect(page.getByRole('button', { name: 'Remove' })).toBeEnabled()
+  await expect(page.getByRole('button', { name: 'Remove', exact: true })).toBeEnabled()
   await page.evaluate(() => window.instance.disable())
-  await expect(page.getByRole('button', { name: 'Remove' })).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Remove', exact: true })).toBeDisabled()
   expect(await events(page)).toEqual(['fileenabled', 'fileselect', 'filebatchselected', 'filedisabled'])
   // A disabled field is not sent.
   expect(await submit(page)).toEqual([])
