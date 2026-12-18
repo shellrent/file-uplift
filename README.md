@@ -29,7 +29,9 @@ files with `XMLHttpRequest`, one request per file or one for all, with progress,
 the error conventions of bootstrap-fileinput, as described in the
 [interaction contract](docs/interaction-contract.md). Without an upload route the files go
 with the form; reset, `required`, `disabled` and the methods are in the
-[lifecycle contract](docs/lifecycle-contract.md). The previews are the next tasks.
+[lifecycle contract](docs/lifecycle-contract.md). Each file gets a preview, with its actions,
+sorting and a zoom in a native `<dialog>`. The files already on the server are the next
+task.
 
 ```html
 <input type="file" name="document[]" data-file-uplift

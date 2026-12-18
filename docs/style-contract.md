@@ -169,6 +169,22 @@ effect, because the component declares them again: there, use the semantic token
 | `--file-uplift-progress-bar-color`, `--file-uplift-progress-bar-bg` | `$progress-bar-color`, `$progress-bar-bg` | Bar while uploading |
 | `--file-uplift-progress-bar-complete-bg`, `--file-uplift-progress-bar-error-bg` | `$progress-bar-complete-bg`, `$progress-bar-error-bg` | Bar at the end and on error |
 | `--file-uplift-browse-icon`, `--file-uplift-remove-icon`, `--file-uplift-upload-icon`, `--file-uplift-cancel-icon`, `--file-uplift-file-icon`, `--file-uplift-error-icon`, `--file-uplift-close-icon` | `$browse-icon`, `$remove-icon`, `$upload-icon`, `$cancel-icon`, `$file-icon`, `$error-icon`, `$close-icon` | SVG of the icons (masks) |
+| `--file-uplift-thumbnails-gap` | `$thumbnails-gap` | Space between the frames (GH-6) |
+| `--file-uplift-frame-padding`, `--file-uplift-frame-bg`, `--file-uplift-frame-border-color`, `--file-uplift-frame-border-radius`, `--file-uplift-frame-box-shadow` | `$frame-padding`, `$frame-bg`, `$frame-border-color`, `$frame-border-radius`, `$frame-box-shadow` | Frame of a file |
+| `--file-uplift-frame-success-border-color`, `--file-uplift-frame-error-border-color` | `$frame-success-border-color`, `$frame-error-border-color` | Border of an uploaded and of a failed file |
+| `--file-uplift-frame-content-width`, `--file-uplift-frame-content-height`, `--file-uplift-frame-content-bg` | `$frame-content-width`, `$frame-content-height`, `$frame-content-bg` | Box of the content (213 × 160 px, as the original; the whole width below 400 px) |
+| `--file-uplift-frame-caption-font-size`, `--file-uplift-frame-size-color`, `--file-uplift-frame-size-font-size` | `$frame-caption-font-size`, `$frame-size-color`, `$frame-size-font-size` | Name and size of the file |
+| `--file-uplift-frame-icon-size`, `--file-uplift-frame-icon-color` | `$frame-icon-size`, `$frame-icon-color` | Icon of a file without a content preview |
+| `--file-uplift-frame-button-padding` | `$frame-button-padding` | Padding of the actions of a frame and of the close button of the preview |
+| `--file-uplift-frame-indicator-new-color`, `--file-uplift-frame-indicator-success-color`, `--file-uplift-frame-indicator-error-color`, `--file-uplift-frame-indicator-loading-color` | `$frame-indicator-new-color`, `$frame-indicator-success-color`, `$frame-indicator-error-color`, `$frame-indicator-loading-color` | Status indicator of a frame |
+| `--file-uplift-frame-progress-height` | `$frame-progress-height` | Progress of a frame |
+| `--file-uplift-frame-dragging-opacity` | `$frame-dragging-opacity` | Frame while it is dragged |
+| `--file-uplift-default-preview-color`, `--file-uplift-preview-status-color` | `$default-preview-color`, `$preview-status-color` | `defaultPreviewContent` and the status of the reading |
+| `--file-uplift-zoom-width`, `--file-uplift-zoom-height`, `--file-uplift-zoom-padding` | `$zoom-width`, `$zoom-height`, `$zoom-padding` | Size of the zoom; the height is `zoomModalHeight` |
+| `--file-uplift-zoom-bg`, `--file-uplift-zoom-color`, `--file-uplift-zoom-border-color`, `--file-uplift-zoom-border-radius`, `--file-uplift-zoom-backdrop` | `$zoom-bg`, `$zoom-color`, `$zoom-border-color`, `$zoom-border-radius`, `$zoom-backdrop` | Zoom dialog and its backdrop |
+| `--file-uplift-zoom-heading-font-size` | `$zoom-heading-font-size` | Heading of the zoom |
+| `--file-uplift-zoom-icon`, `--file-uplift-drag-icon`, `--file-uplift-retry-icon`, `--file-uplift-new-icon`, `--file-uplift-success-icon`, `--file-uplift-loading-icon` | `$zoom-icon`, `$drag-icon`, `$retry-icon`, `$new-icon`, `$success-icon`, `$loading-icon` | SVG of the actions and indicators of the frames |
+| `--file-uplift-prev-icon`, `--file-uplift-next-icon`, `--file-uplift-header-icon`, `--file-uplift-fullscreen-icon`, `--file-uplift-borderless-icon`, `--file-uplift-download-icon` | `$prev-icon`, `$next-icon`, `$header-icon`, `$fullscreen-icon`, `$borderless-icon`, `$download-icon` | SVG of the buttons of the zoom |
 
 The sizes declare again `--file-uplift-field-font-size`, the padding tokens and
 `--file-uplift-input-border-radius` on `.file-uplift-sm` and `.file-uplift-lg`.
@@ -199,6 +215,14 @@ Do not set them by hand:
 | `file-uplift-error`, `file-uplift-error-close`, `file-uplift-error-list`, `file-uplift-error-message` | Error box, close button, list and single message |
 | `file-uplift-progress`, `file-uplift-progress-bar`, `file-uplift-progress-active`, `file-uplift-progress-complete`, `file-uplift-progress-error` | Progress, bar and its states |
 | `file-uplift-live` | Live region of the announcements |
+| `file-uplift-preview-close`, `file-uplift-default-preview`, `file-uplift-default-preview-clickable`, `file-uplift-preview-status`, `file-uplift-hide-content` | Close button, default content and status of the preview; preview with `hideThumbnailContent` (GH-6) |
+| `file-uplift-thumbnails`, `file-uplift-frame`, `file-uplift-frame-dragging` | List of the frames, a frame (its state in `data-file-uplift-status`: `new`, `loading`, `success`, `error`), a frame dragged |
+| `file-uplift-frame-content`, `file-uplift-content-<category>`, `file-uplift-frame-icon`, `file-uplift-preview-image`, `file-uplift-preview-text`, `file-uplift-preview-html`, `file-uplift-preview-pdf`, `file-uplift-preview-video`, `file-uplift-preview-audio`, `file-uplift-preview-object` | Content of a frame or of the zoom, by category |
+| `file-uplift-frame-footer`, `file-uplift-frame-caption`, `file-uplift-frame-size`, `file-uplift-frame-progress`, `file-uplift-frame-indicator`, `file-uplift-frame-actions`, `file-uplift-frame-other` | Footer of a frame |
+| `file-uplift-frame-button`, `file-uplift-frame-upload`, `file-uplift-frame-zoom`, `file-uplift-frame-remove`, `file-uplift-frame-drag` | Actions of a frame |
+| `file-uplift-zoom`, `file-uplift-zoom-headerless`, `file-uplift-zoom-borderless` | Zoom dialog and its states |
+| `file-uplift-zoom-header`, `file-uplift-zoom-heading`, `file-uplift-zoom-title`, `file-uplift-zoom-actions`, `file-uplift-zoom-body`, `file-uplift-zoom-content` | Parts of the zoom |
+| `file-uplift-zoom-button`, `file-uplift-zoom-prev`, `file-uplift-zoom-next`, `file-uplift-zoom-toggleheader`, `file-uplift-zoom-fullscreen`, `file-uplift-zoom-borderless`, `file-uplift-zoom-close`, `file-uplift-zoom-download` | Buttons of the zoom |
 
 The class options (`mainClass`, `browseClass`, `progressClass`…) add the classes of the
 application to these classes.
@@ -220,6 +244,9 @@ application to these classes.
   the errors are at least `--file-uplift-touch-target-size` (44 px).
 - **Small window.** At 320 px the field stays inside the window without horizontal scroll of
   the page: the caption shrinks first.
+- **Previews and zoom (GH-6).** axe covers the frames of every kind (image, text, HTML, icon,
+  error) and the zoom dialog. The close buttons of the preview and of the errors are at
+  least 24 × 24 px and never overlap (target size).
 
 ## Coexistence with the application
 

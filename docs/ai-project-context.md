@@ -192,6 +192,7 @@ own content:
 | `js/src/field/view.js`, `js/src/field/drop.js` | DOM of the field (caption, buttons, drop zone, error box, live region); content of a drop and guard of the document (GH-2) |
 | `js/src/util/validation.js`, `js/src/util/size.js` | Validation rules and size formatting, pure functions (GH-2) |
 | `js/src/upload/request.js` | Upload engine independent of the field: headers, body, `XMLHttpRequest`, meaning of the answers (GH-3) |
+| `js/src/preview/` | Previews (GH-6): which preview a file gets (`types.js`), the DOM of the frames (`frame.js`), the list of frames with readings, statuses and sorting (`list.js`), the zoom in a `<dialog>` (`zoom.js`) |
 | `js/src/options.js` | Option set with defaults and types, by group and task |
 | `js/src/events.js` | Event names, "before" events, dispatch helpers |
 | `js/src/data-api.js` | `init(root)`, automatic initialization, shared listeners |
@@ -202,6 +203,7 @@ own content:
 | `scss/_variables.scss`, `scss/_base.scss` | Sass defaults and token fallbacks; normalization of the namespaced elements and theme attribute |
 | `scss/_field.scss`, `scss/functions/` | Field, buttons, drop zone, error box and progress with their tokens, sizes and touch targets (GH-2, GH-3, GH-5); escape of the SVG icons, from Super Select |
 | `scss/_forced-colors.scss` | Forced color modes (GH-5) |
+| `scss/_preview.scss`, `scss/_zoom.scss` | Frames of the previews and zoom (GH-6) |
 | `scss/themes/bootstrap/` | Variant with the look of Bootstrap 5.3 (GH-5) |
 | `build/` | JS (Rollup), CSS (Sass, PostCSS), types, banner, release, download of the originals |
 | `examples/` | Development page served by Vite, with the simulated upload routes (`mock-upload.mjs`); `examples/compare/` comparison with the originals (outside CI) |
@@ -255,6 +257,12 @@ own content:
   `@axe-core/playwright` and `bootstrap` 5.3, as in Super Select. Checked locally on
   2026-12-18: `npm run check`, `npm run test:browser:all` (axe in both variants, light and
   dark; coexistence with Bootstrap 4.6 from `.cache/originals/` and 5.3).
+- GH-6 (previews and zoom), on the branch `feat/6-previews-zoom` from `main` (GH-1 to GH-5
+  merged on 2026-12-18): frames of every type with object URLs and `FileReader`, limits,
+  icons, templates through the sanitizer, actions, removal, sorting by drag and keyboard,
+  zoom in a native `<dialog>`, statuses linked to the uploads, new zoom events and the
+  label `msgMoved`. Checked locally on 2026-12-18: `npm run check`, `npm run
+  test:browser:all` (axe on the previews and the zoom).
 - No version published.
 - The maintainer created on 2026-12-17 the DNS record of `file-uplift.shellrent.dev`, a CNAME
   to `shellrent.github.io`, for the documentation site of GH-10. Logo and cover are in
@@ -333,6 +341,37 @@ What the Manager does today, to cover without changing the server routes:
   (manager-shellrent#6003): the Bootstrap variant should look right with Bootstrap 5.
 - The API v3 of the Manager uses a separate upload flow (`ApiUpload`): it does not involve
   this component.
+
+## Choices to confirm (GH-6)
+
+Proposals of GH-6, not decisions yet: confirm them before building on them.
+
+- **Default `allowedPreviewTypes`** (null): image, HTML, text, video, audio and PDF.
+  `object` (whose rule matches every file), `office` (its viewer needs a public URL) and
+  `flash` are left out, while 4.4.7 listed `object`. `false` shows only icons, as the
+  Manager wants.
+- **Templates of the content only.**
+  - `previewContentTemplates`, and `previewTemplates` with the same meaning, replace the
+    content of a frame. The tokens are escaped and the result goes through the sanitizer,
+    whose allow list gets the media elements and `title`.
+  - `previewMarkupTags` is not supported, so that the frame keeps its accessible structure.
+  - `pdfRendererTemplate` is replaced by `previewContentTemplates.pdf`.
+- **Frames of a refused choice.** Without an upload route none: the input no longer holds
+  the files. With an upload route a frame with the error, as the original.
+- **Actions on every frame.** The upload of a single file (`uploadUrlThumb`, without
+  `filebatchpreupload`), the removal and the sorting work on every frame, by native drag of
+  the handle and by its arrows. 4.4.7 sorted only the initial preview, with Sortable. The
+  new label `msgMoved` announces the position.
+- **Zoom events** `filezoomshow`, `filezoomshown`, `filezoomhide`, `filezoomhidden`,
+  `filezoomprev` and `filezoomnext` in the list of the events, in place of `filezoom`. The
+  original raised `filezoom` + the event of the modal. Their payload is
+  `{ previewId, dialog }`.
+- **Zoom:** a native `<dialog>` with download, toggle header (the heading and the name hide;
+  the buttons stay), full screen with the Fullscreen API and borderless, the arrows between
+  the files, and Escape that returns the focus to the zoom button.
+- **Last frame removed:** with no file left the field starts again without `filereset`;
+  4.4.7 called `reset()`.
+- **`id` of the events of a file:** the id of its frame, null without the preview.
 
 ## How to maintain this documentation
 
