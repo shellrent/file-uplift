@@ -1,6 +1,8 @@
 import '../../scss/themes/bootstrap/bootstrap.scss'
 import { FileUplift, init } from '../../js/index.esm.js'
-import { appendLog, fields, LOGGED_EVENTS } from './scenarios.js'
+import { appendLog, fieldsOf, LOGGED_EVENTS, versionFromLocation } from './scenarios.js'
+
+const fields = fieldsOf(versionFromLocation())
 
 const root = document.querySelector('[data-frame]')
 

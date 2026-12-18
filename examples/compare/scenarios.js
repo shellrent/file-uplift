@@ -64,8 +64,19 @@ export const fields = [
   {
     id: 'failure', name: 'failed[]', label: 'Server failure (500 with { message })',
     options: { ...manager, uploadUrl: '/examples/api/upload-failure' }, autoUpload: true
+  },
+  {
+    // Only 5.x uploads in chunks: on the page of 4.4.7 the field is not shown.
+    id: 'resumable', name: 'large[]', multiple: true, label: 'Resumable upload in chunks of 256 KB (GH-12)', since: '5.5.4',
+    options: {
+      uploadUrl: '/examples/api/upload-chunk?delay=150', enableResumableUpload: true, maxFileCount: 3,
+      resumableUploadOptions: { testUrl: '/examples/api/upload-chunk-test', chunkSize: 256, maxThreads: 2 }
+    }
   }
 ]
+
+/** The fields of a version of the original, on both sides of the page. */
+export const fieldsOf = version => fields.filter(({ since }) => !since || since === version)
 
 export const versionFromLocation = () => {
   const version = new URLSearchParams(location.search).get('version')
