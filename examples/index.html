@@ -13,7 +13,7 @@
         <p class="eyebrow">@shellrent/file-uplift <span data-version></span></p>
         <h1>File Uplift</h1>
         <p>Development page for the file upload field.</p>
-        <p class="notice">Field, selection, validation and uploads are in place; the previews come later.</p>
+        <p class="notice">The sources of the working tree, with the upload routes simulated by the development server.</p>
         <p><a href="./compare/">Comparison with bootstrap-fileinput</a> (needs <code>npm run originals</code>)</p>
       </header>
       <section aria-labelledby="single-heading" data-example="single">
@@ -127,8 +127,11 @@
       </section>
       <section aria-labelledby="manager-heading" data-example="manager">
         <h2 id="manager-heading">Upload at selection, field cleared on error</h2>
-        <p>One file per request at selection, no preview, upload and clear buttons hidden; an error clears the field and shows the message (<code>clearOnUploadError</code>).</p>
-        <label for="manager-file">Contract</label>
+        <p>One file per request at selection, with extra data, no preview, upload and clear buttons hidden; an error clears the field and shows the message (<code>clearOnUploadError</code>).</p>
+        <label for="manager-attachments">Attachments (the server answers what it received)</label>
+        <input id="manager-attachments" type="file" name="attachments[]" multiple data-file-uplift
+          data-file-uplift-config='{"uploadUrl":"/examples/api/upload-echo","uploadExtraData":{"ticket":"42"},"autoUpload":true,"showPreview":false,"showUpload":false,"showRemove":false,"clearOnUploadError":true,"maxFileSize":9000,"maxFileCount":3}'>
+        <label for="manager-file">Contract (the server fails with a message)</label>
         <input id="manager-file" type="file" name="contract[]" data-file-uplift
           data-file-uplift-config='{"uploadUrl":"/examples/api/upload-failure","autoUpload":true,"showPreview":false,"showUpload":false,"showRemove":false,"clearOnUploadError":true,"maxFileSize":9000}'>
       </section>
