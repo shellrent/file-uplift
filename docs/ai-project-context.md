@@ -417,6 +417,12 @@ own content:
   site. With it every row of the requirements is Done, not supported or not needed. The same
   pull request has the version `0.1.0-rc.1`, the first one for the release workflow: after the
   merge, the tag on request of the maintainer (2026-12-18).
+- `0.1.0-rc.1` published on 2026-12-18 by the release workflow: the first one with trusted
+  publishing, approved on npmjs.com, with verified provenance and the `next` dist-tag.
+- `overrides` in `package.json` gives VitePress 1.6.4 the version 6.4.6 of Vite, accepted by its
+  Vue plugin: the 5.x it asks for has known vulnerabilities in its development server and no
+  fix. Remove it when a stable VitePress uses a fixed Vite. It concerns only the site: the
+  project itself uses Vite 8, and the package has no dependencies.
 - The maintainer created on 2026-12-17 the DNS record of `file-uplift.shellrent.dev`, a CNAME
   to `shellrent.github.io`, for the documentation site of GH-10. Logo and cover are in
   `docs/assets/` (the cover is the version with "File uploads, elevated.").
