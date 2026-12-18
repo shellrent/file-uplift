@@ -101,6 +101,20 @@ Made by the maintainer on the choices proposed in GH-4.
 | Drop zone | Still with an upload route only: without it the files dropped go on the native input |
 | Field removed without `dispose()` | The guard ignores its drop zone; its instance stays in the registry until `dispose()`, which the lifecycle contract asks for |
 
+### Decisions of 2026-12-18: theme (GH-5)
+
+Made by the maintainer on the choices proposed in GH-5.
+
+| Topic | Decision |
+| --- | --- |
+| Bootstrap 5.3 variant | Browse button as `.btn-primary`, clear, upload and cancel buttons as `.btn-secondary`, caption as `.form-control`, errors as `.alert-danger`, progress as `.progress`, dashed drop zone `#adb5bd`, dark colors of Bootstrap 5.3 |
+| Contrast of the default theme | The progress bar darkens the success and danger colors by 20% with `color-mix`; the Bootstrap variant keeps `#198754` and `#dc3545` |
+| Sizes | Option `fieldSize: 'sm' \| 'lg'`, as in Super Select, otherwise `form-control-sm`/`-lg` on the input or `input-group-sm`/`-lg` on a parent; only the row of caption and buttons changes |
+| Narrow fields | The row wraps: the buttons go on a second line below `$caption-min-width` (10rem); the labels stay visible |
+| Disabled browse button | `aria-disabled="true"` on the browse span when the field is disabled: an inactive control |
+| Touch targets | 44 px with `pointer: coarse`, also for the close button of the errors |
+| devDependencies | `@axe-core/playwright` and `bootstrap` 5.3, the same versions as Super Select |
+
 ## How to port bootstrap-fileinput
 
 The work is a port of behavior, not of code. For every task:
@@ -319,33 +333,6 @@ What the Manager does today, to cover without changing the server routes:
   (manager-shellrent#6003): the Bootstrap variant should look right with Bootstrap 5.
 - The API v3 of the Manager uses a separate upload flow (`ApiUpload`): it does not involve
   this component.
-
-## Choices to confirm (GH-5)
-
-Proposals of GH-5, not decisions yet: confirm them before building on them.
-
-- **Bootstrap 5.3 variant:**
-  - the browse button as `.btn-primary`;
-  - the clear, upload and cancel buttons as `.btn-secondary` (grey, as the default
-    `btn-secondary` of 4.4.7);
-  - the caption as `.form-control`, the errors as `.alert-danger`, the progress as
-    `.progress`;
-  - the dashed drop zone `#adb5bd`;
-  - the dark colors of Bootstrap 5.3.
-- **Contrast of the default theme:** the progress bar darkens the success and danger colors
-  by 20% with `color-mix`, because white on `#1b9e3e` and `#e55353` is below AA. The
-  Bootstrap variant keeps `#198754` and `#dc3545` (4.53:1).
-- **Sizes:** a new option `fieldSize: 'sm' | 'lg'`, as in Super Select, otherwise the classes
-  `form-control-sm`/`-lg` on the input or `input-group-sm`/`-lg` on a parent. It changes only
-  the row of caption and buttons.
-- **Narrow fields:** the row wraps, and the buttons go on a second line when the caption
-  would be narrower than `$caption-min-width` (10rem). The labels are not hidden. A container
-  query would collapse the field inside a Bootstrap `input-group`.
-- **`aria-disabled="true"` on the browse button** (a span around the input) when the field is
-  disabled: it marks an inactive control, exempt from contrast as a disabled button.
-- **Touch targets of 44 px** also for the close button of the errors (`pointer: coarse`).
-- **New devDependencies** `@axe-core/playwright` and `bootstrap` (5.3, for the coexistence
-  test in CI), the same versions as Super Select.
 
 ## How to maintain this documentation
 
