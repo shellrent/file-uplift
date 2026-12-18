@@ -13,7 +13,7 @@ These instructions apply to the whole repository. Before making changes, read
 - npm name: `@shellrent/file-uplift`, public on npm. Project name: File Uplift.
 - Author: Tobia Zanarella. Project license: MIT.
 - Repository [github.com/shellrent/file-uplift](https://github.com/shellrent/file-uplift)
-  (`git@github.com:shellrent/file-uplift.git`), private for now, default branch `main`.
+  (`git@github.com:shellrent/file-uplift.git`), public since 2026-12-18, default branch `main`.
 - [Super Select](https://github.com/shellrent/super-select) (locally
   `~/projects/github/super-select`) is the model for structure, base code, build, theme,
   tests, CI, release and documentation. When a convention is unclear, follow Super

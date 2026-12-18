@@ -24,7 +24,7 @@ Made by the maintainer when the repository was created.
 | Reference | bootstrap-fileinput, so as to cover what the Manager uses today **and what it could use**: the whole 4.4.7 option set, plus selected 5.x features |
 | Compatibility | Works with Bootstrap 4, Bootstrap 5 and later, without depending on Bootstrap |
 | Model | [Super Select](https://github.com/shellrent/super-select) for style, structure, base code, build, theme, tests, CI and documentation |
-| Repository | [github.com/shellrent/file-uplift](https://github.com/shellrent/file-uplift), private for now; locally in `~/projects/github/file-uplift/` |
+| Repository | [github.com/shellrent/file-uplift](https://github.com/shellrent/file-uplift) (public since 2026-12-18); locally in `~/projects/github/file-uplift/` |
 | License and author | MIT, Tobia Zanarella |
 | Way of working | Developed in vibe coding, in other sessions and environments: the rules live in `AGENTS.md` and in these documents |
 
@@ -56,7 +56,7 @@ Made by the maintainer on the choices proposed in GH-1.
 | Plain texts | The markup of the texts of 4.4.7 is removed (`<b>`, `<br>`, `<pre>`, `&hellip;` → `…`); `flash` leaves `msgFileTypes`; the Italian texts left in English or ungrammatical in the original are translated (`msgAjaxProgressError`, `msgFileTypes`, `indicatorSuccessTitle`, `indicatorErrorTitle`, the zoom titles `toggleheader` and `fullscreen`) |
 | Option defaults | Empty class options, `null` icons (SVG icons of the theme), `null` or empty option objects for the built-in values. Not options: `language` (`locale`), `theme`, `rtl` (computed direction), `purifyHtml` (`sanitize`), the ajax settings of jQuery. The options that replace `ajaxSettings` (headers, credentials, method, hooks) are defined by GH-3 |
 | Cancelable events | `fileclear`, `filereset`, `filepreremove`, `filesuccessremove`, `filepreajax`, `filepreupload`, `filebatchpreupload`, `filebeforedelete`, `filepredelete`: the events whose return value or abort object stops the action in the original. The reason goes in `event.message` |
-| README images | Relative paths (`docs/assets/…`), which work in the private repository; aligned to absolute `raw.githubusercontent.com` URLs, as in Super Select, when the repository becomes public |
+| README images | Relative paths (`docs/assets/…`), which work in the private repository; aligned to absolute `raw.githubusercontent.com` URLs, as in Super Select, when the repository becomes public (done on 2026-12-18) |
 
 ### Decisions of 2026-12-18: field and validation (GH-2)
 
@@ -174,15 +174,16 @@ Made by the maintainer on the choices proposed in GH-9.
 | Layout templates | `mainTemplate`, `layoutTemplates` and `customLayoutTags` are **not supported**, as `previewMarkupTags`: the options stay, without effect |
 | Empty extra data from PHP | `uploadExtraData: []` keeps throwing `TypeError`; `FileField` writes `(object)`, as in the internal guide |
 
-## Choices to confirm (GH-10)
+### Decisions of 2026-12-18: distribution (GH-10)
 
-Proposals of GH-10, not decisions until the maintainer confirms them.
+Made by the maintainer on the choices proposed in GH-10, with the repository made public on
+the same day.
 
-| Topic | Proposal |
+| Topic | Decision |
 | --- | --- |
 | Types of the events | `FileUpliftPayloadMap` has the payload of each event, for native listeners and jQuery handlers; `response` is `any`, as the JSON of the application |
 | Integration examples | A form with a field that uploads at the choice and one that goes with the submit, sent for real to a page that lists what it received; in the vendor file jQuery, Bootstrap and File Uplift |
-| README | Rewritten on the model of Super Select: usage first, build output and release process in the distribution contract. No badges and relative images until the repository is public |
+| README | Rewritten on the model of Super Select: usage first, build output and release process in the distribution contract. With the repository public it has the CI and license badges and absolute `raw.githubusercontent.com` images, which also work on npm; the npm badge comes with the first version |
 | Site | As Super Select; the demos answer the uploads in the browser, so no file leaves it |
 | Pages workflow | It runs only when GitHub Pages is enabled in the repository, so that `main` has no failing workflow before |
 
@@ -366,8 +367,10 @@ own content:
   check`, the component tests, the integrations and the site on the three engines.
 - **To do by the maintainer for the site:** enable GitHub Pages with "GitHub Actions" as the
   source and set the custom domain `file-uplift.shellrent.dev`. The Pages workflow does nothing
-  until then. The repository is private: GitHub Pages needs a plan that allows it, or the
-  repository made public; the links of the site to GitHub work only when it is public.
+  until then.
+- **The repository is public since 2026-12-18.** Still to do in its settings: private
+  vulnerability reporting, which `SECURITY.md` points to, and the rulesets of `main` and of the
+  `v*` tags, as in Super Select.
 - No version published.
 - The maintainer created on 2026-12-17 the DNS record of `file-uplift.shellrent.dev`, a CNAME
   to `shellrent.github.io`, for the documentation site of GH-10. Logo and cover are in
