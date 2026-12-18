@@ -388,19 +388,17 @@ own content:
     as in Super Select;
   - the `npm` environment of the release (GH-11), as in Super Select: approval of one of the two
     reviewers, only from `v*` tags.
-- GH-11 (first release candidate), on the branch `chore/11-release-0.1.0-rc.0` from `main` (GH-10
-  merged on 2026-12-18, site online and checked): version `0.1.0-rc.0` with its changelog
-  entry and the release steps in the [distribution contract](distribution-contract.md#publication);
-  the example of the application that uploads at selection, with its test. The first publication
-  is manual; adoption in the Manager follows.
-- No version published.
+- GH-11 (first release candidate): `0.1.0-rc.0` published on npm on 2026-12-18 by the maintainer,
+  by hand from the archive of the workflow of the tag (same checksum), with the `next`
+  dist-tag and, as the first version, `latest`. Checked after the publication: installation
+  from the registry, imports in ESM and CommonJS, and an upload with the CDN files in the three
+  engines. The trusted publisher (`release.yml`, environment `npm`) is configured; the next
+  version is the first one released through the workflow. npm also shows `0.0.0-stage`, its own
+  placeholder. GH-11 stays open for the adoption in the Manager.
 - The maintainer created on 2026-12-17 the DNS record of `file-uplift.shellrent.dev`, a CNAME
   to `shellrent.github.io`, for the documentation site of GH-10. Logo and cover are in
   `docs/assets/` (the cover is the version with "File uploads, elevated.").
 - The whole plan is in the issues GH-1 to GH-12, assigned to the maintainer.
-- The npm package does not exist yet: trusted publishing can only be configured on an
-  existing package, so the first version is published by hand with `build/release.mjs
-  --direct`, as Super Select did.
 
 ## Work plan
 
