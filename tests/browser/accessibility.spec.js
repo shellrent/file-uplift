@@ -55,6 +55,31 @@ for (const theme of ['', 'themes/bootstrap/']) {
         expect(await axeViolations(page, '.file-uplift')).toEqual([])
       })
 
+      test('the frames of the previews and the zoom (GH-6)', async ({ page }) => {
+        await page.evaluate(async () => {
+          // The field of the drop zone accepts one file at most: the frames need four.
+          window.api.FileUplift.getInstance('#zone').refresh({ maxFileCount: 0 })
+          const canvas = Object.assign(document.createElement('canvas'), { width: 40, height: 30 })
+          const png = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'))
+          const transfer = new DataTransfer()
+          transfer.items.add(new File([png], 'photo.png', { type: 'image/png' }))
+          transfer.items.add(new File(['Some text'], 'notes.txt', { type: 'text/plain' }))
+          transfer.items.add(new File(['<p>Page</p>'], 'page.html', { type: 'text/html' }))
+          transfer.items.add(new File(['PK'], 'archive.zip', { type: 'application/zip' }))
+          const input = document.getElementById('zone')
+          input.files = transfer.files
+          input.dispatchEvent(new Event('change', { bubbles: true }))
+        })
+        const frames = page.locator('.file-uplift:has(#zone) .file-uplift-frame')
+        await expect(frames).toHaveCount(4)
+        await expect(frames.nth(1).locator('textarea')).toHaveValue('Some text')
+        await expect(frames.nth(2).locator('.file-uplift-preview-html p')).toHaveText('Page')
+        expect(await axeViolations(page, '.file-uplift')).toEqual([])
+        await frames.nth(0).getByRole('button', { name: 'View Details' }).click()
+        await expect(page.locator('dialog.file-uplift-zoom')).toBeVisible()
+        expect(await axeViolations(page, 'dialog.file-uplift-zoom')).toEqual([])
+      })
+
       test('the progress while uploading, at the end and on error', async ({ page }) => {
         await page.setInputFiles('#progress', [{ name: 'contract.pdf', mimeType: 'application/pdf', buffer: Buffer.from('x') }])
         for (const state of ['active', 'complete', 'error']) {

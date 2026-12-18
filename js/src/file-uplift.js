@@ -3,12 +3,16 @@ import { listenShared, registerComponent } from './data-api.js'
 import { BEFORE_EVENTS, EVENTS, triggerBefore, triggerEvent } from './events.js'
 import { hasFiles, readDrop, registerZone } from './field/drop.js'
 import {
-  classes, createBrowse, createCancelButton, createCaption, createCaptionIcon, createDropZone, createDropZoneTitle,
+  classes, cleanHtml, createBrowse, createCancelButton, createCaption, createCaptionIcon, createDropZone, createDropZoneTitle,
   createErrorBox, createLiveRegion, createPreview, createProgress, createRemoveButton, createUploadButton, element,
   fillErrorBox, fillProgress
 } from './field/view.js'
 import { Default, DefaultType } from './options.js'
 import { appendData, extraDataFor, headersFor, interpret, send, uploadUrlFor } from './upload/request.js'
+import { createThumbnails } from './preview/frame.js'
+import PreviewList from './preview/list.js'
+import Zoom from './preview/zoom.js'
+import { formatSize } from './util/size.js'
 import HostState from './util/host.js'
 import { getElement } from './util/index.js'
 import { formatLabel, getLabels, validateLabels } from './util/labels.js'
@@ -74,6 +78,9 @@ class FileUplift extends BaseComponent {
     this._locked = false
     // The files uploaded since the last clear: they count for `required` at the submit (GH-4).
     this._uploaded = 0
+    // The files with a frame in the preview, in its order (GH-6): those waiting, those
+    // uploaded (`showUploadedThumbs`) and those refused with an upload route.
+    this._previewEntries = []
     // The interface lives in a new host that takes the place of the <input> and contains it,
     // in the browse button (GH-2).
     this._element = document.createElement('div')
@@ -205,6 +212,34 @@ class FileUplift extends BaseComponent {
     this.dispose()
   }
 
+  /** The frames of the preview, optionally those that match a selector (GH-6). */
+  getFrames(selector = '') {
+    if (!this._list) return []
+    return this._list.records.map(record => record.frame).filter(frame => !selector || frame.matches(`.file-uplift-frame${selector}`))
+  }
+
+  /**
+   * The initial preview, as the original: `{ content, config, tags }`. The files already on
+   * the server come with GH-7.
+   */
+  getPreview() {
+    const config = this._config
+    const content = Array.isArray(config?.initialPreview) ? config.initialPreview : String(config?.initialPreview ?? '').split(config?.initialPreviewDelimiter).filter(Boolean)
+    return { content: [...content], config: [...(config?.initialPreviewConfig ?? [])], tags: [...(config?.initialPreviewThumbTags ?? [])] }
+  }
+
+  /** Chooses the given files, as a choice in the dialog (GH-6). */
+  readFiles(files) {
+    if (!this._element || this._locked) return
+    this._select([...(files ?? [])], { dropped: false, folders: 0 })
+  }
+
+  /** Opens the zoom on the frame with the given id (GH-6). */
+  zoom(frameId) {
+    const record = this._list?.findFrame(frameId)
+    if (record) this._zoom.show(record, record.zoom ?? null)
+  }
+
   /**
    * Uploads the files waiting (GH-3), one request per file (`uploadAsync`) or one for all;
    * with no file and some `uploadExtraData`, the extra data alone. Only with an upload route,
@@ -214,7 +249,6 @@ class FileUplift extends BaseComponent {
     if (!this._element || !this._isAjax() || this._locked || this._isDisabled()) {
       return
     }
-    const config = this._config
     const labels = this._labels
     const count = this._stack.length
     this._errors = []
@@ -229,12 +263,26 @@ class FileUplift extends BaseComponent {
       this._showErrors([{ message: labels.msgUploadEmpty }])
       return
     }
-    const entries = [...this._stack]
-    const run = { entries, statuses: new Map(), done: 0, failed: false, cancelled: false, silent: false }
+    this._startRun([...this._stack], extra)
+  }
+
+  // An upload of the given files: all those waiting (upload()), or one from its frame
+  // (`thumb`, to `uploadUrlThumb` when it is set, as the original).
+  _startRun(entries, extra, { thumb = false } = {}) {
+    const config = this._config
+    const labels = this._labels
+    const count = entries.length
+    const url = thumb && config.uploadUrlThumb ? config.uploadUrlThumb : null
+    const run = { entries, statuses: new Map(), done: 0, failed: false, cancelled: false, silent: false, url }
     this._run = run
     this.lock()
     if (this._run !== run) return
     this._showProgress(0, labels.msgUploadBegin)
+    if (thumb) {
+      // The upload button of a frame sends its file alone, as `_uploadSingle` of the original.
+      this._uploadFile(run, entries[0], this._stack.indexOf(entries[0]))
+      return
+    }
     if (config.uploadAsync && count) {
       const { allowed, message } = this._triggerBefore('filebatchpreupload', { files: this.getFileStack(), extra })
       if (this._run !== run) return
@@ -350,13 +398,18 @@ class FileUplift extends BaseComponent {
   // A file waiting: the file, its identifier and the name shown.
   _entry(file) {
     const name = this._fileName(file)
-    return { file, id: this._fileId(file), name: name === false ? slug(file.name) : name }
+    return { file, id: this._fileId(file), name: name === false ? slug(file.name) : name, status: 'new' }
   }
 
   _stackChanged() {
     this._shown = [...this._stack]
     if (this._stack.length) this._new = false
+    this._previewEntries = this._previewEntries.filter(entry => this._stack.includes(entry) || entry.status === 'success' || entry.refused)
+    for (const entry of this._stack) {
+      if (!this._previewEntries.includes(entry)) this._previewEntries.push(entry)
+    }
     this._syncInput()
+    this._renderFrames()
     this._sync()
   }
 
@@ -411,6 +464,9 @@ class FileUplift extends BaseComponent {
     this._errors = []
     this._new = true
     this._progress.hidden = true
+    this._previewEntries = []
+    this._zoom?.close()
+    this._list?.clear()
     this._sync()
   }
 
@@ -435,8 +491,13 @@ class FileUplift extends BaseComponent {
     this._external = {
       captionContainer: getElement(config.elCaptionContainer),
       captionText: getElement(config.elCaptionText),
-      errorContainer: getElement(config.elErrorContainer)
+      errorContainer: getElement(config.elErrorContainer),
+      previewContainer: getElement(config.elPreviewContainer),
+      previewImage: getElement(config.elPreviewImage),
+      previewStatus: getElement(config.elPreviewStatus)
     }
+    this._list = null
+    this._zoom = null
     const zoneActive = config.showPreview && config.dropZoneEnabled && this._isAjax()
     this._clickable = zoneActive && config.browseOnZoneClick
     this._preview = config.showPreview ? createPreview(config) : null
@@ -449,6 +510,7 @@ class FileUplift extends BaseComponent {
     this._cancelButton = config.showCancel && this._isAjax() ? createCancelButton(config, labels) : null
     this._uploadButton = config.showUpload ? createUploadButton(config, labels, { ajax: this._isAjax() }) : null
     this._progress = createProgress(labels)
+    this._buildPreview()
     this._browse = config.showBrowse ? createBrowse(this._ids, config, labels) : null
     this._live = createLiveRegion(this._ids)
 
@@ -466,13 +528,58 @@ class FileUplift extends BaseComponent {
     // The error box of the theme is in the drop zone, as in the original, otherwise in the
     // preview area, or after the row without a preview.
     const ownErrorBox = this._external.errorContainer ? null : this._errorBox
+    // The frames, the default content and the status (GH-6) go in the drop zone too.
+    const inside = [
+      this._external.previewImage ? null : this._thumbnails,
+      this._defaultPreview,
+      this._external.previewStatus ? null : this._previewStatus,
+      ownErrorBox
+    ].filter(Boolean)
     if (this._zone) {
-      this._zone.append(...[ownErrorBox].filter(Boolean))
+      this._zone.append(...inside)
     }
     if (this._preview) {
-      this._preview.append(...[this._zone ?? ownErrorBox].filter(Boolean))
+      this._preview.append(...[this._previewClose, ...(this._zone ? [this._zone] : inside)].filter(Boolean))
+      this._preview.classList.toggle('file-uplift-hide-content', config.hideThumbnailContent)
     }
-    this._element.append(...[this._preview, this._progress, main, this._preview ? null : ownErrorBox, this._live].filter(Boolean))
+    const preview = this._external.previewContainer ? null : this._preview
+    this._element.append(...[preview, this._progress, main, this._preview ? null : ownErrorBox, this._live].filter(Boolean))
+  }
+
+  // The parts of the preview (GH-6): the frames with their list and zoom, the close button
+  // (`showClose`), the default content (`defaultPreviewContent`) and the status.
+  _buildPreview() {
+    const config = this._config
+    const labels = this._labels
+    this._thumbnails = null
+    this._previewClose = null
+    this._defaultPreview = null
+    this._previewStatus = null
+    if (!config.showPreview) return
+    this._thumbnails = createThumbnails()
+    this._previewStatus = element('div', 'file-uplift-preview-status')
+    if (config.showClose) {
+      this._previewClose = element('button', 'file-uplift-preview-close', { type: 'button', title: labels.removeTitle, 'aria-label': labels.removeTitle })
+      this._previewClose.append(element('span', 'file-uplift-icon file-uplift-icon-close', { 'aria-hidden': 'true' }))
+    }
+    if (config.defaultPreviewContent) {
+      this._defaultPreview = element('div', 'file-uplift-default-preview')
+      this._defaultPreview.innerHTML = cleanHtml(config.defaultPreviewContent, config)
+    }
+    const bytes = { locale: config.locale, bytesToKB: config.bytesToKB, fileSizeGetter: config.fileSizeGetter }
+    this._list = new PreviewList(this._thumbnails, {
+      uid: this._uid,
+      config,
+      labels,
+      settings: this._settings,
+      formatSize: size => formatSize(size, bytes),
+      sortable: true,
+      onAction: (action, record, button) => this._frameAction(action, record, button),
+      onSort: (record, from, to) => this._frameSorted(record, from, to),
+      onLoaded: (record, reader) => this._frameLoaded(record, reader),
+      onImage: (record, loaded) => this._frameImage(record, loaded)
+    })
+    this._zoom = new Zoom(() => this._element, { uid: this._uid, config, labels, list: this._list, trigger: (name, payload) => this._trigger(name, payload) })
   }
 
   // The title of the drop zone, with the invitation to click when the zone opens the dialog.
@@ -558,11 +665,23 @@ class FileUplift extends BaseComponent {
     }
     if (captionText) borrow(captionText)
     if (captionContainer && this._caption) captionContainer.append(this._caption)
+    // The parts of the preview placed in elements of the application (GH-6).
+    const { previewContainer, previewImage, previewStatus } = this._external
+    if (previewContainer && this._preview) previewContainer.append(this._preview)
+    if (previewImage && this._thumbnails) previewImage.append(this._thumbnails)
+    if (previewStatus && this._previewStatus) previewStatus.append(this._previewStatus)
+    this._renderFrames()
   }
 
   _disposeChildren() {
     this._unregisterZone?.()
     this._unregisterZone = null
+    // The frames free their object URLs and readings; the zoom leaves the page (GH-6).
+    this._zoom?.dispose()
+    this._list?.dispose()
+    for (const node of [this._preview, this._thumbnails, this._previewStatus]) {
+      if (node && this._external && Object.values(this._external).includes(node?.parentNode)) node.remove()
+    }
     if (this._external?.captionContainer && this._caption?.parentNode === this._external.captionContainer) {
       this._caption.remove()
     }
@@ -600,6 +719,16 @@ class FileUplift extends BaseComponent {
     }
     if (this._cancelButton) {
       this._listen(this._cancelButton, `click${EVENT_KEY}`, () => this.cancel())
+    }
+    if (this._previewClose) {
+      this._listen(this._previewClose, `click${EVENT_KEY}`, () => this._clearFromButton())
+    }
+    // `defaultPreviewContent` opens the dialog on a click with `browseOnZoneClick`, as the original.
+    if (this._defaultPreview && this._config.browseOnZoneClick && !this._zone) {
+      this._defaultPreview.classList.add('file-uplift-default-preview-clickable')
+      this._listen(this._defaultPreview, `click${EVENT_KEY}`, () => {
+        if (!this._isDisabled()) this._source.click()
+      })
     }
     this._scope.listenNative(this._errorBox, 'click', event => {
       if (event.target.closest?.('.file-uplift-error-close')) this._closeErrors()
@@ -754,6 +883,12 @@ class FileUplift extends BaseComponent {
     if (count.replace || !ajax || (!input.multiple && this._stack.length)) {
       this._stack = []
     }
+    // The frames of the previous choice leave, as `_clearPreview` of the original: all of
+    // them without an upload route; with one, when the new files do not join others
+    // waiting, all but the uploaded ones (`showUploadedThumbs`).
+    if (!ajax || !this._stack.length) {
+      this._previewEntries = ajax && config.showUploadedThumbs ? this._previewEntries.filter(entry => entry.status === 'success') : []
+    }
     const accepted = []
     const failures = []
     for (const [index, file] of (input.multiple ? selected : selected.slice(0, 1)).entries()) {
@@ -768,10 +903,14 @@ class FileUplift extends BaseComponent {
       }
       if (failure) {
         failures.push({ message: failure.message, index, file, files: selected })
+        // With an upload route a refused file keeps a frame with its error, as the original.
+        if (ajax && !config.removeFromPreviewOnError) this._previewEntries.push({ file, id: this._fileId(file), name, status: 'error', refused: true })
         if (!ajax) break
         continue
       }
-      accepted.push({ file, id: this._fileId(file), name })
+      const entry = { file, id: this._fileId(file), name, status: 'new' }
+      accepted.push(entry)
+      this._previewEntries.push(entry)
     }
     if (!ajax && failures.length) {
       // The form would send the refused file: the field is emptied, as the original.
@@ -780,6 +919,7 @@ class FileUplift extends BaseComponent {
     }
     this._stack.push(...accepted)
     this._shown = [...this._stack]
+    this._renderFrames()
     // The files skipped by `slugCallback`, or beyond the first of a single field, leave the input.
     this._syncInput()
     this._showErrors(failures, { folders })
@@ -796,6 +936,8 @@ class FileUplift extends BaseComponent {
     this._stack = []
     this._shown = []
     this._source.value = ''
+    this._previewEntries = []
+    this._renderFrames()
   }
 
   /**
@@ -816,11 +958,128 @@ class FileUplift extends BaseComponent {
     for (const { message, index = null, file = null, files = [], silent = false, event = defaultEvent, ...detail } of failures) {
       if (!this._element) return
       if (silent) continue
-      this._trigger(event, { id: null, index, file, fileId: file ? this._fileId(file) : null, files, message, ...detail })
+      this._trigger(event, { id: this._frameIdOf(file), index, file, fileId: file ? this._fileId(file) : null, files, message, ...detail })
     }
     if (folderMessage && this._element) {
       this._trigger('filefoldererror', { folders, message: folderMessage })
     }
+  }
+
+  // The frames of the files with a preview (GH-6): those missing are added in the order of
+  // the files, those gone are removed.
+  _renderFrames() {
+    const list = this._list
+    if (!list) return
+    list.clear(record => !this._previewEntries.includes(record.entry))
+    const pending = this._previewEntries.filter(entry => !list.find(entry))
+    this._loading = { total: pending.length, done: 0, images: 0, imagesDone: 0 }
+    for (const entry of pending) {
+      const record = list.add(entry, { refused: Boolean(entry.refused) })
+      if (record.content.querySelector('img')) this._loading.images++
+      if (entry.status !== 'new') list.setStatus(record, entry.status)
+    }
+    this._zoom?.refresh()
+  }
+
+  _frameIdOf(file) {
+    return this._list?.records.find(record => record.entry.file === file)?.id ?? null
+  }
+
+  _setEntryStatus(entry, status) {
+    entry.status = status
+    const record = this._list?.find(entry)
+    if (!record) return
+    this._list.setStatus(record, status)
+    this._list.setProgress(record, status === 'loading' ? 0 : null)
+  }
+
+  _setEntryProgress(entry, percent) {
+    const record = this._list?.find(entry)
+    if (record) this._list.setProgress(record, percent)
+  }
+
+  _removeEntryFrame(entry) {
+    this._previewEntries = this._previewEntries.filter(item => item !== entry)
+    const record = this._list?.find(entry)
+    if (record) this._list.remove(record)
+    this._zoom?.refresh()
+  }
+
+  // The actions of a frame: remove (`filepreremove`, or `filesuccessremove` for an uploaded
+  // file), upload its file alone, zoom.
+  _frameAction(action, record, button) {
+    if (!this._element || this._locked) return
+    const entry = record.entry
+    if (action === 'zoom') {
+      this._zoom.show(record, button)
+      return
+    }
+    if (action === 'upload') {
+      if (this._isAjax() && this._stack.includes(entry) && !this._isDisabled()) {
+        this._errors = []
+        this._startRun([entry], this._extraData(record.id, this._stack.indexOf(entry), entry.file), { thumb: true })
+      }
+      return
+    }
+    const index = this._stack.indexOf(entry)
+    const payload = { id: record.id, index }
+    const uploaded = entry.status === 'success'
+    const { allowed, message } = this._triggerBefore(uploaded ? 'filesuccessremove' : 'filepreremove', payload)
+    if (!this._element) return
+    if (!allowed) {
+      if (message) this._showErrors([{ message, silent: true }])
+      return
+    }
+    // The focus goes to the next frame, or to the field when none is left.
+    const records = this._list.records
+    const next = records[records.indexOf(record) + 1] ?? records[records.indexOf(record) - 1]
+    this._stack = this._stack.filter(item => item !== entry)
+    this._removeEntryFrame(entry)
+    this._shown = [...this._stack]
+    this._syncInput()
+    if (!this._previewEntries.length && !this._stack.length) {
+      this._resetState()
+    } else {
+      this._sync()
+    }
+    const focus = next?.remove ?? next?.frame.querySelector('button')
+    if (focus?.isConnected) focus.focus()
+    else this._focusControl()
+    if (!uploaded) this._trigger('fileremoved', payload)
+  }
+
+  // A frame moved by drag or by keyboard: the files waiting follow its order (GH-6).
+  _frameSorted(record, from, to) {
+    const order = this._list.records.map(item => item.entry)
+    this._previewEntries = order
+    this._stack = order.filter(entry => this._stack.includes(entry))
+    this._shown = [...this._stack]
+    this._syncInput()
+    this._syncCaption(this._errors.length > 0)
+    this._zoom?.refresh()
+    const position = formatLabel(this._labels.msgMoved, { name: record.entry.name, n: to + 1, total: order.length })
+    this._announce(position)
+    this._trigger('filesorted', { previewId: record.id, oldIndex: from, newIndex: to, stack: this.getFileStack() })
+  }
+
+  _frameLoaded(record, reader) {
+    const loading = this._loading
+    if (!this._element || !loading) return
+    loading.done++
+    const index = this._list.records.indexOf(record)
+    if (this._previewStatus) {
+      this._previewStatus.textContent = loading.done < loading.total ?
+        formatLabel(this._labels.msgProgress, { index: loading.done, files: loading.total, name: record.entry.name, percent: 100 }) :
+        ''
+    }
+    this._trigger('fileloaded', { file: record.entry.file, previewId: record.id, index, reader })
+  }
+
+  _frameImage(record, loaded) {
+    const loading = this._loading
+    if (!this._element) return
+    this._trigger(loaded ? 'fileimageloaded' : 'fileimageloaderror', { previewId: record.id })
+    if (loading && ++loading.imagesDone === loading.images && this._element) this._trigger('fileimagesloaded')
   }
 
   _extraData(id, index, file) {
@@ -841,7 +1100,7 @@ class FileUplift extends BaseComponent {
   _request(run, body, context, onProgress) {
     const config = this._config
     const request = send({
-      url: uploadUrlFor(config.uploadUrl, config.encodeUrl),
+      url: uploadUrlFor(run.url ?? config.uploadUrl, config.encodeUrl),
       method: config.uploadMethod,
       headers: headersFor(config.headers, context),
       withCredentials: config.withCredentials,
@@ -862,7 +1121,8 @@ class FileUplift extends BaseComponent {
   // One file of an asynchronous upload: `filepreajax`, `filepreupload`, then the request.
   _uploadFile(run, entry, index) {
     const { file } = entry
-    if (!this._triggerBefore('filepreajax', { id: null, index }).allowed) {
+    const id = this._frameIdOf(file)
+    if (!this._triggerBefore('filepreajax', { id, index }).allowed) {
       this._fileDone(run, index)
       return
     }
@@ -873,7 +1133,7 @@ class FileUplift extends BaseComponent {
     formData.append('file_id', String(index))
     appendData(formData, extra)
     const files = this.getFileStack()
-    const { allowed, message } = this._triggerBefore('filepreupload', { id: null, index, file, files, formData, extra })
+    const { allowed, message } = this._triggerBefore('filepreupload', { id, index, file, files, formData, extra })
     if (this._run !== run) return
     if (!allowed) {
       if (message) this._abortRun(run, message, { index, file, files, extra })
@@ -881,7 +1141,11 @@ class FileUplift extends BaseComponent {
       return
     }
     const context = { index, file, files, formData, extra, batch: false }
-    this._request(run, formData, context, percent => this._fileProgress(run, index, percent)).then(answer => {
+    this._setEntryStatus(entry, 'loading')
+    this._request(run, formData, context, percent => {
+      this._fileProgress(run, index, percent)
+      this._setEntryProgress(entry, percent)
+    }).then(answer => {
       if (answer) this._fileAnswered(run, entry, index, extra, formData, answer)
     })
   }
@@ -894,15 +1158,19 @@ class FileUplift extends BaseComponent {
     if (result.success) {
       this._stack = this._stack.filter(item => item !== entry)
       this._uploaded++
-      this._trigger('fileuploaded', { id: null, index, file: entry.file, files: this.getFileStack(), ...detail })
+      this._setEntryStatus(entry, 'success')
+      this._trigger('fileuploaded', { id: this._frameIdOf(entry.file), index, file: entry.file, files: this.getFileStack(), ...detail })
     } else {
       run.failed = true
       // The failed request of a multiple upload names its file, as the original.
       const named = run.entries.length > 1 && !result.refused
       const message = named ? `${entry.name}: ${result.message}` : result.message
       if (!config.retryErrorUploads || config.clearOnUploadError) this._stack = this._stack.filter(item => item !== entry)
+      this._setEntryStatus(entry, 'error')
+      if (config.removeFromPreviewOnError) this._removeEntryFrame(entry)
+      const id = this._frameIdOf(entry.file)
       if (config.clearOnUploadError) this._emptyInput()
-      this._showErrors([{ message, index, file: entry.file, files: this.getFileStack(), event: 'fileuploaderror', ...detail }])
+      this._showErrors([{ message, index, file: entry.file, files: this.getFileStack(), event: 'fileuploaderror', ...detail, id }])
     }
     if (this._element && this._run === run) this._fileDone(run, index)
   }
@@ -936,13 +1204,18 @@ class FileUplift extends BaseComponent {
     }
     const operation = run.entries.length ? labels.ajaxOperations.uploadBatch : labels.ajaxOperations.uploadExtra
     const context = { index: null, file: null, files, formData, extra, batch: true }
-    this._request(run, formData, context, percent => this._showProgress(percent)).then(answer => {
+    for (const entry of run.entries) this._setEntryStatus(entry, 'loading')
+    this._request(run, formData, context, percent => {
+      this._showProgress(percent)
+      for (const entry of run.entries) this._setEntryProgress(entry, percent)
+    }).then(answer => {
       if (!answer) return
       const result = interpret(answer, { labels, operation, showAjaxErrorDetails: config.showAjaxErrorDetails, parseResponse: config.parseResponse })
       const detail = { files, response: result.response, xhr: answer.xhr, status: result.status, extra, formData }
       if (result.success) {
         this._stack = this._stack.filter(item => !run.entries.includes(item))
         this._uploaded += run.entries.length
+        for (const entry of run.entries) this._setEntryStatus(entry, 'success')
         this._trigger('filebatchuploadsuccess', detail)
       } else {
         run.failed = true
@@ -952,6 +1225,10 @@ class FileUplift extends BaseComponent {
         const keep = config.retryErrorUploads && !config.clearOnUploadError ? refused : []
         this._uploaded += run.entries.length - refused.length
         this._stack = this._stack.filter(item => !run.entries.includes(item) || keep.includes(item))
+        for (const entry of run.entries) {
+          this._setEntryStatus(entry, refused.includes(entry) ? 'error' : 'success')
+          if (refused.includes(entry) && config.removeFromPreviewOnError) this._removeEntryFrame(entry)
+        }
         if (config.clearOnUploadError) this._emptyInput()
         this._showErrors([{ message: result.message, event: 'filebatchuploaderror', ...detail, files: this.getFileStack() }])
       }
@@ -973,6 +1250,10 @@ class FileUplift extends BaseComponent {
   _completeRun(run) {
     const labels = this._labels
     this._run = null
+    // Files that were never sent (a canceled "before" event) wait again.
+    for (const entry of run.entries) {
+      if (entry.status === 'loading') this._setEntryStatus(entry, 'new')
+    }
     if (!this._stack.length) this._source.value = ''
     if (run.cancelled) this._showProgress(100, labels.msgCancelled, 'error')
     else if (run.failed) this._showProgress(100, labels.msgUploadError, 'error')
@@ -992,6 +1273,9 @@ class FileUplift extends BaseComponent {
     this._run = null
     for (const request of [...this._requests]) request.abort()
     this._requests.clear()
+    for (const entry of run.entries) {
+      if (entry.status === 'loading') this._setEntryStatus(entry, 'new')
+    }
     if (quiet) {
       this._locked = false
       this._source.disabled = this._wasDisabled
@@ -1075,9 +1359,14 @@ class FileUplift extends BaseComponent {
     }
     if (external) external.state.attribute('hidden', failed ? null : '')
     else box.hidden = !failed
+    const frames = this._list?.records.length ?? 0
+    if (this._defaultPreview) this._defaultPreview.hidden = frames > 0
+    if (this._previewClose) this._previewClose.hidden = this._new || this._locked
+    this._list?.setLocked(this._locked)
+    if (this._previewStatus && !this._list?.loading) this._previewStatus.textContent = ''
     if (this._preview) {
-      // Until the previews (GH-6) the preview area shows only the drop zone and the errors.
-      this._preview.hidden = !(this._zone || (failed && this._preview.contains(box)))
+      // The preview area shows the drop zone, the frames, the default content and the errors.
+      this._preview.hidden = !(this._zone || frames || this._defaultPreview || (failed && this._preview.contains(box)))
     }
   }
 

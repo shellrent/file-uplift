@@ -32,3 +32,8 @@ All notable changes to `@shellrent/file-uplift`. The format follows
 - The theme: Bootstrap 5.3 variant, sizes (`fieldSize` and the Bootstrap size classes),
   light and dark, RTL, forced colors, reduced motion, touch targets of 44 px, narrow fields,
   contrast checked with axe, and the style contract with every token (GH-5).
+- Previews and zoom: a frame per file with the content of images, text, HTML (sanitized),
+  PDF, audio and video, icons by extension, content templates through the sanitizer, status
+  and progress of the upload, actions to upload, remove and zoom, sorting by drag and
+  keyboard, a zoom in a native `<dialog>`, the zoom events, `getFrames()`, `getPreview()`,
+  `readFiles()` and `zoom()` (GH-6).

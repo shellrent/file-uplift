@@ -30,11 +30,11 @@ engines).
 | --- | --- | --- | --- | --- | --- |
 | `showCaption` | Caption with the names of the selected files | 4.4.7 | ✓ | Done | GH-2, `field-dom.test.js`, `field.spec.js` |
 | `showBrowse` | Browse button | 4.4.7 | ✓ | Done | The native input covers the button (GH-2, `field-dom.test.js`, `field.spec.js`) |
-| `showPreview` | Preview area | 4.4.7 | ✓ (`false`) | To do | GH-2 builds the area with the drop zone and the errors; the previews come with GH-6 |
+| `showPreview` | Preview area | 4.4.7 | ✓ (`false`) | Done | Frames of the files, drop zone and errors (GH-2, GH-6, `preview-dom.test.js`, `previews.spec.js`) |
 | `showRemove` | Button that clears the selection | 4.4.7 | ✓ (`false`) | Done | GH-2, `field-dom.test.js`, `field.spec.js` |
 | `showUpload` | Button that starts the upload | 4.4.7 | ✓ (`false`) | Done | Without an upload route it submits the form (GH-3, `upload-dom.test.js`, `upload.spec.js`) |
 | `showCancel` | Button that aborts the upload | 4.4.7 | | Done | Shown during the upload (GH-3, `upload-dom.test.js`, `upload.spec.js`) |
-| `showClose` | Close icon of the preview | 4.4.7 | | To do | |
+| `showClose` | Close icon of the preview | 4.4.7 | | Done | It clears the field (GH-6, `preview-dom.test.js`, `previews.spec.js`) |
 | `showUploadedThumbs` | Keeps the thumbnails of uploaded files | 4.4.7 | ✓ (`false`) | To do | |
 | `showPause` | Pause button (resumable uploads) | 5.x | | To do | With resumable uploads |
 | `showUploadStats` | Speed and remaining time during the upload | 5.x | | To do | |
@@ -43,7 +43,7 @@ engines).
 | `dropZoneEnabled` | Drop zone in the preview area | 4.4.7 | ✓ (`setDropArea()`) | Done | With an upload route and the preview, as the original (GH-2, `field-dom.test.js`, `field.spec.js`) |
 | `dropZoneTitle`, `dropZoneClickTitle` | Texts of the drop zone | 4.4.7 | ✓ | Done | In the labels (GH-2, `field-dom.test.js`, `field.spec.js`) |
 | `mainClass`, `captionClass`, `previewClass`, `buttonLabelClass`, `inputGroupClass` (5.x), `dropZoneTitleClass` | Extra classes of the parts | 4.4.7 / 5.x | | Done | Added to the `file-uplift-*` classes (GH-2, `field-dom.test.js`) |
-| `frameClass` | Extra class of the preview frames | 4.4.7 | | To do | With the previews (GH-6) |
+| `frameClass` | Extra class of the preview frames | 4.4.7 | | Done | GH-6, `preview-dom.test.js`, `previews.spec.js` |
 | `browseClass`, `browseIcon`, `browseLabel` | Browse button | 4.4.7 | ✓ (`btn btn-default` or `btn btn-primary`, folder icon) | Done | Icon as SVG or markup from the sanitizer (GH-2, `field-dom.test.js`, `field.spec.js`) |
 | `removeClass`, `removeIcon`, `removeLabel`, `removeTitle` | Clear button | 4.4.7 | | Done | GH-2, `field-dom.test.js`, `field.spec.js` |
 | `uploadClass`, `uploadIcon`, `uploadLabel`, `uploadTitle` | Upload button | 4.4.7 | | Done | GH-3, `upload-dom.test.js`, `upload.spec.js` |
@@ -51,7 +51,7 @@ engines).
 | `pauseClass`, `pauseIcon` | Pause button | 5.x | | To do | |
 | `mainTemplate`, `layoutTemplates`, `customLayoutTags` | Markup of the parts | 4.4.7 | | To do | Templates pass through the sanitizer |
 | `elCaptionContainer`, `elCaptionText`, `elErrorContainer` | Parts placed in host elements | 4.4.7 | | Done | Given back on dispose (GH-2, `field-dom.test.js`) |
-| `elPreviewContainer`, `elPreviewImage`, `elPreviewStatus` | Preview parts placed in host elements | 4.4.7 | | To do | With the previews (GH-6) |
+| `elPreviewContainer`, `elPreviewImage`, `elPreviewStatus` | Preview parts placed in host elements | 4.4.7 | | Done | Given back on dispose (GH-6, `preview-dom.test.js`, `previews.spec.js`) |
 | `initialCaption` | Caption before any selection | 4.4.7 | | Done | Only with `overwriteInitial: false`, as the original (GH-2, `field-dom.test.js`) |
 | `msgPlaceholder` | Placeholder of the caption | 4.4.7 | | Done | Or the `placeholder` of the input, as in the Manager (GH-2, `field-dom.test.js`) |
 | `theme` | Theme of the original (icons) | 4.4.7 | | Done | Replaced by the Sass theme, its Bootstrap 5.3 variant and the SVG icons; see the [style contract](style-contract.md) (GH-5, `styles.test.js`, `styles.spec.js`, `accessibility.spec.js`) |
@@ -71,7 +71,7 @@ engines).
 | `maxFileSize`, `minFileSize` | Size in KB | 4.4.7 | ✓ (`setMaxFileSize()`) | Done | Numbers with `Intl.NumberFormat`; `minFileSize: 0` refuses empty files as 4.4.7 (GH-2, `validation.test.js`, `field.spec.js`) |
 | `maxMultipleFileSize` | Total size of a selection | 5.x | | To do | Needs the 5.x text `msgMultipleSizeTooLarge` |
 | `bytesToKB` | Unit of the sizes | 5.x | | Done | GH-2, `validation.test.js` |
-| `fileSizeGetter` | Formatting of the sizes | 4.4.7 | | To do | `formatSize` with `Intl.NumberFormat` is ready (GH-2, `validation.test.js`); the sizes are shown with the previews (GH-6) |
+| `fileSizeGetter` | Formatting of the sizes | 4.4.7 | | Done | `formatSize` with `Intl.NumberFormat`, in the footer of the frames (GH-2, GH-6, `validation.test.js`, `preview-dom.test.js`, `previews.spec.js`) |
 | `allowedFileTypes` | Allowed types: `image`, `html`, `text`, `video`, `audio`, `flash`, `object` | 4.4.7 | | Done | `flash` dropped (GH-2, `validation.test.js`, `field.spec.js`) |
 | `allowedFileExtensions` | Allowed extensions | 4.4.7 | ✓ (`setFileExtensions()`) | Done | Also sets `accept` on the input (GH-2, `validation.test.js`, `field-dom.test.js`, `field.spec.js`) |
 | `fileTypeSettings` | Rules that recognize a type | 4.4.7 | | Done | The given rules over the built-in ones (GH-2, `validation.test.js`) |
@@ -81,7 +81,7 @@ engines).
 | Folders | Dropping a folder is refused (`msgFoldersNotAllowed`) | 4.4.7 | | Done | From the entries of the drop (GH-2, `drop.test.js`, `field.spec.js`) |
 | `slugCallback` | Cleans the file name for display | 4.4.7 | | Done | GH-2, `validation.test.js`, `field-dom.test.js` |
 | `generateFileId` | Identifier of each file | 4.4.7 | | Done | Used against duplicates (GH-2, `validation.test.js`, `field-dom.test.js`) |
-| `textEncoding` | Encoding of the text previews | 4.4.7 | | To do | With the previews (GH-6) |
+| `textEncoding` | Encoding of the text previews | 4.4.7 | | Done | `FileReader.readAsText` (GH-6, `preview-dom.test.js`, `previews.spec.js`) |
 | `msgErrorClass`, `msgValidationErrorClass`, `msgValidationErrorIcon`, `errorCloseButton` | Error box | 4.4.7 | ✓ (`alert alert-danger dark`) | Done | Error box of the theme, extra classes from the option, announced in a live region (GH-2, `field-dom.test.js`, `field.spec.js`) |
 
 ## 3. Upload
@@ -98,44 +98,50 @@ their tests are `tests/unit/upload-request.test.js` (the engine, with a fake
 | Upload at selection | The Manager calls `upload` on `filebatchselected` | — | ✓ | Done | `autoUpload` option (decision of 2026-12-17; GH-3, `upload-dom.test.js`, `upload.spec.js`) |
 | `uploadExtraData` | Extra fields, object or function | 4.4.7 | ✓ (`setExtraData()`) | Done | Function of `(id, index, file)`; alone when there are no files (GH-3, `upload-request.test.js`, `upload-dom.test.js`, `upload.spec.js`) |
 | `ajaxSettings`, `mergeAjaxCallbacks` | jQuery ajax settings | 4.4.7 | | Done | Replaced by `uploadMethod`, `headers`, `withCredentials`, `beforeSend` and `parseResponse` (GH-3, `upload-request.test.js`, `upload-dom.test.js`, `upload.spec.js`) |
-| `uploadUrlThumb` | Upload of a single thumbnail | 4.4.7 | | To do | With the upload button of each preview (GH-6) |
+| `uploadUrlThumb` | Upload of a single thumbnail | 4.4.7 | | Done | The upload button of a frame (GH-6, `preview-dom.test.js`, `previews.spec.js`) |
 | `uploadParamNames` | Names of the request fields | 5.x | | To do | With the resumable uploads (GH-12); `file_id` is sent as 4.4.7 |
 | `encodeUrl` | URL encoding | 5.x | | Done | `encodeURI`, default `true` as 5.x (GH-3, `upload-request.test.js`, `upload-dom.test.js`) |
 | `maxAjaxThreads`, `queueDelay`, `processDelay`, `progressDelay`, `bitrateUpdateDelay` | Parallel requests and timings | 5.x | | To do | GH-12 |
 | `retryErrorUploads` | Failed files can be uploaded again | 4.4.7 | | Done | Without it the failed files leave the stack (GH-3, `upload-dom.test.js`, `upload.spec.js`) |
-| `removeFromPreviewOnError` | A refused file leaves the preview | 4.4.7 | | To do | With the previews (GH-6) |
+| `removeFromPreviewOnError` | A refused file leaves the preview | 4.4.7 | | Done | At the selection and at the upload (GH-6, `preview-dom.test.js`, `previews.spec.js`) |
 | `preProcessUpload` | Hook before each request | 5.x | | Done | `preProcessUpload(fileId, file)` gives what is sent (GH-3, `upload-dom.test.js`) |
 | Clear on error | The Manager clears the field when an upload fails and shows the message | — | ✓ | Done | `clearOnUploadError` option (GH-3, `upload-dom.test.js`, `upload.spec.js`) |
 | `enableResumableUpload`, `resumableUploadOptions` | Chunked, resumable uploads with pause | 5.x | | To do | Last phase of the plan |
 | `progressClass`, `progressCompleteClass`, `progressErrorClass`, `progressUploadThreshold` | Progress bar | 4.4.7 | ✓ (default) | Done | `role="progressbar"` with `aria-valuenow` and `aria-valuetext` (GH-3, `upload-dom.test.js`, `upload.spec.js`) |
-| `progressThumbClass`, `progressInfoClass`, `progressPauseClass` | Progress of the previews, statistics and pause | 5.x | | To do | GH-6, GH-12 |
+| `progressThumbClass` | Progress of the previews | 5.x | | Done | GH-6, `preview-dom.test.js`, `previews.spec.js` |
+| `progressInfoClass`, `progressPauseClass` | Statistics and pause | 5.x | | To do | GH-12 |
 | Response | `{}` = success; `{ error }` = refused; `initialPreview*` in the answer updates the preview | 4.4.7 | ✓ | Done | The answer is in `response`; the preview is updated by GH-7 (GH-3, `upload-request.test.js`, `upload.spec.js`) |
 | HTTP error | Message of the server, `showAjaxErrorDetails` | 4.4.7 | ✓ (`{ message }` of the Manager) | Done | `msgAjaxError` followed by the `message` of the answer or its text; `parseResponse` for another convention (GH-3, `upload-request.test.js`, `upload.spec.js`) |
 | Header `X-Requested-With` | Sent by jQuery ajax | 4.4.7 | ✓ | Done | Sent by default, removed with `headers: { 'X-Requested-With': null }` (decision of 2026-12-17; GH-3, `upload-request.test.js`, `upload.spec.js`) |
 
 ## 4. Previews and zoom
 
+The previews and the zoom of GH-6 are described in the [interaction contract](interaction-contract.md#previews);
+their tests are `tests/unit/preview-types.test.js`, `tests/unit/preview-dom.test.js` and
+`tests/browser/previews.spec.js`, with axe in `tests/browser/accessibility.spec.js`.
+
 | Option | Behavior | Version | Manager | Status | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `allowedPreviewTypes`, `allowedPreviewMimeTypes`, `allowedPreviewExtensions` (5.x) | Which files get a content preview | 4.4.7 / 5.x | ✓ (`false`, `[]`) | To do | |
-| `disabledPreviewTypes`, `disabledPreviewExtensions`, `disabledPreviewMimeTypes`, `alwaysPreviewFileExtensions` | Exclusions | 5.x | | To do | |
-| `previewFileType` | Default type of preview | 4.4.7 | | To do | |
-| `previewFileIcon`, `previewFileIconClass`, `previewFileIconSettings`, `previewFileExtSettings` | Icons by extension | 4.4.7 | ✓ (icon, `file-icon-2x`) | To do | SVG icons |
-| `preferIconicPreview`, `preferIconicZoomPreview` | Icon instead of content | 4.4.7 | | To do | |
-| `previewSettings`, `previewSettingsSmall`, `previewZoomSettings` | Sizes of the previews | 4.4.7 | ✓ (`other: 0 × 0`) | To do | Sass variables and tokens |
-| `previewTemplates`, `previewMarkupTags`, `previewThumbTags`, `customPreviewTags`, `previewContentTemplates` (5.x) | Markup of the previews | 4.4.7 / 5.x | | To do | Through the sanitizer |
-| `maxFilePreviewSize` | Above this size no content preview | 4.4.7 | | To do | |
-| `defaultPreviewContent` | Content when nothing is selected | 4.4.7 | | To do | |
-| `hideThumbnailContent` | Thumbnails without content | 4.4.7 | | To do | |
-| `fileActionSettings` | Buttons of each file (remove, upload, zoom, drag, indicators) | 4.4.7 | ✓ (remove and upload hidden, `showZoom: false`) | To do | |
-| `otherActionButtons` | Extra buttons of each file | 4.4.7 | | To do | |
-| `previewZoomButtonClasses`, `previewZoomButtonIcons`, `previewZoomButtonTitles` | Buttons of the zoom | 4.4.7 | | To do | |
-| `zoomModalHeight`, `msgZoomModalHeading` | Zoom window | 4.4.7 | | To do | Native `<dialog>` |
-| `sanitizeZoomCache` | Clean HTML of the zoom | 5.x | | To do | |
-| `reversePreviewOrder` | Order of the previews | 5.x | | To do | |
-| `usePdfRenderer`, `pdfRendererUrl`, `pdfRendererTemplate` | PDF.js viewer | 5.x | | To do | |
-| `purifyHtml` | Clean HTML previews (DOMPurify plugin) | 4.4.7 | | To do | Built-in sanitizer, no plugin |
-| Sorting | Reorder previews by drag (Sortable plugin), `filesorted` | 4.4.7 | | To do | Native drag and keyboard, or SortableJS if needed |
+| `allowedPreviewTypes`, `allowedPreviewMimeTypes`, `allowedPreviewExtensions` (5.x) | Which files get a content preview | 4.4.7 / 5.x | ✓ (`false`, `[]`) | Done | Null: image, HTML, text, video, audio, PDF; `false`: icons only (GH-6, `preview-types.test.js`, `preview-dom.test.js`, `previews.spec.js`) |
+| `disabledPreviewTypes`, `disabledPreviewExtensions`, `disabledPreviewMimeTypes`, `alwaysPreviewFileExtensions` | Exclusions | 5.x | | Done | GH-6, `preview-types.test.js` |
+| `previewFileType` | Default type of preview | 4.4.7 | | Not needed | 4.4.7 reads it nowhere; the option stays, without effect |
+| `previewFileIcon`, `previewFileIconClass`, `previewFileIconSettings`, `previewFileExtSettings` | Icons by extension | 4.4.7 | ✓ (icon, `file-icon-2x`) | Done | Markup through the sanitizer, the file icon of the theme by default (GH-6, `preview-types.test.js`, `preview-dom.test.js`, `previews.spec.js`) |
+| `preferIconicPreview`, `preferIconicZoomPreview` | Icon instead of content | 4.4.7 | | Done | GH-6, `preview-dom.test.js`, `previews.spec.js` |
+| `previewSettings`, `previewSettingsSmall`, `previewZoomSettings` | Sizes of the previews | 4.4.7 | ✓ (`other: 0 × 0`) | Done | Tokens of the theme (213 × 160 px), the options as CSS properties over them (GH-6, `preview-dom.test.js`, `previews.spec.js`) |
+| `previewTemplates`, `previewThumbTags`, `customPreviewTags`, `previewContentTemplates` (5.x) | Markup of the previews | 4.4.7 / 5.x | | Done | Templates of the content, escaped tokens, through the sanitizer (GH-6, `preview-types.test.js`, `preview-dom.test.js`, `previews.spec.js`) |
+| `previewMarkupTags` | Markup around the frames | 4.4.7 | | Not supported | The frame keeps its accessible structure |
+| `maxFilePreviewSize` | Above this size no content preview | 4.4.7 | | Done | GH-6, `preview-types.test.js`, `previews.spec.js` |
+| `defaultPreviewContent` | Content when nothing is selected | 4.4.7 | | Done | Sanitized; opens the dialog with `browseOnZoneClick` (GH-6, `preview-dom.test.js`, `previews.spec.js`) |
+| `hideThumbnailContent` | Thumbnails without content | 4.4.7 | | Done | GH-6, `preview-dom.test.js`, `previews.spec.js` |
+| `fileActionSettings` | Buttons of each file (remove, upload, zoom, drag, indicators) | 4.4.7 | ✓ (remove and upload hidden, `showZoom: false`) | Done | `showDownload` with the initial preview (GH-7) (GH-6, `preview-dom.test.js`, `previews.spec.js`) |
+| `otherActionButtons` | Extra buttons of each file | 4.4.7 | | Done | Through the sanitizer, with `{previewId}` (GH-6, `preview-dom.test.js`, `previews.spec.js`) |
+| `previewZoomButtonClasses`, `previewZoomButtonIcons`, `previewZoomButtonTitles` | Buttons of the zoom | 4.4.7 | | Done | GH-6, `preview-dom.test.js`, `previews.spec.js` |
+| `zoomModalHeight`, `msgZoomModalHeading` | Zoom window | 4.4.7 | | Done | Native `<dialog>` (GH-6, `preview-dom.test.js`, `previews.spec.js`) |
+| `sanitizeZoomCache` | Clean HTML of the zoom | 5.x | | Done | Applied after the sanitizer (GH-6) |
+| `reversePreviewOrder` | Order of the previews | 5.x | | Done | GH-6, `preview-dom.test.js`, `previews.spec.js` |
+| `usePdfRenderer`, `pdfRendererUrl` | PDF.js viewer | 5.x | | Done | An `<iframe>` on `pdfRendererUrl?file=<url>`; `pdfRendererTemplate` is replaced by `previewContentTemplates.pdf` (GH-6) |
+| `purifyHtml` | Clean HTML previews (DOMPurify plugin) | 4.4.7 | | Done | Built-in sanitizer, no plugin (GH-6, `previews.spec.js`) |
+| Sorting | Reorder previews by drag (Sortable plugin), `filesorted` | 4.4.7 | | Done | Native drag of the handle and its arrows, for every frame (4.4.7 sorted only the initial preview) (GH-6, `preview-dom.test.js`, `previews.spec.js`) |
 
 ## 5. Initial preview and delete
 
@@ -186,7 +192,8 @@ is shown by the task of its part.
 | `disable`, `enable` | Disabled state | 4.4.7 | | Done (GH-4, `forms-dom.test.js`, `forms.spec.js`) |
 | `getFileStack`, `getFilesCount` | Files waiting for upload | 4.4.7 | | Done (GH-2, `field-dom.test.js`, `field.spec.js`) |
 | `addToStack`, `clearStack`, `updateStack` | Changes to the files waiting | 4.4.7 | | Done (GH-4, `forms-dom.test.js`, `forms.spec.js`) |
-| `getPreview`, `getFrames`, `getExif`, `readFiles`, `zoom` | Previews and reading | 4.4.7 | | To do |
+| `getPreview`, `getFrames`, `readFiles`, `zoom` | Previews and reading | 4.4.7 | | Done (GH-6, `preview-dom.test.js`, `previews.spec.js`); `getPreview` returns the initial preview of the options, GH-7 the files on the server |
+| `getExif` | EXIF data of an image | 4.4.7 | | To do (GH-8) |
 | `pause`, `resume`, `getFileList` and the other 5.x methods | Resumable uploads | 5.x | | To do |
 
 ## 9. Events
@@ -201,15 +208,16 @@ implement them.
 | `fileselect`, `fileselectnone`, `filebatchselected`, `filebrowse` | Selection | 4.4.7 | ✓ (`filebatchselected`) | Done (GH-2, `field-dom.test.js`, `field.spec.js`) |
 | `fileclear`, `filecleared` | Clear | 4.4.7 | | Done (GH-2, `field-dom.test.js`, `field.spec.js`) |
 | `filereset` | Reset, also of the form | 4.4.7 | | Done (GH-4, `forms-dom.test.js`, `forms.spec.js`) |
-| `filepreremove`, `fileremoved`, `filesuccessremove` | Removal of a file | 4.4.7 | | To do |
-| `fileloaded`, `fileimageloaded`, `fileimagesloaded`, `fileimageloaderror`, `fileimageresized`, `fileimagesresized`, `fileimageresizeerror`, `fileimageresizeexception`, `fileimageoriented` | Reading and images | 4.4.7 | | To do |
+| `filepreremove`, `fileremoved`, `filesuccessremove` | Removal of a file | 4.4.7 | | Done (GH-6, `preview-dom.test.js`, `previews.spec.js`, `previews.spec.js`) |
+| `fileloaded`, `fileimageloaded`, `fileimagesloaded`, `fileimageloaderror` | Reading and images | 4.4.7 | | Done (GH-6, `preview-dom.test.js`, `previews.spec.js`, `previews.spec.js`) |
+| `fileimageresized`, `fileimagesresized`, `fileimageresizeerror`, `fileimageresizeexception`, `fileimageoriented` | Resizing and orientation | 4.4.7 | | To do (GH-8) |
 | `filepreajax`, `filepreupload`, `fileuploaded`, `filebatchpreupload`, `filebatchuploadsuccess`, `filebatchuploadcomplete` | Upload | 4.4.7 | | Done (GH-3, `upload-dom.test.js`, `upload.spec.js`) |
 | `fileerror`, `filefoldererror` | Errors of the selection | 4.4.7 | | Done (GH-2, `field-dom.test.js`, `field.spec.js`) |
 | `fileuploaderror`, `filebatchuploaderror`, `filecustomerror` | Errors of the upload | 4.4.7 | ✓ (`fileuploaderror`) | Done (GH-3, `upload-dom.test.js`, `upload.spec.js`) |
 | `filebeforedelete`, `filepredelete`, `filedeleted`, `filedeleteerror` | Delete of initial files | 4.4.7 | | To do |
 | `filelock`, `fileunlock` | Lock | 4.4.7 | | Done (GH-3, `upload-dom.test.js`) |
 | `filedisabled`, `fileenabled` | Disabled state | 4.4.7 | | Done (GH-4, `forms-dom.test.js`, `forms.spec.js`) |
-| `filesorted`, `filezoom` and the zoom window events | Sorting, zoom | 4.4.7 | | To do |
+| `filesorted`, `filezoomshow`, `filezoomshown`, `filezoomhide`, `filezoomhidden`, `filezoomprev`, `filezoomnext` | Sorting, zoom | 4.4.7 | | Done: the zoom events follow the `<dialog>` (the original raised `filezoom` + the event of the Bootstrap modal) (GH-6, `preview-dom.test.js`, `previews.spec.js`, `previews.spec.js`) |
 | Pause, resume, chunk and resumable upload events | Resumable uploads | 5.x | | To do |
 
 ## Intended differences
@@ -279,3 +287,17 @@ In addition to the notes in the tables:
   - `refresh(options)` keeps the files waiting and the errors (4.4.7 destroyed and
     rebuilt the plugin);
   - `addToStack()` accepts only `File` objects; `updateStack(index, null)` removes the file.
+- Previews and zoom (GH-6), see the [interaction contract](interaction-contract.md#previews):
+  - the frames form a list, built as DOM: names as text, HTML through the sanitizer; the
+    templates replace the content of a frame, not its structure (`previewMarkupTags` is not
+    supported);
+  - the default `allowedPreviewTypes` leaves out `object`, `office` and `flash`, whose
+    previews would show nothing useful or download the file;
+  - without an upload route a refused choice leaves no frames (4.4.7 showed the refused
+    file and those before it, already left out of the input);
+  - the upload button of a frame, the removal and the sorting (native drag and keyboard)
+    work on every frame; 4.4.7 sorted only the initial preview, with the Sortable plugin;
+  - the zoom is a native `<dialog>` with download and the arrows of the keyboard; its
+    events follow the dialog;
+  - when the last frame is removed and no file is left, the field starts again without
+    `filereset` (4.4.7 called `reset()`).

@@ -139,7 +139,7 @@ test('the progress grows during a slow upload; the field is locked and cancel ab
   await expect(bar(page)).toHaveAttribute('aria-valuetext', /^\d+%$/)
   // Locked: no new choice, no clear, the cancel button instead.
   await expect(page.locator('#field')).toBeDisabled()
-  await expect(page.getByRole('button', { name: 'Remove' })).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Remove', exact: true })).toBeHidden()
   await page.getByRole('button', { name: 'Cancel' }).click()
   await expect(bar(page)).toHaveText('Cancelled')
   await expect(page.locator('#field')).toBeEnabled()

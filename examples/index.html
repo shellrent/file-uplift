@@ -33,6 +33,16 @@
           data-file-uplift-upload-url="/examples/api/upload?delay=800" data-file-uplift-browse-on-zone-click
           data-file-uplift-max-file-count="5">
       </section>
+      <section aria-labelledby="previews-heading" data-example="previews">
+        <h2 id="previews-heading">Previews and zoom</h2>
+        <p>Images, text, HTML (sanitized), PDF, audio and video show their content; the other files an icon. Each frame can be uploaded, removed, zoomed and moved by drag or with the arrows of its handle.</p>
+        <label for="preview-files">Documents and media</label>
+        <input id="preview-files" type="file" name="media[]" multiple data-file-uplift
+          data-file-uplift-upload-url="/examples/api/upload?delay=600" data-file-uplift-browse-on-zone-click>
+        <label for="preview-form">Previews without an upload route</label>
+        <input id="preview-form" type="file" name="form-media[]" multiple data-file-uplift
+          data-file-uplift-config='{"defaultPreviewContent":"<p>No document yet</p>","browseOnZoneClick":true}'>
+      </section>
       <section aria-labelledby="rules-heading" data-example="rules">
         <h2 id="rules-heading">Validation</h2>
         <p>Each field has one rule; the error box shows the message of the original.</p>

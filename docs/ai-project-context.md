@@ -115,6 +115,21 @@ Made by the maintainer on the choices proposed in GH-5.
 | Touch targets | 44 px with `pointer: coarse`, also for the close button of the errors |
 | devDependencies | `@axe-core/playwright` and `bootstrap` 5.3, the same versions as Super Select |
 
+### Decisions of 2026-12-18: previews and zoom (GH-6)
+
+Made by the maintainer on the choices proposed in GH-6.
+
+| Topic | Decision |
+| --- | --- |
+| Default `allowedPreviewTypes` | Null: image, HTML, text, video, audio and PDF; `object`, `office` and `flash` are left out; `false` shows only icons |
+| Templates | `previewContentTemplates`, and `previewTemplates` with the same meaning, replace the content of a frame, with escaped tokens and through the sanitizer (media elements and `title` allowed); `previewMarkupTags` is not supported; `pdfRendererTemplate` is replaced by `previewContentTemplates.pdf` |
+| Frames of a refused choice | None without an upload route; with one, a frame with the error, as the original |
+| Actions on every frame | Upload of a single file (`uploadUrlThumb`, without `filebatchpreupload`), removal and sorting (native drag of the handle and its arrows) on every frame; the label `msgMoved` announces the position |
+| Zoom events | `filezoomshow`, `filezoomshown`, `filezoomhide`, `filezoomhidden`, `filezoomprev`, `filezoomnext` in place of `filezoom`, with `{ previewId, dialog }` |
+| Zoom | Native `<dialog>` with download, toggle header (heading and name hidden, buttons kept), full screen with the Fullscreen API, borderless, the arrows between the files, Escape back to the zoom button |
+| Last frame removed | With no file left the field starts again without `filereset` |
+| `id` of the events of a file | The id of its frame, null without the preview |
+
 ## How to port bootstrap-fileinput
 
 The work is a port of behavior, not of code. For every task:
@@ -192,6 +207,7 @@ own content:
 | `js/src/field/view.js`, `js/src/field/drop.js` | DOM of the field (caption, buttons, drop zone, error box, live region); content of a drop and guard of the document (GH-2) |
 | `js/src/util/validation.js`, `js/src/util/size.js` | Validation rules and size formatting, pure functions (GH-2) |
 | `js/src/upload/request.js` | Upload engine independent of the field: headers, body, `XMLHttpRequest`, meaning of the answers (GH-3) |
+| `js/src/preview/` | Previews (GH-6): which preview a file gets (`types.js`), the DOM of the frames (`frame.js`), the list of frames with readings, statuses and sorting (`list.js`), the zoom in a `<dialog>` (`zoom.js`) |
 | `js/src/options.js` | Option set with defaults and types, by group and task |
 | `js/src/events.js` | Event names, "before" events, dispatch helpers |
 | `js/src/data-api.js` | `init(root)`, automatic initialization, shared listeners |
@@ -202,6 +218,7 @@ own content:
 | `scss/_variables.scss`, `scss/_base.scss` | Sass defaults and token fallbacks; normalization of the namespaced elements and theme attribute |
 | `scss/_field.scss`, `scss/functions/` | Field, buttons, drop zone, error box and progress with their tokens, sizes and touch targets (GH-2, GH-3, GH-5); escape of the SVG icons, from Super Select |
 | `scss/_forced-colors.scss` | Forced color modes (GH-5) |
+| `scss/_preview.scss`, `scss/_zoom.scss` | Frames of the previews and zoom (GH-6) |
 | `scss/themes/bootstrap/` | Variant with the look of Bootstrap 5.3 (GH-5) |
 | `build/` | JS (Rollup), CSS (Sass, PostCSS), types, banner, release, download of the originals |
 | `examples/` | Development page served by Vite, with the simulated upload routes (`mock-upload.mjs`); `examples/compare/` comparison with the originals (outside CI) |
@@ -255,6 +272,12 @@ own content:
   `@axe-core/playwright` and `bootstrap` 5.3, as in Super Select. Checked locally on
   2026-12-18: `npm run check`, `npm run test:browser:all` (axe in both variants, light and
   dark; coexistence with Bootstrap 4.6 from `.cache/originals/` and 5.3).
+- GH-6 (previews and zoom), on the branch `feat/6-previews-zoom` from `main` (GH-1 to GH-5
+  merged on 2026-12-18): frames of every type with object URLs and `FileReader`, limits,
+  icons, templates through the sanitizer, actions, removal, sorting by drag and keyboard,
+  zoom in a native `<dialog>`, statuses linked to the uploads, new zoom events and the
+  label `msgMoved`. Checked locally on 2026-12-18: `npm run check`, `npm run
+  test:browser:all` (axe on the previews and the zoom).
 - No version published.
 - The maintainer created on 2026-12-17 the DNS record of `file-uplift.shellrent.dev`, a CNAME
   to `shellrent.github.io`, for the documentation site of GH-10. Logo and cover are in

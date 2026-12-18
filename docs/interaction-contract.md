@@ -2,19 +2,19 @@
 
 This document describes what the field does and how it reacts, as verified by the tests:
 structure, selection, validation, drag and drop, keyboard, focus, accessibility, the
-uploads and their events. Identity, configuration, texts and initialization are in the
+uploads, the previews, the zoom and their events. Identity, configuration, texts and initialization are in the
 [component contract](component-contract.md); methods, field state and resources in the
-[lifecycle contract](lifecycle-contract.md). The previews are added by the tasks that build
-them.
+[lifecycle contract](lifecycle-contract.md). The files already on the server are added by
+GH-7.
 
 ## Structure
 
 The component builds a host `div.file-uplift` in place of the `<input type="file">` and
 puts the input inside it. The host contains, in this order:
 
-1. **Preview area** (`file-uplift-preview`, `showPreview`). Until the previews exist it shows
-   only the drop zone and the errors. Without a drop zone it stays hidden while there is no
-   error to show.
+1. **Preview area** (`file-uplift-preview`, `showPreview`): the frames of the files (see
+   [Previews](#previews)), inside the drop zone when there is one, the default content and
+   the errors. It stays hidden while it has nothing to show.
 2. **Progress** (`file-uplift-progress`), hidden until the first upload (GH-3).
 3. **Row** (`file-uplift-main`), like the input group of the original:
    - the caption (`file-uplift-caption`, `showCaption`);
@@ -262,6 +262,130 @@ reports `msgUploadAborted` with `fileuploaderror`, as the original, and the prog
 - With a message (`event.message`), any of them stops the whole upload. The message is shown
   and `filecustomerror` is raised, as the abort object of the original.
 
+## Previews
+
+With `showPreview` (default) each file gets a frame in the preview area: inside the drop
+zone with an upload route, otherwise in the area itself.
+
+**The list.**
+
+- The frames form a list (`ul.file-uplift-thumbnails`), in the order of the files
+  waiting, or the reverse with `reversePreviewOrder`.
+- A frame holds the content, the name (after `slugCallback`, as text), the size
+  (`formatSize`, with `fileSizeGetter`), the progress of its upload, a status indicator
+  (`new`, `loading`, `success`, `error`, titled with `fileActionSettings`) and the
+  actions.
+
+**Which frames stay.**
+
+- Without an upload route a new choice replaces the frames. A refused choice leaves none.
+- With an upload route the frames of the files waiting stay. A refused file gets a frame
+  with its error and only the remove action, unless `removeFromPreviewOnError`.
+- When the new files join no others waiting, the previous frames leave, except those
+  uploaded with `showUploadedThumbs`.
+
+**Content.** The category of a file comes from `fileTypeSettings`, the allowed types first.
+Its content is shown when 5.x allows it (`allowedPreviewTypes`, `allowedPreviewMimeTypes`,
+`allowedPreviewExtensions`, the `disabledPreview*` options, `maxFilePreviewSize` in KB,
+`alwaysPreviewFileExtensions`):
+
+| Category | Content |
+| --- | --- |
+| `image` | `<img>` with an object URL, `alt` the name |
+| `text` | A read-only `<textarea>` with the text read with `FileReader` (`textEncoding`) |
+| `html` | The HTML read with `FileReader`, through the sanitizer, in a labelled region |
+| `pdf` | `<object type="application/pdf">`, or the viewer of `pdfRendererUrl` in an `<iframe>` with `usePdfRenderer` |
+| `video`, `audio` | `<video>` and `<audio>` with their controls |
+| `object` | `<object>`, only when `allowedPreviewTypes` lists it |
+| the others | The icon of the extension (`previewFileIconSettings`, `previewFileExtSettings`), `previewFileIcon`, or the file icon of the theme; `previewFileIconClass` on it |
+
+- `allowedPreviewTypes` null shows `image`, `html`, `text`, `video`, `audio` and `pdf`;
+  `false` shows only icons; `true` every category.
+- `preferIconicPreview` and `preferIconicZoomPreview` show the icon of an extension that has
+  one.
+- `previewSettings`, `previewSettingsSmall` (below 400 px) and `previewZoomSettings` set
+  CSS properties on the content of a category, over the tokens of the theme.
+- `hideThumbnailContent` hides the contents and keeps the footers.
+
+**Templates.** `previewContentTemplates`, and `previewTemplates` with the same meaning,
+replace the content of a category.
+
+- **Tokens.** The tokens are `{data}`, `{caption}`, `{type}`, `{previewId}`, `{fileindex}`,
+  `{template}`, plus `customPreviewTags` and `previewThumbTags` (strings, or functions that
+  return them).
+- **Escaping.** Every value is escaped, except the sanitized HTML of an `html` file.
+- **Sanitizer.** The result passes through the sanitizer, whose allow list gets the media
+  elements (`img`, `video`, `audio`, `source`, `object`, `iframe`, `textarea`, `button`)
+  and `title`.
+- `otherActionButtons` adds markup to the actions, with `{previewId}`, through the same
+  sanitizer.
+- `previewMarkupTags` is not supported: the frame keeps its structure.
+
+**Resources.** The object URLs are revoked, the readings aborted and the media paused when a
+frame leaves: on removal, clear, reset, a new view and `dispose()`.
+
+**Default content and status.**
+
+- `defaultPreviewContent` (HTML, sanitized) fills an empty preview. Without an upload route
+  and with `browseOnZoneClick`, a click on it opens the dialog.
+- The status of the reading (`msgProgress`) appears under the frames until every file is
+  read.
+- `showClose` adds a button that clears the field, at the end of the preview.
+
+**Parts in elements of the application.** `elPreviewContainer` receives the preview area,
+`elPreviewImage` the list of frames, `elPreviewStatus` the status. All of them are given back
+on dispose.
+
+### Actions of a frame
+
+`fileActionSettings` shows or hides the actions (`showUpload`, `showZoom`, `showRemove`,
+`showDrag`) and gives them classes (`removeClass`, `removeErrorClass`, `uploadClass`,
+`zoomClass`, `dragClass`) and icons (markup through the sanitizer). The titles are in the
+labels. Each button is named by its title and described by the name of the file.
+
+- **Upload.** It sends the file alone, to `uploadUrlThumb` when it is set, as `_uploadSingle`
+  of the original: `filepreajax` and `filepreupload`, without `filebatchpreupload`. A failed
+  file shows `Retry upload` with `retryErrorUploads`, and hides the button without it.
+- **Remove.**
+  - A file waiting, or refused, raises `filepreremove` (cancelable, with `message`), leaves
+    the stack and the input, then raises `fileremoved` with `{ id, index }`.
+  - An uploaded file raises `filesuccessremove` (cancelable).
+  - The focus goes to the next frame, or to the field.
+  - When no frame and no file is left, the field starts again.
+- **Zoom.** It opens the zoom on the frame.
+- **Drag handle.**
+  - Dragged with the mouse (native drag), it moves its frame.
+  - With the focus, the arrows move it one place, following the direction of the page.
+  - The files waiting (and, without an upload route, the input) follow the order.
+    `filesorted` reports `{ previewId, oldIndex, newIndex, stack }`, and the live region
+    announces the new position (`msgMoved`).
+
+During an upload the actions are disabled.
+
+### Zoom
+
+The zoom is a native modal `<dialog>` (decision of 2026-12-17), named by its heading
+(`msgZoomModalHeading`) and the name of the file. It shows the content of the file with
+`previewZoomSettings`, at the height of `zoomModalHeight`. `sanitizeZoomCache` can
+transform the sanitized HTML of an `html` file.
+
+**Buttons.** Download (the object URL with the name of the file), toggle header, full
+screen, borderless and close, and previous and next beside the content.
+
+- `previewZoomButtonTitles` (labels), `previewZoomButtonClasses` and `previewZoomButtonIcons`
+  style them.
+- The toggles report `aria-pressed`.
+- Previous and next are hidden with one file, disabled at the ends.
+
+**Keyboard.** The left and right arrows move between the files, unless the focus is in a
+text, a media control or an HTML region. Escape closes. The focus goes back to the zoom
+button.
+
+**Events.** `filezoomshow` and `filezoomshown` open it, `filezoomhide` and `filezoomhidden`
+close it, `filezoomprev` and `filezoomnext` move it. Each carries `{ previewId, dialog }`.
+
+`zoom(previewId)` opens it from a script. A frame removed while it is shown closes it.
+
 ## Forms
 
 Without an upload route the files go with the form. The input holds the files waiting,
@@ -285,6 +409,10 @@ The methods of the field state and of the stack (`reset`, `refresh`, `enable`, `
 | Method | Behavior |
 | --- | --- |
 | `clear()` | Clears the selection and the errors, unless `fileclear` is canceled |
+| `getFrames(selector)` | The frames of the preview, optionally those matching `.file-uplift-frame<selector>` |
+| `getPreview()` | The initial preview of the options, `{ content, config, tags }` (GH-7 adds the files on the server) |
+| `readFiles(files)` | Chooses the files, as the dialog |
+| `zoom(previewId)` | Opens the zoom on a frame |
 | `upload()` | Uploads the files waiting, or the extra data alone |
 | `cancel()` | Aborts the uploads in progress |
 | `lock()`, `unlock()` | Locks and unlocks the field, with `filelock` and `fileunlock` |
@@ -307,6 +435,17 @@ All are dispatched on the input, with the payload as properties of the event.
 | `fileclear` | Before a clear; cancelable, with `message` | — |
 | `filereset` | Before a reset, also of the form; cancelable, with `message` | — |
 | `filedisabled`, `fileenabled` | After `disable()` and `enable()` | — |
+| `fileloaded` | A file of a choice read for its preview | `file`, `previewId`, `index`, `reader` (text and HTML) |
+| `fileimageloaded`, `fileimageloaderror` | The image of a frame loaded or broken | `previewId` |
+| `fileimagesloaded` | Every image of a choice loaded | — |
+| `filepreremove` | Before a frame is removed; cancelable, with `message` | `id`, `index` |
+| `fileremoved` | After a frame is removed | `id`, `index` |
+| `filesuccessremove` | Before the frame of an uploaded file is removed; cancelable | `id`, `index` |
+| `filesorted` | A frame moved | `previewId`, `oldIndex`, `newIndex`, `stack` |
+| `filezoomshow`, `filezoomshown`, `filezoomhide`, `filezoomhidden`, `filezoomprev`, `filezoomnext` | The zoom | `previewId`, `dialog` |
+
+The `id` of the events of a file (`fileerror`, `fileuploaded`…) is the id of its frame, null
+without the preview.
 | `filecleared` | After a clear | — |
 
 ## Events of the upload
@@ -328,7 +467,7 @@ JSON), `xhr`, `status` and `formData`.
 | `filebatchuploadcomplete` | After every request of an upload | `files` (still waiting), `extra` |
 
 - **Count errors.** For an error about the number of files, `index` and `file` are null.
-- **`id`.** The `id` of the preview frame is null until the previews exist.
+- **`id`.** The `id` is the id of the frame of the file, null without the preview (GH-6).
 - **Not every refusal raises `filebatchselected`.** When every new file of a choice is
   refused, `filebatchselected` is not raised. The original raised it with the refused
   files.

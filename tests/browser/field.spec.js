@@ -41,7 +41,10 @@ const field = async (page, { attributes = '', config = {} } = {}) => {
   }, config)
 }
 
+// The events of the reading of the previews (GH-6) are tested in previews.spec.js.
+const PREVIEW_EVENTS = ['fileloaded', 'fileimageloaded', 'fileimagesloaded', 'fileimageloaderror']
 const events = page => page.evaluate(() => window.events.splice(0))
+  .then(list => list.filter(event => !PREVIEW_EVENTS.includes(typeof event === 'string' ? event : event.name)))
 const names = page => page.evaluate(() => window.instance.getFileStack().map(file => file.name))
 const caption = page => page.locator('.file-uplift-caption-name')
 const text = (name, content = 'x', mimeType = 'text/plain') => ({ name, mimeType, buffer: Buffer.from(content) })
@@ -74,7 +77,7 @@ const chooseImage = (page, width, height) => page.evaluate(async ([width, height
 test('the browse button opens the dialog; a choice fills the caption and the form', async ({ page }) => {
   await field(page, { attributes: 'multiple' })
   await expect(caption(page)).toHaveText('Select files...')
-  await expect(page.getByRole('button', { name: 'Remove' })).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Remove', exact: true })).toBeHidden()
   const chooser = page.waitForEvent('filechooser')
   await page.locator('.file-uplift-browse').click()
   await (await chooser).setFiles([text('a.txt'), text('b.txt')])
@@ -87,7 +90,7 @@ test('the browse button opens the dialog; a choice fills the caption and the for
   expect(await page.evaluate(() => new FormData(document.getElementById('form')).getAll('files[]').map(file => file.name))).toEqual(['a.txt', 'b.txt'])
   await page.setInputFiles('#field', [text('c.txt')])
   await expect(caption(page)).toHaveText('c.txt')
-  await page.getByRole('button', { name: 'Remove' }).click()
+  await page.getByRole('button', { name: 'Remove', exact: true }).click()
   await expect(caption(page)).toHaveText('Select files...')
   expect(await page.evaluate(() => document.getElementById('field').files.length)).toBe(0)
   await expect(page.locator('#field')).toBeFocused()
@@ -225,10 +228,10 @@ test('a handler cancels the clear and explains why; dispose gives the markup bac
       event.message = 'The file is needed.'
     }, { once: true })
   })
-  await page.getByRole('button', { name: 'Remove' }).click()
+  await page.getByRole('button', { name: 'Remove', exact: true }).click()
   await expect(page.locator('.file-uplift-error-message')).toHaveText('The file is needed.')
   await expect(caption(page)).toHaveText('a.txt')
-  await page.getByRole('button', { name: 'Remove' }).click()
+  await page.getByRole('button', { name: 'Remove', exact: true }).click()
   await expect(caption(page)).toHaveText('Select file...')
   expect(await page.evaluate(() => {
     window.instance.dispose()

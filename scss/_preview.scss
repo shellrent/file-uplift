@@ -1,0 +1,336 @@
+@use "functions/escape-svg" as *;
+@use "variables" as *;
+
+// Previews (GH-6): the list of frames, each with its content, footer, status, progress and
+// actions; the close button, the default content and the status of the preview area.
+.file-uplift {
+  // scss-docs-start preview-css-vars
+  --#{$prefix}thumbnails-gap: #{$thumbnails-gap};
+  --#{$prefix}frame-padding: #{$frame-padding};
+  --#{$prefix}frame-bg: #{$frame-bg};
+  --#{$prefix}frame-border-color: #{$frame-border-color};
+  --#{$prefix}frame-border-radius: #{$frame-border-radius};
+  --#{$prefix}frame-box-shadow: #{$frame-box-shadow};
+  --#{$prefix}frame-success-border-color: #{$frame-success-border-color};
+  --#{$prefix}frame-error-border-color: #{$frame-error-border-color};
+  --#{$prefix}frame-content-width: #{$frame-content-width};
+  --#{$prefix}frame-content-height: #{$frame-content-height};
+  --#{$prefix}frame-content-bg: #{$frame-content-bg};
+  --#{$prefix}frame-caption-font-size: #{$frame-caption-font-size};
+  --#{$prefix}frame-size-color: #{$frame-size-color};
+  --#{$prefix}frame-size-font-size: #{$frame-size-font-size};
+  --#{$prefix}frame-icon-size: #{$frame-icon-size};
+  --#{$prefix}frame-icon-color: #{$frame-icon-color};
+  --#{$prefix}frame-button-padding: #{$frame-button-padding};
+  --#{$prefix}frame-indicator-new-color: #{$frame-indicator-new-color};
+  --#{$prefix}frame-indicator-success-color: #{$frame-indicator-success-color};
+  --#{$prefix}frame-indicator-error-color: #{$frame-indicator-error-color};
+  --#{$prefix}frame-indicator-loading-color: #{$frame-indicator-loading-color};
+  --#{$prefix}frame-progress-height: #{$frame-progress-height};
+  --#{$prefix}frame-dragging-opacity: #{$frame-dragging-opacity};
+  --#{$prefix}default-preview-color: #{$default-preview-color};
+  --#{$prefix}preview-status-color: #{$preview-status-color};
+  --#{$prefix}zoom-icon: #{escape-svg($zoom-icon)};
+  --#{$prefix}drag-icon: #{escape-svg($drag-icon)};
+  --#{$prefix}retry-icon: #{escape-svg($retry-icon)};
+  --#{$prefix}new-icon: #{escape-svg($new-icon)};
+  --#{$prefix}success-icon: #{escape-svg($success-icon)};
+  --#{$prefix}loading-icon: #{escape-svg($loading-icon)};
+  // scss-docs-end preview-css-vars
+}
+
+// Icons of the frames: the remove and upload icons of the field, and their own ones.
+.file-uplift-icon-frame-remove {
+  --#{$prefix}icon-image: var(--#{$prefix}remove-icon);
+}
+
+.file-uplift-icon-frame-upload {
+  --#{$prefix}icon-image: var(--#{$prefix}upload-icon);
+}
+
+.file-uplift-icon-frame-retry {
+  --#{$prefix}icon-image: var(--#{$prefix}retry-icon);
+}
+
+.file-uplift-icon-frame-zoom {
+  --#{$prefix}icon-image: var(--#{$prefix}zoom-icon);
+}
+
+.file-uplift-icon-frame-drag {
+  --#{$prefix}icon-image: var(--#{$prefix}drag-icon);
+}
+
+.file-uplift-icon-indicator-new {
+  --#{$prefix}icon-image: var(--#{$prefix}new-icon);
+}
+
+.file-uplift-icon-indicator-success {
+  --#{$prefix}icon-image: var(--#{$prefix}success-icon);
+}
+
+.file-uplift-icon-indicator-error {
+  --#{$prefix}icon-image: var(--#{$prefix}error-icon);
+}
+
+.file-uplift-icon-indicator-loading {
+  --#{$prefix}icon-image: var(--#{$prefix}loading-icon);
+}
+
+// The close button of the preview (`showClose`) clears the field. It takes its own row, at
+// the end, so that it never covers the close button of the errors (target size, GH-6).
+.file-uplift-preview-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: end;
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+  padding: var(--#{$prefix}frame-button-padding);
+  font: inherit;
+  color: var(--#{$prefix}input-placeholder-color);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--#{$prefix}input-border-radius);
+
+  &:hover {
+    color: var(--#{$prefix}input-color);
+  }
+
+  &:focus-visible {
+    outline: 0;
+    box-shadow: var(--#{$prefix}focus-box-shadow);
+  }
+}
+
+// The frames flow in rows; inside the drop zone they take its whole width.
+.file-uplift-thumbnails {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--#{$prefix}thumbnails-gap);
+  justify-content: center;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.file-uplift-frame {
+  display: flex;
+  flex-direction: column;
+  gap: var(--#{$prefix}frame-padding);
+  max-width: 100%;
+  padding: var(--#{$prefix}frame-padding);
+  text-align: center;
+  background-color: var(--#{$prefix}frame-bg);
+  border: var(--#{$prefix}input-border-width) solid var(--#{$prefix}frame-border-color);
+  border-radius: var(--#{$prefix}frame-border-radius);
+  box-shadow: var(--#{$prefix}frame-box-shadow);
+
+  &[data-file-uplift-status="success"] {
+    border-color: var(--#{$prefix}frame-success-border-color);
+  }
+
+  &[data-file-uplift-status="error"] {
+    border-color: var(--#{$prefix}frame-error-border-color);
+  }
+}
+
+.file-uplift-frame-dragging {
+  opacity: var(--#{$prefix}frame-dragging-opacity);
+}
+
+// The content: the box of the original, with the media fitted inside.
+.file-uplift-frame-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--#{$prefix}frame-content-width);
+  max-width: 100%;
+  height: var(--#{$prefix}frame-content-height);
+  overflow: hidden;
+  background-color: var(--#{$prefix}frame-content-bg);
+  border-radius: calc(var(--#{$prefix}frame-border-radius) / 2);
+
+  > img,
+  > video {
+    max-width: 100%;
+    max-height: 100%;
+  }
+
+  > textarea,
+  > iframe,
+  > object,
+  > .file-uplift-preview-html {
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  > textarea {
+    padding: .5rem;
+    font: .75em / 1.4 ui-monospace, monospace;
+    color: inherit;
+    resize: none;
+    background: none;
+  }
+
+  > .file-uplift-preview-html {
+    padding: .5rem;
+    overflow: auto;
+    text-align: start;
+  }
+
+  > audio {
+    width: 100%;
+  }
+
+  .file-uplift-hide-content & {
+    display: none;
+  }
+}
+
+.file-uplift-frame-icon {
+  display: inline-flex;
+  color: var(--#{$prefix}frame-icon-color);
+
+  --#{$prefix}icon-size: var(--#{$prefix}frame-icon-size);
+
+  .file-uplift-icon-custom {
+    font-size: var(--#{$prefix}frame-icon-size);
+  }
+}
+
+.file-uplift-frame-footer {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: .25rem;
+  align-items: center;
+  width: var(--#{$prefix}frame-content-width);
+  max-width: 100%;
+}
+
+.file-uplift-frame-caption,
+.file-uplift-frame-size,
+.file-uplift-frame-progress {
+  grid-column: 1 / -1;
+}
+
+.file-uplift-frame-caption {
+  overflow: hidden;
+  font-size: var(--#{$prefix}frame-caption-font-size);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-uplift-frame-size {
+  font-size: var(--#{$prefix}frame-size-font-size);
+  color: var(--#{$prefix}frame-size-color);
+}
+
+.file-uplift-frame-progress {
+  display: flex;
+  height: var(--#{$prefix}frame-progress-height);
+  overflow: hidden;
+  font-size: calc(var(--#{$prefix}frame-progress-height) * .75);
+  line-height: 1;
+  background-color: var(--#{$prefix}progress-bg);
+  border-radius: var(--#{$prefix}progress-border-radius);
+}
+
+.file-uplift-frame-indicator {
+  display: inline-flex;
+
+  [data-file-uplift-status="new"] & {
+    color: var(--#{$prefix}frame-indicator-new-color);
+  }
+
+  [data-file-uplift-status="success"] & {
+    color: var(--#{$prefix}frame-indicator-success-color);
+  }
+
+  [data-file-uplift-status="error"] & {
+    color: var(--#{$prefix}frame-indicator-error-color);
+  }
+
+  [data-file-uplift-status="loading"] & {
+    color: var(--#{$prefix}frame-indicator-loading-color);
+  }
+}
+
+.file-uplift-frame-actions {
+  display: flex;
+  gap: .25rem;
+  justify-content: flex-end;
+}
+
+.file-uplift-frame-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--#{$prefix}frame-button-padding);
+  font: inherit;
+  color: var(--#{$prefix}button-color);
+  cursor: pointer;
+  background-color: var(--#{$prefix}button-bg);
+  border: var(--#{$prefix}input-border-width) solid var(--#{$prefix}button-border-color);
+  border-radius: var(--#{$prefix}input-border-radius);
+
+  &:hover {
+    background-color: var(--#{$prefix}button-hover-bg);
+  }
+
+  &:focus-visible {
+    outline: 0;
+    box-shadow: var(--#{$prefix}focus-box-shadow);
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: var(--#{$prefix}button-disabled-opacity);
+  }
+}
+
+.file-uplift-frame-drag {
+  cursor: grab;
+}
+
+.file-uplift-default-preview {
+  color: var(--#{$prefix}default-preview-color);
+}
+
+.file-uplift-default-preview-clickable {
+  cursor: pointer;
+}
+
+.file-uplift-preview-status {
+  font-size: .875em;
+  color: var(--#{$prefix}preview-status-color);
+
+  &:empty {
+    display: none;
+  }
+}
+
+// In a narrow window the content takes the width of the frame, as `previewSettingsSmall`.
+@media (width < 400px) {
+  .file-uplift {
+    --#{$prefix}frame-content-width: 100%;
+  }
+
+  .file-uplift-frame {
+    width: 100%;
+  }
+}
+
+@media (pointer: coarse) {
+  .file-uplift-frame-button,
+  .file-uplift-preview-close {
+    min-width: var(--#{$prefix}touch-target-size);
+    min-height: var(--#{$prefix}touch-target-size);
+  }
+}

@@ -161,7 +161,7 @@ The names, in `FileUplift.EVENTS`:
 | Upload | `filepreajax`, `filepreupload`, `fileuploaded`, `filebatchpreupload`, `filebatchuploadsuccess`, `filebatchuploadcomplete` |
 | Errors | `fileerror`, `fileuploaderror`, `filebatchuploaderror`, `filefoldererror`, `filecustomerror` |
 | Delete of the initial files | `filebeforedelete`, `filepredelete`, `filedeleted`, `filedeleteerror` |
-| States, sorting and zoom | `filelock`, `fileunlock`, `filedisabled`, `fileenabled`, `filesorted`, `filezoom` |
+| States, sorting and zoom | `filelock`, `fileunlock`, `filedisabled`, `fileenabled`, `filesorted`, `filezoomshow`, `filezoomshown`, `filezoomhide`, `filezoomhidden`, `filezoomprev`, `filezoomnext` |
 
 The "before" events, in `FileUplift.BEFORE_EVENTS`, can stop their action: `fileclear`,
 `filereset`, `filepreremove`, `filesuccessremove`, `filepreajax`, `filepreupload`,
