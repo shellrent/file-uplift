@@ -14,6 +14,8 @@ import { contentsOf, deleteTargetOf, initialEntries, initialEntry, previewOf } f
 import PreviewList from './preview/list.js'
 import Zoom from './preview/zoom.js'
 import { formatSize } from './util/size.js'
+import { decodeImage, measure, readOrientation, redraw } from './image/bitmap.js'
+import { needsResize, orientable, resizeType, targetSize } from './util/image.js'
 import HostState from './util/host.js'
 import { getElement } from './util/index.js'
 import { formatLabel, getLabels, validateLabels } from './util/labels.js'
@@ -30,22 +32,6 @@ const CLASS_HIGHLIGHTED = 'file-uplift-highlighted'
 const FIELD_SIZES = ['sm', 'lg']
 // The errors are announced once the view has changed, so that screen readers read them.
 const ANNOUNCE_DELAY = 100
-
-// The dimensions of an image, decoded without showing it (`imageOrientation` of the file
-// included); null when the browser cannot decode it, and the limits are not checked.
-const measure = async file => {
-  if (typeof createImageBitmap !== 'function') {
-    return null
-  }
-  try {
-    const bitmap = await createImageBitmap(file)
-    const size = { width: bitmap.width, height: bitmap.height }
-    bitmap.close?.()
-    return size
-  } catch {
-    return null
-  }
-}
 
 const isFile = value => typeof File === 'function' && value instanceof File
 
@@ -87,6 +73,8 @@ class FileUplift extends BaseComponent {
     this._initialHidden = false
     this._previewEntries = [...this._initial]
     this._deletes = new Set()
+    // The EXIF data read from the chosen images (GH-8), by file.
+    this._exif = new WeakMap()
     // The interface lives in a new host that takes the place of the <input> and contains it,
     // in the browse button (GH-2).
     this._element = document.createElement('div')
@@ -232,6 +220,15 @@ class FileUplift extends BaseComponent {
    */
   getPreview() {
     return previewOf(this._initial ?? [])
+  }
+
+  /**
+   * The EXIF data read from the image of a frame, as `{ orientation }`: the only tag that
+   * File Uplift reads, without piexif (GH-8). Null for another file or one without EXIF.
+   */
+  getExif(frameId) {
+    const file = this._list?.findFrame(frameId)?.entry.file
+    return (file && this._exif.get(file)) ?? null
   }
 
   /** Chooses the given files, as a choice in the dialog (GH-6). */
@@ -911,7 +908,10 @@ class FileUplift extends BaseComponent {
     }
     const accepted = []
     const failures = []
-    for (const [index, file] of (input.multiple ? selected : selected.slice(0, 1)).entries()) {
+    // The images prepared for the upload (GH-8): their EXIF orientation and resizing.
+    const images = []
+    for (const [index, chosen] of (input.multiple ? selected : selected.slice(0, 1)).entries()) {
+      let file = chosen
       const name = this._fileName(file)
       if (name === false) continue
       let failure = validateFile(file, { ...config, name, labels, settings: this._settings })
@@ -921,8 +921,18 @@ class FileUplift extends BaseComponent {
         if (this._selection !== token || !this._element) return
         failure = size ? validateDimensions(size, { ...config, name, labels }) : null
       }
+      // A valid image is resized after the checks of its dimensions, as the original.
+      if (!failure) {
+        const prepared = await this._prepareImage(file, name)
+        if (this._selection !== token || !this._element) return
+        failure = prepared.failure
+        if (!failure) {
+          if (prepared.report) images.push({ ...prepared.report, index, file: prepared.file })
+          file = prepared.file
+        }
+      }
       if (failure) {
-        failures.push({ message: failure.message, index, file, files: selected })
+        failures.push({ message: failure.message, index, file, files: selected, ...(failure.event ? { event: failure.event } : {}) })
         // With an upload route a refused file keeps a frame with its error, as the original.
         if (ajax && !config.removeFromPreviewOnError) this._previewEntries.push({ file, id: this._fileId(file), name, status: 'error', refused: true })
         if (!ajax) break
@@ -946,12 +956,68 @@ class FileUplift extends BaseComponent {
     this._syncInput()
     this._showErrors(failures, { folders })
     if (!this._element) return
+    this._reportImages(images)
+    if (!this._element) return
     this._trigger('fileselect', { numFiles: accepted.length, label: this._stack[0]?.name ?? '' })
     if (this._element && accepted.length) {
       this._trigger('filebatchselected', { files: this.getFileStack() })
       // `autoUpload` (decision of 2026-12-17): the upload starts with the valid files.
       if (this._element && ajax && config.autoUpload) this.upload()
     }
+  }
+
+  /**
+   * Prepares an image for the upload (GH-8): reads its EXIF orientation and, with
+   * `resizeImage`, redraws it within `maxImageWidth` and `maxImageHeight`, oriented as the
+   * preview shows it. Returns the file to keep and what happened, or the failure of the
+   * resize (`msgImageResizeError`, `msgImageResizeException`), which refuses the file.
+   */
+  async _prepareImage(file, name) {
+    const config = this._config
+    const labels = this._labels
+    if (!this._settings.image?.(file.type, name)) return { file, report: null }
+    const orient = orientable(file.name, config)
+    const report = { orientation: null, considered: false, resized: false }
+    // Only a JPEG carries the EXIF orientation that the browsers apply.
+    if (orient && file.type === 'image/jpeg') {
+      report.orientation = await readOrientation(file)
+      // `showExifErrorLog`: the EXIF that cannot be read, for debugging, as the original.
+      if (report.orientation === null && config.showExifErrorLog) console.warn(`File Uplift: cannot read the EXIF data of "${file.name}".`)
+    }
+    if (!needsResize(file, config)) return { file, report }
+    report.considered = true
+    let bitmap
+    try {
+      bitmap = await decodeImage(file, { orient })
+    } catch {
+      return { failure: { message: labels.msgImageResizeError, event: 'fileimageresizeerror' } }
+    }
+    try {
+      const size = targetSize(bitmap, config)
+      if (!size.resized) return { file, report }
+      const type = resizeType(file, config.resizeDefaultImageType)
+      const blob = await redraw(bitmap, { width: size.width, height: size.height, type, quality: config.resizeQuality })
+      report.resized = true
+      return { file: new File([blob], file.name, { type: blob.type || type, lastModified: file.lastModified }), report }
+    } catch (error) {
+      return { failure: { message: formatLabel(labels.msgImageResizeException, { errors: error.message }), event: 'fileimageresizeexception' } }
+    } finally {
+      bitmap.close?.()
+    }
+  }
+
+  // The events of the prepared images, once their frames exist: `fileimageoriented`,
+  // `fileimageresized` for each image considered, then `fileimagesresized`.
+  _reportImages(images) {
+    for (const { orientation, considered, index, file } of images) {
+      if (orientation) this._exif.set(file, { orientation })
+      const previewId = this._frameIdOf(file)
+      if (orientation > 1) this._trigger('fileimageoriented', { previewId, file, orientation })
+      if (!this._element) return
+      if (considered) this._trigger('fileimageresized', { previewId, index, file })
+      if (!this._element) return
+    }
+    if (images.some(image => image.considered)) this._trigger('fileimagesresized')
   }
 
   _emptyInput() {

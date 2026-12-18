@@ -31,7 +31,8 @@ the error conventions of bootstrap-fileinput, as described in the
 with the form; reset, `required`, `disabled` and the methods are in the
 [lifecycle contract](docs/lifecycle-contract.md). Each file gets a preview, with its actions,
 sorting and a zoom in a native `<dialog>`; the files already on the server show with
-download and delete.
+download and delete. Images can be resized before the upload and follow their EXIF
+orientation, with the browser's own APIs.
 
 ```html
 <input type="file" name="document[]" data-file-uplift
@@ -60,6 +61,7 @@ File Uplift covers the features of [bootstrap-fileinput](https://plugins.krajee.
 - asynchronous uploads, one request per file or in a batch, with progress, cancel and retry;
 - previews of images, text, PDF, audio and video, with zoom;
 - an initial preview of files already on the server, with delete;
+- images resized and oriented before the upload, without plugins;
 - texts in English and Italian, replaceable through options;
 - events and a programmatic API, an optional jQuery plugin.
 

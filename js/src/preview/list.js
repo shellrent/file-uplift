@@ -6,6 +6,7 @@ import { classes, cleanHtml, element } from '../field/view.js'
 import { createContent, createFrame, previewAllowList, setFrameProgress, setFrameStatus } from './frame.js'
 import { deleteTargetOf, downloadUrlFor, fillTags, frameAttributes, isSafeUrl } from './initial.js'
 import { canPreview, categoryOf, iconFor, readsText } from './types.js'
+import { orientable } from '../util/image.js'
 
 // The actions of each file of the original, with the classes and icons of `fileActionSettings`
 // (the titles are in the labels). `showDownload` belongs to the initial preview (GH-7).
@@ -132,7 +133,7 @@ export default class PreviewList {
     const iconic = !shown || (Boolean(icon) && config.preferIconicPreview)
     const url = objectUrl(file)
     const record = { entry, id, category, shown, icon, url, text: null, reader: null, status: refused ? 'error' : 'new' }
-    const content = createContent(this._contentOptions(record, { iconic, data: readsText(category) ? '' : url }))
+    const content = this._oriented(createContent(this._contentOptions(record, { iconic, data: readsText(category) ? '' : url })), record)
     Object.assign(record, createFrame({
       id, name, size: this._formatSize(file.size), content, config, labels: this._labels, actions: this._actions, sortable: this._sortable, refused
     }))
@@ -160,7 +161,7 @@ export default class PreviewList {
       entry, id, category: entry.category, shown: true, icon: null, url, text: entry.content, reader: null, status: 'initial',
       initial: true, downloadUrl: download, downloadName: settings.filename ?? settings.caption ?? ''
     }
-    const content = this._initialContent(record, false)
+    const content = this._oriented(this._initialContent(record, false), record)
     const pick = (name, fallback) => settings[name] ?? this._actions[name] ?? fallback
     const actions = {
       ...this._actions,
@@ -269,10 +270,21 @@ export default class PreviewList {
 
   /** The content of a frame for the zoom, with `previewZoomSettings`. */
   zoomContent(record) {
-    if (record.initial) return this._initialContent(record, true)
+    if (record.initial) return this._oriented(this._initialContent(record, true), record)
     const iconic = !record.shown || (Boolean(record.icon) && this._config.preferIconicZoomPreview)
     const data = readsText(record.category) ? record.text ?? '' : record.url
-    return createContent(this._contentOptions(record, { iconic, data, zoom: true }))
+    return this._oriented(createContent(this._contentOptions(record, { iconic, data, zoom: true })), record)
+  }
+
+  // The EXIF orientation of the images shown (GH-8): `autoOrientImage` with
+  // `rotatableFileExtensions` for a new file, `autoOrientImageInitial` for a file on the
+  // server; the browser applies it with `image-orientation`, as the uploaded file has it.
+  _oriented(content, record) {
+    const config = this._config
+    const orient = record.initial ? config.autoOrientImageInitial : orientable(record.entry.file.name, config)
+    // `from-image` is the default of the browsers: only `none` is written.
+    if (!orient) for (const image of content.querySelectorAll('img')) image.style.imageOrientation = 'none'
+    return content
   }
 
   _statusOptions() {

@@ -133,6 +133,8 @@ The checks of each file, in the order of the original:
    - read with `createImageBitmap` without showing the image;
    - the maximum limits do not apply with `resizeImage`;
    - an image that cannot be decoded is not checked.
+5. **Resizing and orientation** of an image that passed the checks (see
+   [Images](#images)): a failed resize refuses the file.
 
 `maxFileCount` counts the new files together with those waiting. With `autoReplace` the
 new files replace the old ones, unless they are too many on their own.
@@ -149,6 +151,40 @@ files waiting it clears the field, as in the original.
 
 After an error without an upload route, a new click on the browse button starts from an
 empty field.
+
+## Images
+
+An image that passed the checks is prepared before its frame and before `fileselect`, so
+that the files waiting, the preview and `filebatchselected` already have the result.
+
+**Orientation.** The browsers show a JPEG as its EXIF orientation says, in `<img>` and in
+`createImageBitmap`. With `autoOrientImage` and an extension of `rotatableFileExtensions`
+the preview, the zoom and the resized file follow the EXIF orientation:
+
+- the orientation (1–8) is read from the first bytes of a JPEG, without piexif, and
+  `getExif(previewId)` returns it as `{ orientation }`;
+- `fileimageoriented` is dispatched for an orientation other than 1;
+- without `autoOrientImage`, or for another extension, the images of the frame have
+  `image-orientation: none` and a resized image keeps the stored pixels (the orientation is
+  reset in a copy of the bytes before it is decoded, because the browsers no longer honor
+  `imageOrientation: 'none'`);
+- `autoOrientImageInitial` does the same for the images of the files on the server;
+- `showExifErrorLog` writes to the console the EXIF that cannot be read.
+
+**Resizing.** With `resizeImage`, a raster image (JPEG, PNG, GIF, WebP, BMP, AVIF) larger
+than `resizeIfSizeMoreThan` kilobytes, and with a limit (`maxImageWidth`, `maxImageHeight`):
+
+- it is decoded with `createImageBitmap`, oriented, and redrawn on a canvas
+  (`OffscreenCanvas` where there is one) within the limits;
+- `resizePreference` (`width` or `height`) says which limit is applied first, as the
+  original: the other one only when the first side fits;
+- the result has the type of the file (`resizeDefaultImageType` without one), the quality
+  `resizeQuality`, the same name and date, and replaces the file in the stack;
+- an image that already fits keeps its file;
+- the resized file has no EXIF data;
+- an image that cannot be decoded is refused with `msgImageResizeError`
+  (`fileimageresizeerror`), one that cannot be redrawn with `msgImageResizeException`
+  (`fileimageresizeexception`), as the other refused files.
 
 ## Drag and drop
 
@@ -479,6 +515,7 @@ The methods of the field state and of the stack (`reset`, `refresh`, `enable`, `
 | --- | --- |
 | `clear()` | Clears the selection and the errors, unless `fileclear` is canceled |
 | `getFrames(selector)` | The frames of the preview, optionally those matching `.file-uplift-frame<selector>` |
+| `getExif(previewId)` | The EXIF data read from the image of a frame, `{ orientation }`, or null |
 | `getPreview()` | The initial preview of the options, `{ content, config, tags }` (GH-7 adds the files on the server) |
 | `readFiles(files)` | Chooses the files, as the dialog |
 | `zoom(previewId)` | Opens the zoom on a frame |
@@ -510,6 +547,10 @@ All are dispatched on the input, with the payload as properties of the event.
 | `fileloaded` | A file of a choice read for its preview | `file`, `previewId`, `index`, `reader` (text and HTML) |
 | `fileimageloaded`, `fileimageloaderror` | The image of a frame loaded or broken | `previewId` |
 | `fileimagesloaded` | Every image of a choice loaded | — |
+| `fileimageoriented` | An image of the choice has an EXIF orientation other than 1 | `previewId`, `file`, `orientation` |
+| `fileimageresized` | An image of the choice considered for resizing, resized or not | `previewId`, `index`, `file` (the file waiting) |
+| `fileimagesresized` | After the images of a choice considered for resizing | — |
+| `fileimageresizeerror`, `fileimageresizeexception` | An image that cannot be decoded, or redrawn | as `fileerror` |
 | `filepreremove` | Before a frame is removed; cancelable, with `message` | `id`, `index` |
 | `fileremoved` | After a frame is removed | `id`, `index` |
 | `filesuccessremove` | Before the frame of an uploaded file is removed; cancelable | `id`, `index` |
