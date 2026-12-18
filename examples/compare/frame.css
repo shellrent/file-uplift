@@ -1,0 +1,42 @@
+/* Frames of the comparison page only: not part of the package. */
+.frame {
+  padding: 1rem;
+  font-family: system-ui, sans-serif;
+}
+
+.frame-fields {
+  display: grid;
+  gap: .5rem;
+  max-width: 24rem;
+}
+
+.frame-missing,
+.frame-note {
+  padding: .75rem 1rem;
+  background: #fff4cc;
+  border-radius: .375rem;
+}
+
+.frame-modes {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: .25rem 1rem;
+}
+
+.frame-modes dd {
+  margin: 0;
+}
+
+.frame-field {
+  display: grid;
+  gap: .25rem;
+  margin-bottom: 1rem;
+}
+
+.frame-log {
+  min-height: 1.25rem;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  margin: 0;
+  font-size: .875rem;
+}

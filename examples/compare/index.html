@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>File Uplift — comparison with the original</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="./compare.css">
+    <script type="module" src="./index.js"></script>
+  </head>
+  <body>
+    <main class="compare">
+      <header>
+        <p class="eyebrow"><a href="../">Examples</a> · development tool, outside the CI tests</p>
+        <h1>Comparison with bootstrap-fileinput</h1>
+        <p>On the left the original plugin, loaded from <code>.cache/originals/</code> with jQuery 3.7.1 and Bootstrap; on the right File Uplift with its Bootstrap theme. Each side is in an iframe, so that styles and scripts do not mix. Uploads go to the simulated routes of the development server. The icon fonts of the original (Glyphicons, Bootstrap Icons) are not loaded.</p>
+      </header>
+      <nav aria-label="Version of the original" data-compare-nav></nav>
+      <div class="compare-frames">
+        <section>
+          <h2>Original</h2>
+          <iframe title="Original plugin" data-compare-frame="original"></iframe>
+        </section>
+        <section>
+          <h2>File Uplift</h2>
+          <iframe title="File Uplift" data-compare-frame="file-uplift"></iframe>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

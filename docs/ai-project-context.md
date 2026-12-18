@@ -46,6 +46,75 @@ Made by the maintainer on the proposals written when the repository was initiali
 | Resumable uploads | Last phase, after the release candidate used by the Manager |
 | Documentation site | VitePress on GitHub Pages, `file-uplift.shellrent.dev`, as Super Select |
 
+### Decisions of 2026-12-17: foundations (GH-1)
+
+Made by the maintainer on the choices proposed in GH-1.
+
+| Topic | Decision |
+| --- | --- |
+| Texts | Only in `labels`: the texts of the original (`browseLabel`, `msgSizeTooLarge`, `dropZoneTitle`…) are not options and keep their names inside `labels`. The jQuery adapter (GH-9) may move the top-level texts of an old configuration into `labels` |
+| Plain texts | The markup of the texts of 4.4.7 is removed (`<b>`, `<br>`, `<pre>`, `&hellip;` → `…`); `flash` leaves `msgFileTypes`; the Italian texts left in English or ungrammatical in the original are translated (`msgAjaxProgressError`, `msgFileTypes`, `indicatorSuccessTitle`, `indicatorErrorTitle`, the zoom titles `toggleheader` and `fullscreen`) |
+| Option defaults | Empty class options, `null` icons (SVG icons of the theme), `null` or empty option objects for the built-in values. Not options: `language` (`locale`), `theme`, `rtl` (computed direction), `purifyHtml` (`sanitize`), the ajax settings of jQuery. The options that replace `ajaxSettings` (headers, credentials, method, hooks) are defined by GH-3 |
+| Cancelable events | `fileclear`, `filereset`, `filepreremove`, `filesuccessremove`, `filepreajax`, `filepreupload`, `filebatchpreupload`, `filebeforedelete`, `filepredelete`: the events whose return value or abort object stops the action in the original. The reason goes in `event.message` |
+| README images | Relative paths (`docs/assets/…`), which work in the private repository; aligned to absolute `raw.githubusercontent.com` URLs, as in Super Select, when the repository becomes public |
+
+### Decisions of 2026-12-18: field and validation (GH-2)
+
+Made by the maintainer on the choices proposed in GH-2.
+
+| Topic | Decision |
+| --- | --- |
+| Input in the browse button | The native input covers the browse button, transparent, as in 4.4.7: the dialog opens without a script and the input keeps its labels and its form. The caption is text, not focusable: `focusCaptionOnBrowse` has nothing to move and `focusCaptionOnClear` focuses the input |
+| Error box without the preview | With `showPreview: false` the errors go in a box after the row; the original had no box without the preview |
+| Parity where 5.x changed | `minFileSize: 0` refuses empty files, as 4.4.7; the drop zone needs an upload route; with an upload route a refused file raises `fileuploaderror` |
+| `minFileCount` and `required` | Checked at the upload (GH-3) and at the submit (GH-4), where the original checks them, not at the selection |
+| Events of the selection | `fileselect` once per choice with the accepted files; no `filebatchselected` when every new file is refused; the payload of the errors `{ id, index, file, fileId, files, message }`, with `id` null until the previews |
+| Icon options as content | `errorCloseButton` and `msgValidationErrorIcon` are the content of the theme's button and icon (`''` removes the close button); the label `closeTitle` names the close button |
+| Guard of the document | While a drop zone exists, a shared listener on `dragover` and `drop` of `document` keeps the browser from opening files dropped next to it |
+
+### Decisions of 2026-12-18: upload engine (GH-3)
+
+Made by the maintainer on the choices proposed in GH-3.
+
+| Topic | Decision |
+| --- | --- |
+| Request options | `uploadMethod` (`POST`), `withCredentials`, `headers` (an object or a function, over `X-Requested-With: XMLHttpRequest`; a null value removes a header, the default one included), `beforeSend(xhr, request)`, `parseResponse(answer)` returning `{ error, response }` or nothing. GH-7 reuses `headers` and `withCredentials` for the delete requests |
+| Error messages | An HTTP error, an answer that is not JSON or a network error shows `msgAjaxError`, followed on a new line, with `showAjaxErrorDetails`, by the `message` of the JSON answer or the text of the server; `{ error }` refuses the file with any status; an empty body is a success |
+| `clearOnUploadError` | Default false: on an error the field is emptied without `fileclear`, and the message stays (the behavior of the Manager) |
+| Cancel | As the original: each aborted file raises `fileuploaderror` with `msgUploadAborted`, and the files stay for a new upload |
+| Canceled "before" events | Without a message `filepreajax` and `filepreupload` skip their file, `filebatchpreupload` the upload; with a message the whole upload stops with `filecustomerror` |
+| Lock | The lock disables the input without `filedisabled`; `clear()` during an upload stops it, with `fileunlock`; `dispose()` aborts without events |
+| Final progress | `msgUploadError` when a file failed, also in the asynchronous mode |
+| Caption after the upload | It keeps naming the files of the last choice until the field is cleared |
+
+### Decisions of 2026-12-18: forms and lifecycle (GH-4)
+
+Made by the maintainer on the choices proposed in GH-4.
+
+| Topic | Decision |
+| --- | --- |
+| `required` | A custom validity of the input while the instance lives (`aria-required` plus `setCustomValidity`), counting the files waiting and, with an upload route, those uploaded since the last clear; without an upload route `minFileCount` blocks the submit too; `dispose()` gives the attribute back |
+| Reset of the form | `reset()` with `filereset`; a canceled `filereset` keeps the files and puts them back in the input; `reset()` is `clear()` with `filereset` until the initial preview of GH-7 |
+| `refresh(options)` | Merges the options, keeps the files waiting, the errors and the focus, stops an upload in progress, throws on an invalid configuration without changes |
+| Methods of the stack | Without the checks of a selection, `File` objects only, `updateStack(index, null)` removes, the caption follows the stack |
+| `disabled` changed by script | Interactions read it every time; the look follows `refresh()`, `enable()` and `disable()`, as in Super Select |
+| Drop zone | Still with an upload route only: without it the files dropped go on the native input |
+| Field removed without `dispose()` | The guard ignores its drop zone; its instance stays in the registry until `dispose()`, which the lifecycle contract asks for |
+
+### Decisions of 2026-12-18: theme (GH-5)
+
+Made by the maintainer on the choices proposed in GH-5.
+
+| Topic | Decision |
+| --- | --- |
+| Bootstrap 5.3 variant | Browse button as `.btn-primary`, clear, upload and cancel buttons as `.btn-secondary`, caption as `.form-control`, errors as `.alert-danger`, progress as `.progress`, dashed drop zone `#adb5bd`, dark colors of Bootstrap 5.3 |
+| Contrast of the default theme | The progress bar darkens the success and danger colors by 20% with `color-mix`; the Bootstrap variant keeps `#198754` and `#dc3545` |
+| Sizes | Option `fieldSize: 'sm' \| 'lg'`, as in Super Select, otherwise `form-control-sm`/`-lg` on the input or `input-group-sm`/`-lg` on a parent; only the row of caption and buttons changes |
+| Narrow fields | The row wraps: the buttons go on a second line below `$caption-min-width` (10rem); the labels stay visible |
+| Disabled browse button | `aria-disabled="true"` on the browse span when the field is disabled: an inactive control |
+| Touch targets | 44 px with `pointer: coarse`, also for the close button of the errors |
+| devDependencies | `@axe-core/playwright` and `bootstrap` 5.3, the same versions as Super Select |
+
 ## How to port bootstrap-fileinput
 
 The work is a port of behavior, not of code. For every task:
@@ -91,29 +160,105 @@ Read the section "Base code taken from Tick Tock Picker" of Super Select's proje
 the same differences apply here. Keep the base code separate from the component logic:
 the three libraries may share it in a common package.
 
+### Base code taken from Super Select
+
+Taken with GH-1 from Super Select's `main` (after super-select#20) and adapted to the
+`file-uplift` namespace: prefixes, attributes (`data-file-uplift-*`), the
+`file-uplift-disabled` class, UID prefix and error messages. The Bootstrap attributions
+(MIT) stay in each file. Behavior is unchanged, with these differences, which are not in the
+base code shared by the three libraries but in the files that each library fills with its
+own content:
+
+- `util/labels.js` has the texts of bootstrap-fileinput 4.4.7. Four keys are groups
+  (`msgFileTypes`, `ajaxOperations`, `fileActionSettings`, `previewZoomButtonTitles`), as
+  in the original: `getLabels` merges them key by key and `validateLabels` checks their
+  texts. `label(config, key)` has no third argument, because the texts are not options
+  (see the GH-1 decisions), and `formatLabel(text, values)` fills the placeholders as
+  text.
+- `data-api.js` has `listenShared()` instead of `listenOutside()`: File Uplift has no menu
+  to close, so it registers no document listener yet. `init()` calls it too, so that the
+  listeners of later tasks are added at the first instance or the first `init()`.
+- `FileUplift` goes through `BaseComponent#_renderView` with an empty view, so that
+  registration, replacement of a previous instance and `dispose()` follow the same path as
+  the interface of GH-2. Its `_getConfig` checks the element before reading the markup.
+
 ## Source map
 
 | Path | Content |
 | --- | --- |
-| `js/index.esm.js` | ESM/CommonJS entry point, named exports only (today `VERSION`) |
+| `js/index.esm.js` | ESM/CommonJS entry point: `FileUplift`, `init`, `VERSION`; starts the automatic initialization |
 | `js/index.umd.js` | UMD entry point, `window.fileUplift` object |
+| `js/src/file-uplift.js` | `FileUplift` class: identity, element check, configuration, events; the field, selection and validation flow (GH-2) |
+| `js/src/field/view.js`, `js/src/field/drop.js` | DOM of the field (caption, buttons, drop zone, error box, live region); content of a drop and guard of the document (GH-2) |
+| `js/src/util/validation.js`, `js/src/util/size.js` | Validation rules and size formatting, pure functions (GH-2) |
+| `js/src/upload/request.js` | Upload engine independent of the field: headers, body, `XMLHttpRequest`, meaning of the answers (GH-3) |
+| `js/src/options.js` | Option set with defaults and types, by group and task |
+| `js/src/events.js` | Event names, "before" events, dispatch helpers |
+| `js/src/data-api.js` | `init(root)`, automatic initialization, shared listeners |
+| `js/src/base-component.js`, `js/src/dom/`, `js/src/util/` | Base code taken from Super Select (future shared package); `util/labels.js` holds the texts |
 | `js/src/version.js` | Version from `package.json` |
 | `types/` | Hand-written TypeScript declarations, copied to `dist/types/` by the build |
 | `scss/file-uplift.scss`, `.rtl.scss` | Entry points of the theme |
 | `scss/_variables.scss`, `scss/_base.scss` | Sass defaults and token fallbacks; normalization of the namespaced elements and theme attribute |
-| `scss/themes/bootstrap/` | Variant with a Bootstrap palette |
+| `scss/_field.scss`, `scss/functions/` | Field, buttons, drop zone, error box and progress with their tokens, sizes and touch targets (GH-2, GH-3, GH-5); escape of the SVG icons, from Super Select |
+| `scss/_forced-colors.scss` | Forced color modes (GH-5) |
+| `scss/themes/bootstrap/` | Variant with the look of Bootstrap 5.3 (GH-5) |
 | `build/` | JS (Rollup), CSS (Sass, PostCSS), types, banner, release, download of the originals |
-| `examples/` | Development page served by Vite, with the simulated upload routes (`mock-upload.mjs`) |
-| `tests/unit/`, `tests/browser/` | Vitest and Playwright tests |
+| `examples/` | Development page served by Vite, with the simulated upload routes (`mock-upload.mjs`); `examples/compare/` comparison with the originals (outside CI) |
+| `docs/component-contract.md` | Contract of identity, configuration, texts, events and initialization |
+| `docs/interaction-contract.md` | Contract of the field: structure, states, selection, validation, drag and drop, uploads, forms and their events (GH-2, GH-3, GH-4) |
+| `docs/lifecycle-contract.md` | Contract of the methods, field state, forms and resources (GH-4) |
+| `docs/style-contract.md` | Contract of the theme: entry points, variants, sizes, tokens, accessibility (GH-5) |
+| `tests/browser/support/axe.js` | axe with the WCAG 2.2 AA rules, from Super Select (GH-5) |
+| `docs/assets/` | Logo (light and dark) and cover, for the README and the future site |
+| `tests/unit/support/fake-xhr.js` | Fake `XMLHttpRequest` of the upload tests (GH-3) |
+| `tests/unit/`, `tests/browser/` | Vitest tests (the `*-dom.test.js` files in jsdom) and Playwright tests (`support/` with the test page) |
 | `.github/` | CI, release with trusted publishing, Dependabot |
 
 ## Current state
 
 - Repository initialized: tooling, build, base theme, development page with simulated
   upload routes, CI and documentation.
-- Checked locally on 2026-12-17: `npm run lint`, `npm test`, `npm run build` and the
-  Playwright tests on the three engines pass.
-- The component does not exist yet; no version published. The GitHub CI is green on `main`.
+- GH-1 (foundations), on the branch `feat/1-foundations`: base code from Super Select,
+  `FileUplift` class without interface, option set of 4.4.7 and of the selected 5.x
+  features (checked, not yet used), texts in English and Italian, events, `init(root)`
+  and automatic initialization, comparison page with the originals,
+  [component contract](component-contract.md). Unit tests in Node and jsdom (new
+  devDependency, as in Super Select), Playwright tests on the three engines, coverage
+  thresholds. Checked locally on 2026-12-17: `npm run check` and `npm run test:browser:all`.
+- GH-2 (field and validation), on the branch `feat/2-field-validation`, started from
+  `feat/1-foundations` while its pull request waits: the input in the browse button,
+  caption, clear button, drop zone with keyboard, validation of counts, sizes, types,
+  extensions and image dimensions, error box and live region, selection events, `clear()`,
+  `getFilesCount()`, `getFileStack()`, theme of the field,
+  [interaction contract](interaction-contract.md). Checked locally on 2026-12-17: `npm run
+  check`, `npm run test:browser:all`, comparison page with 4.4.7 and 5.5.4 in Chromium.
+- GH-3 (upload engine), on the branch `feat/3-upload-engine`, started from
+  `feat/2-field-validation` while the pull requests of GH-1 and GH-2 wait: asynchronous and
+  batch uploads with `XMLHttpRequest`, extra data, request options, answers and errors,
+  progress, lock, cancel, retry, `autoUpload`, `clearOnUploadError`, upload and cancel
+  buttons, events and methods; simulated routes for echo, refused batch, invalid JSON,
+  closed connection and slow upload. Checked locally on 2026-12-18: `npm run check`,
+  `npm run test:browser:all`, comparison page with 4.4.7 and 5.5.4 in Chromium.
+- GH-4 (forms and lifecycle), on the branch `feat/4-forms-lifecycle`, started from
+  `feat/3-upload-engine` while the pull requests of GH-1 to GH-3 wait: the input holds the
+  files waiting through `DataTransfer` without an upload route, reset of the form with
+  `filereset`, `required` and `minFileCount` as a custom validity, `disabled` and
+  `fieldset`, `reset()`, `refresh(options)`, `enable()`, `disable()`, the methods of the
+  stack, `destroy()`, a removed drop zone ignored by the guard,
+  [lifecycle contract](lifecycle-contract.md). Checked locally on 2026-12-18: `npm run
+  check`, `npm run test:browser:all`.
+- GH-5 (theme), on the branch `feat/5-theme`, started from `feat/4-forms-lifecycle` while
+  the pull requests of GH-1 to GH-4 wait: Bootstrap 5.3 variant, sizes (`fieldSize` and the
+  Bootstrap size classes), forced colors, touch targets, narrow fields, contrast of the
+  progress, [style contract](style-contract.md) with every token; new devDependencies
+  `@axe-core/playwright` and `bootstrap` 5.3, as in Super Select. Checked locally on
+  2026-12-18: `npm run check`, `npm run test:browser:all` (axe in both variants, light and
+  dark; coexistence with Bootstrap 4.6 from `.cache/originals/` and 5.3).
+- No version published.
+- The maintainer created on 2026-12-17 the DNS record of `file-uplift.shellrent.dev`, a CNAME
+  to `shellrent.github.io`, for the documentation site of GH-10. Logo and cover are in
+  `docs/assets/` (the cover is the version with "File uploads, elevated.").
 - The whole plan is in the issues GH-1 to GH-12, assigned to the maintainer.
 - The npm package does not exist yet: trusted publishing can only be configured on an
   existing package, so the first version is published by hand with `build/release.mjs

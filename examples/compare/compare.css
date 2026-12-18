@@ -1,0 +1,53 @@
+/* Comparison page only: not part of the package. */
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  color: light-dark(#212631, #dbdfe6);
+  background: light-dark(#f3f4f7, #1a1f29);
+  color-scheme: light dark;
+}
+
+.compare {
+  display: grid;
+  gap: 1rem;
+  padding: 1.5rem 1rem;
+}
+
+.compare h1,
+.compare h2 {
+  margin: 0;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: .875rem;
+}
+
+[data-compare-nav] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+}
+
+[data-compare-nav] [aria-current] {
+  font-weight: 700;
+}
+
+.compare-frames {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: 1rem;
+}
+
+.compare-frames section {
+  display: grid;
+  gap: .5rem;
+}
+
+.compare-frames iframe {
+  width: 100%;
+  height: 32rem;
+  background: #fff;
+  border: 1px solid light-dark(#dbdfe6, #323a49);
+  border-radius: .5rem;
+}

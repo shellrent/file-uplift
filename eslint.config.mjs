@@ -19,5 +19,10 @@ export default [
   {
     files: ['build/**/*.mjs', '*.config.mjs', 'examples/**/*.mjs', 'tests/**/*.{js,mjs}'],
     languageOptions: { globals: globals.node }
+  },
+  {
+    // Unit tests of the DOM logic, in jsdom.
+    files: ['tests/unit/**/*-dom.test.js'],
+    languageOptions: { globals: globals.browser }
   }
 ]
