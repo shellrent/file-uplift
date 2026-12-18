@@ -1,12 +1,17 @@
 <p align="center" class="readme-logo">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/file-uplift-logo-dark.svg">
-    <img src="docs/assets/file-uplift-logo.svg" alt="File Uplift" width="530">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/shellrent/file-uplift/main/docs/assets/file-uplift-logo-dark.svg">
+    <img src="https://raw.githubusercontent.com/shellrent/file-uplift/main/docs/assets/file-uplift-logo.svg" alt="File Uplift" width="530">
   </picture>
 </p>
 
 <p align="center">
   File uploads, elevated. A JavaScript file upload field, without jQuery.
+</p>
+
+<p align="center">
+  <a href="https://github.com/shellrent/file-uplift/actions/workflows/ci.yml"><img src="https://github.com/shellrent/file-uplift/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/shellrent/file-uplift" alt="MIT license"></a>
 </p>
 
 **[Documentation and demos](https://file-uplift.shellrent.dev/)**
