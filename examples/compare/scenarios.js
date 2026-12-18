@@ -12,6 +12,7 @@ export const versions = {
     title: 'bootstrap-fileinput 4.4.7 with Bootstrap 4.6.2',
     styles: [`${ORIGINALS}/bootstrap@4.6.2/dist/css/bootstrap.css`, `${ORIGINALS}/bootstrap-fileinput@4.4.7/css/fileinput.css`],
     scripts: [jquery, `${ORIGINALS}/bootstrap@4.6.2/dist/js/bootstrap.bundle.js`,
+      `${ORIGINALS}/bootstrap-fileinput@4.4.7/js/plugins/piexif.js`,
       `${ORIGINALS}/bootstrap-fileinput@4.4.7/js/fileinput.js`, `${ORIGINALS}/bootstrap-fileinput@4.4.7/js/locales/it.js`]
   },
   '5.5.4': {
@@ -51,6 +52,10 @@ export const fields = [
       initialPreview: [STORED_IMAGE],
       initialPreviewConfig: [{ caption: 'photo.png', size: 2048, key: 'photo-1', url: '/examples/api/delete' }]
     }
+  },
+  {
+    id: 'resize', name: 'photos[]', multiple: true, label: 'Images resized to 300 px of width, oriented from EXIF (GH-8)',
+    options: { uploadUrl: '/examples/api/upload-echo', allowedFileTypes: ['image'], resizeImage: true, maxImageWidth: 300, resizeQuality: 0.9 }
   },
   {
     id: 'refused', name: 'refused[]', label: 'Refused by the server ({ error })',
