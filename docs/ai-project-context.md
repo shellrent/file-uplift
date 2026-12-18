@@ -58,6 +58,20 @@ Made by the maintainer on the choices proposed in GH-1.
 | Cancelable events | `fileclear`, `filereset`, `filepreremove`, `filesuccessremove`, `filepreajax`, `filepreupload`, `filebatchpreupload`, `filebeforedelete`, `filepredelete`: the events whose return value or abort object stops the action in the original. The reason goes in `event.message` |
 | README images | Relative paths (`docs/assets/…`), which work in the private repository; aligned to absolute `raw.githubusercontent.com` URLs, as in Super Select, when the repository becomes public |
 
+### Decisions of 2026-12-18: field and validation (GH-2)
+
+Made by the maintainer on the choices proposed in GH-2.
+
+| Topic | Decision |
+| --- | --- |
+| Input in the browse button | The native input covers the browse button, transparent, as in 4.4.7: the dialog opens without a script and the input keeps its labels and its form. The caption is text, not focusable: `focusCaptionOnBrowse` has nothing to move and `focusCaptionOnClear` focuses the input |
+| Error box without the preview | With `showPreview: false` the errors go in a box after the row; the original had no box without the preview |
+| Parity where 5.x changed | `minFileSize: 0` refuses empty files, as 4.4.7; the drop zone needs an upload route; with an upload route a refused file raises `fileuploaderror` |
+| `minFileCount` and `required` | Checked at the upload (GH-3) and at the submit (GH-4), where the original checks them, not at the selection |
+| Events of the selection | `fileselect` once per choice with the accepted files; no `filebatchselected` when every new file is refused; the payload of the errors `{ id, index, file, fileId, files, message }`, with `id` null until the previews |
+| Icon options as content | `errorCloseButton` and `msgValidationErrorIcon` are the content of the theme's button and icon (`''` removes the close button); the label `closeTitle` names the close button |
+| Guard of the document | While a drop zone exists, a shared listener on `dragover` and `drop` of `document` keeps the browser from opening files dropped next to it |
+
 ## How to port bootstrap-fileinput
 
 The work is a port of behavior, not of code. For every task:
@@ -248,31 +262,6 @@ What the Manager does today, to cover without changing the server routes:
   (manager-shellrent#6003): the Bootstrap variant should look right with Bootstrap 5.
 - The API v3 of the Manager uses a separate upload flow (`ApiUpload`): it does not involve
   this component.
-
-## Choices to confirm (GH-2)
-
-Proposals of GH-2, not decisions yet: confirm them before building on them.
-
-- **Input in the browse button.** The native input covers the browse button, transparent,
-  as in 4.4.7: the dialog opens without a script and the input keeps its labels and its
-  form. The caption is text, not focusable: `focusCaptionOnBrowse` has nothing to move and
-  `focusCaptionOnClear` focuses the input.
-- **Error box without the preview.** With `showPreview: false` (the Manager) the errors go
-  in a box after the row; the original had no box without the preview.
-- **Parity where 5.x changed:** `minFileSize: 0` refuses empty files, as 4.4.7 (5.x moved the
-  default to -1); the drop zone needs an upload route, as in both versions; with an upload
-  route a refused file raises `fileuploaderror`, as in both versions.
-- **`minFileCount` and `required` at the upload and at the submit** (GH-3, GH-4), where the
-  original checks them, and not at the selection.
-- **Events of the selection:** `fileselect` once per choice with the accepted files;
-  `filebatchselected` not raised when every new file is refused; the payload of the errors
-  `{ id, index, file, fileId, files, message }`, with `id` null until the previews.
-- **Icon options as content:** `errorCloseButton` and `msgValidationErrorIcon` are the
-  content of the theme's button and icon (`''` removes the close button), and the new label
-  `closeTitle` names the close button.
-- **Guard of the document:** while a drop zone exists, a shared listener on `dragover` and
-  `drop` of `document` keeps the browser from opening files dropped next to it, as the
-  original did.
 
 ## How to maintain this documentation
 
