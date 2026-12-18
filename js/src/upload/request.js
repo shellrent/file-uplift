@@ -104,7 +104,7 @@ export const interpret = (answer, { labels, operation, showAjaxErrorDetails = tr
 /**
  * Sends a request and returns `{ xhr, abort, done }`; `done` resolves with the answer
  * (`{ status, statusText, text, xhr }`, `aborted: true` or `network: true`), never rejects.
- * `onProgress` receives the percent of the upload (0-100). `beforeSend(xhr, context)` runs
+ * `onProgress` receives the percent of the upload (0-100) and the fraction of it (0-1). `beforeSend(xhr, context)` runs
  * after the headers, before the body is sent.
  */
 export const send = ({ url, method = 'POST', headers = {}, withCredentials = false, body, beforeSend = null, onProgress = null, context = {}, XHR = globalThis.XMLHttpRequest }) => {
@@ -121,7 +121,7 @@ export const send = ({ url, method = 'POST', headers = {}, withCredentials = fal
   xhr.withCredentials = Boolean(withCredentials)
   if (onProgress && xhr.upload) {
     xhr.upload.addEventListener('progress', event => {
-      if (event.lengthComputable && event.total > 0) onProgress(Math.floor(event.loaded / event.total * 100))
+      if (event.lengthComputable && event.total > 0) onProgress(Math.floor(event.loaded / event.total * 100), event.loaded / event.total)
     })
   }
   xhr.addEventListener('load', () => finish({ status: xhr.status, statusText: xhr.statusText, text: xhr.responseText }))

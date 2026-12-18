@@ -23,7 +23,8 @@ zone, previews and progress. It covers the features of
 5.x, and keeps its option and event names.
 
 - **Asynchronous uploads,** one request per file or one for all, with progress, cancel,
-  retry, extra data and your own headers. Or no upload at all: the files go with the form.
+  retry, remaining time, extra data and your own headers. Large files in chunks, with pause and
+  resume. Or no upload at all: the files go with the form.
 - **The native input stays in the page:** labels, `required`, `disabled`, reset, `FormData`
   and submit work without extra code.
 - **Validation** of types, extensions, sizes, counts and image dimensions, with messages in
@@ -82,6 +83,10 @@ Inputs with `data-file-uplift` are initialized when the page is loaded. Options 
 <input type="file" name="gallery[]" multiple data-file-uplift
   data-file-uplift-config='{"uploadUrl": "/upload", "allowedFileTypes": ["image"], "resizeImage": true, "maxImageWidth": 1600}'>
 
+<!-- Large files in chunks, with pause and resume -->
+<input type="file" name="video" data-file-uplift
+  data-file-uplift-config='{"uploadUrl": "/upload-chunk", "enableResumableUpload": true, "resumableUploadOptions": {"testUrl": "/upload-status", "chunkSize": 2048}}'>
+
 <!-- A file already on the server, with download and delete -->
 <input type="file" name="attachment" data-file-uplift
   data-file-uplift-config='{"uploadUrl": "/upload", "deleteUrl": "/delete", "initialPreview": ["Kept on the server."], "initialPreviewAsData": true, "initialPreviewConfig": [{"caption": "notes.txt", "type": "text", "size": 19, "key": 7, "downloadUrl": "/files/notes.txt"}]}'>
@@ -138,7 +143,8 @@ data, its index in `file_id` and the header `X-Requested-With: XMLHttpRequest`.
 | `{ "initialPreview": [...], "initialPreviewConfig": [...] }` | Uploaded, and shown as a file on the server |
 | An HTTP error, also with `{ "message": "..." }` | Failed, with the message of the server |
 
-`parseResponse` adapts the field to another convention.
+`parseResponse` adapts the field to another convention. The requests of a file in chunks are in
+the [interaction contract](docs/interaction-contract.md#resumable-uploads).
 
 ### With jQuery
 
@@ -176,6 +182,7 @@ types in the TypeScript declarations.
 | `locale`, `labels` | Language of the texts (English and Italian included) and single texts |
 | `uploadUrl`, `autoUpload`, `uploadAsync` | Where to upload; at the choice or with the button; one request per file or one for all |
 | `uploadExtraData`, `headers`, `uploadMethod`, `withCredentials`, `beforeSend`, `parseResponse` | The request and the meaning of the answer |
+| `enableResumableUpload`, `resumableUploadOptions`, `maxAjaxThreads`, `showUploadStats` | Files in chunks, parallel requests, remaining time |
 | `clearOnUploadError`, `retryErrorUploads` | What happens to a file that failed |
 | `allowedFileTypes`, `allowedFileExtensions`, `minFileSize`, `maxFileSize`, `minFileCount`, `maxFileCount`, `minImageWidth`… | Validation; sizes in KB |
 | `showPreview`, `showCaption`, `showUpload`, `showRemove`, `browseOnZoneClick`, `dropZoneEnabled` | Parts of the field |

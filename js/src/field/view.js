@@ -70,6 +70,25 @@ export const createUploadButton = (config, labels, { ajax }) => createButton('up
 /** The cancel button (`showCancel`), shown only during an upload (GH-3). */
 export const createCancelButton = (config, labels) => createButton('cancel', config, labels, { hidden: true })
 
+/** The pause button (`showPause`), shown during a resumable upload, and to resume it (GH-12). */
+export const createPauseButton = (config, labels) => createButton('pause', config, labels, { hidden: true })
+
+/** Names the pause button after what it does: pause, or resume a paused upload. */
+export const fillPauseButton = (button, paused, config, labels) => {
+  const name = paused ? 'resume' : 'pause'
+  if (button.dataset.fileUpliftAction === name) return
+  button.dataset.fileUpliftAction = name
+  button.title = labels[`${name}Title`]
+  button.replaceChildren(createIcon(name, paused ? null : config.pauseIcon, config), buttonLabel(labels[`${name}Label`], config))
+}
+
+/** The statistics of the upload (`showUploadStats`): remaining time and speed (GH-12). */
+export const createStatsView = () => {
+  const stats = element('div', 'file-uplift-stats', { hidden: true })
+  stats.append(element('span', 'file-uplift-stats-time'), element('span', 'file-uplift-stats-speed'))
+  return stats
+}
+
 /** The progress of the upload: a bar with `progressbar` semantics and its status as text (GH-3). */
 export const createProgress = labels => {
   const progress = element('div', 'file-uplift-progress', { hidden: true })
@@ -82,11 +101,12 @@ export const createProgress = labels => {
 
 /**
  * Shows a state of the progress: `active` while uploading (`progressClass`), `complete`
- * (`progressCompleteClass`) or `error` (`progressErrorClass`).
+ * (`progressCompleteClass`), `error` (`progressErrorClass`) and, in a resumable upload, `info`
+ * at the start (`progressInfoClass`) and `paused` (`progressPauseClass`).
  */
 export const fillProgress = (progress, { percent, text, state = 'active' }, config) => {
   const bar = progress.firstElementChild
-  const option = { active: config.progressClass, complete: config.progressCompleteClass, error: config.progressErrorClass }[state]
+  const option = { active: config.progressClass, complete: config.progressCompleteClass, error: config.progressErrorClass, info: config.progressInfoClass, paused: config.progressPauseClass }[state]
   bar.className = ['file-uplift-progress-bar', `file-uplift-progress-${state}`, ...classes(option)].join(' ')
   bar.style.setProperty('--file-uplift-progress', `${percent}%`)
   bar.setAttribute('aria-valuenow', String(percent))

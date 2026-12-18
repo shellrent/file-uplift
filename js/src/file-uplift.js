@@ -4,16 +4,18 @@ import { BEFORE_EVENTS, EVENTS, triggerBefore, triggerEvent } from './events.js'
 import { hasFiles, readDrop, registerZone } from './field/drop.js'
 import {
   classes, cleanHtml, createBrowse, createCancelButton, createCaption, createCaptionIcon, createDropZone, createDropZoneTitle,
-  createErrorBox, createLiveRegion, createPreview, createProgress, createRemoveButton, createUploadButton, element,
-  fillErrorBox, fillProgress
+  createErrorBox, createLiveRegion, createPauseButton, createPreview, createProgress, createRemoveButton, createStatsView, createUploadButton, element,
+  fillErrorBox, fillPauseButton, fillProgress
 } from './field/view.js'
 import { Default, DefaultType } from './options.js'
 import { appendData, extraDataFor, headersFor, interpret, send, uploadUrlFor } from './upload/request.js'
+import { chunkFileId, invalidResumableOption, resumableOptions, uploadInChunks } from './upload/resumable.js'
+import { createStats, formatDuration, formatSpeed } from './upload/stats.js'
 import { createThumbnails } from './preview/frame.js'
 import { contentsOf, deleteTargetOf, initialEntries, initialEntry, previewOf } from './preview/initial.js'
 import PreviewList from './preview/list.js'
 import Zoom from './preview/zoom.js'
-import { formatSize } from './util/size.js'
+import { formatSize, toKB } from './util/size.js'
 import { decodeImage, measure, readOrientation, redraw } from './image/bitmap.js'
 import { needsResize, orientable, resizeType, targetSize } from './util/image.js'
 import HostState from './util/host.js'
@@ -63,6 +65,8 @@ class FileUplift extends BaseComponent {
     this._run = null
     this._requests = new Set()
     this._locked = false
+    // A resumable upload stopped by pause(): the files keep the chunks already sent (GH-12).
+    this._paused = false
     // The files uploaded since the last clear: they count for `required` at the submit (GH-4).
     this._uploaded = 0
     // The files with a frame in the preview, in its order (GH-6): those waiting, those
@@ -254,7 +258,7 @@ class FileUplift extends BaseComponent {
     }
     const labels = this._labels
     const count = this._stack.length
-    this._errors = []
+    this._forgetErrors()
     // `required` and `minFileCount` are checked here, as in the original (decision of GH-2).
     const rule = this._requirement(count + this._initialCounted())
     if (rule) {
@@ -276,39 +280,110 @@ class FileUplift extends BaseComponent {
     const labels = this._labels
     const count = entries.length
     const url = thumb && config.uploadUrlThumb ? config.uploadUrlThumb : null
-    const run = { entries, statuses: new Map(), done: 0, failed: false, cancelled: false, silent: false, url }
+    const resumable = this._isResumable() && count > 0
+    const resumed = resumable && this._paused
+    this._paused = false
+    // `loaded` has the bytes sent of each file, `queue` the files that wait for a free request.
+    const run = { entries, statuses: new Map(), loaded: new Map(), done: 0, failed: false, cancelled: false, silent: false, url, resumable, queue: [], active: 0, percent: 0 }
+    const total = entries.reduce((sum, entry) => sum + entry.file.size, 0)
+    run.total = total
     this._run = run
     this.lock()
     if (this._run !== run) return
-    this._showProgress(0, labels.msgUploadBegin)
+    if (resumed) {
+      for (const [key, entry] of entries.entries()) run.loaded.set(key, entry.resumable?.loaded ?? 0)
+      run.percent = this._runPercent(run)
+    }
+    run.stats = createStats({ total, loaded: this._runLoaded(run), updateDelay: config.bitrateUpdateDelay })
+    this._showProgress(run.percent, resumed ? labels.msgUploadResume : labels.msgUploadBegin, resumed ? 'paused' : resumable ? 'info' : 'active')
+    if (resumed) {
+      this._trigger('fileuploadresumed', { files: this.getFileStack(), percent: run.percent })
+      if (this._run !== run) return
+    }
+    if (thumb && resumable) {
+      this._uploadResumable(run, this._stack.indexOf(entries[0]))
+      return
+    }
     if (thumb) {
       // The upload button of a frame sends its file alone, as `_uploadSingle` of the original.
       this._uploadFile(run, entries[0], this._stack.indexOf(entries[0]))
       return
     }
-    if (config.uploadAsync && count) {
+    if ((config.uploadAsync || resumable) && count) {
       const { allowed, message } = this._triggerBefore('filebatchpreupload', { files: this.getFileStack(), extra })
       if (this._run !== run) return
       if (!allowed) {
         this._abortRun(run, message, { files: this.getFileStack(), extra })
         return
       }
-      for (const [index, entry] of entries.entries()) {
-        if (this._run !== run) return
-        this._uploadFile(run, entry, index)
+      if (resumable) {
+        this._uploadResumable(run)
+        return
       }
+      run.queue = [...entries.entries()]
+      this._uploadNext(run)
       return
     }
     this._uploadBatch(run, extra)
   }
 
-  /** Aborts the uploads in progress; each aborted file reports `msgUploadAborted`, as the original. */
+  // Starts the files of the queue, at most `maxAjaxThreads` requests at a time (5.x); 0 for
+  // all of them at once, as 4.4.7.
+  _uploadNext(run) {
+    const limit = this._config.maxAjaxThreads > 0 ? this._config.maxAjaxThreads : Infinity
+    while (this._run === run && run.queue.length && run.active < limit) {
+      const [index, entry] = run.queue.shift()
+      run.active++
+      this._uploadFile(run, entry, index)
+    }
+  }
+
+  /**
+   * Aborts the uploads in progress, with `fileuploadcancelled`; each aborted file reports
+   * `msgUploadAborted`, as the original. A resumable upload, also when it is paused, forgets
+   * the chunks already sent.
+   */
   cancel() {
-    if (!this._element || !this._run) {
+    const run = this._run
+    if (!this._element || (!run && !this._isPaused())) {
       return
     }
-    this._run.cancelled = true
+    for (const entry of run?.entries ?? this._stack) entry.resumable = null
+    if (!run) {
+      this._paused = false
+      for (const entry of this._stack) {
+        if (entry.status === 'paused') this._setEntryStatus(entry, 'new')
+      }
+      this._showProgress(100, this._labels.msgCancelled, 'error')
+      this._sync()
+      this._trigger('fileuploadcancelled', { files: this.getFileStack() })
+      return
+    }
+    run.cancelled = true
+    this._trigger('fileuploadcancelled', { files: this.getFileStack() })
+    if (this._run !== run) return
+    // The files still in the queue were never sent: they wait again.
+    run.done += run.queue.splice(0).length
     for (const request of [...this._requests]) request.abort()
+    if (!run.resumable && run.active === 0 && run.entries.length && run.done === run.entries.length) this._completeRun(run)
+  }
+
+  /** Pauses a resumable upload (5.x): the chunks already sent are kept for `resume()`. */
+  pause() {
+    const run = this._run
+    if (!this._element || !run?.resumable || run.cancelled) {
+      return
+    }
+    this._paused = true
+    this._detachRun(run, 'paused')
+    this._showProgress(run.percent, this._labels.msgPaused, 'paused')
+    this.unlock()
+    if (this._element) this._trigger('fileuploadpaused', { files: this.getFileStack(), percent: run.percent })
+  }
+
+  /** Resumes a paused upload (5.x), as `upload()` does: only the missing chunks are sent. */
+  resume() {
+    if (this._element && this._isPaused()) this.upload()
   }
 
   /** Locks the field during an upload: no new choice, no clear, the cancel button shown. */
@@ -319,7 +394,7 @@ class FileUplift extends BaseComponent {
     this._locked = true
     this._wasDisabled = this._source.disabled
     this._source.disabled = true
-    this._errors = []
+    this._forgetErrors()
     this._sync()
     this._trigger('filelock', { files: this.getFileStack(), extra: this._extraData(null, null, null) })
   }
@@ -370,6 +445,10 @@ class FileUplift extends BaseComponent {
     if (config.fieldSize !== null && !FIELD_SIZES.includes(config.fieldSize)) {
       throw new RangeError(`Invalid fieldSize "${config.fieldSize}": "sm", "lg" or null is expected.`)
     }
+    const invalid = config.enableResumableUpload ? invalidResumableOption(config.resumableUploadOptions) : null
+    if (invalid) {
+      throw new RangeError(`Invalid resumableUploadOptions.${invalid}.`)
+    }
     return validateLabels(config)
   }
 
@@ -385,6 +464,20 @@ class FileUplift extends BaseComponent {
   // the drop zone is active, as `isAjaxUpload` of the original.
   _isAjax() {
     return Boolean(this._config.uploadUrl)
+  }
+
+  // Uploads in chunks (GH-12), with an upload route. Every browser supported can cut a file.
+  _isResumable() {
+    return Boolean(this._config.enableResumableUpload) && this._isAjax()
+  }
+
+  _isPaused() {
+    return this._paused && this._isResumable() && this._stack.length > 0
+  }
+
+  // `retainErrorHistory` keeps the errors of a resumable upload until the field is cleared.
+  _forgetErrors() {
+    if (!this._isResumable() || !resumableOptions(this._config.resumableUploadOptions).retainErrorHistory) this._errors = []
   }
 
   _isDisabled() {
@@ -470,7 +563,9 @@ class FileUplift extends BaseComponent {
     this._source.value = ''
     this._errors = []
     this._new = true
+    this._paused = false
     this._progress.hidden = true
+    this._showStats(null)
     this._initialHidden = !keepInitial
     this._previewEntries = keepInitial ? [...this._initial] : []
     this._zoom?.close()
@@ -517,8 +612,11 @@ class FileUplift extends BaseComponent {
     this._caption = config.showCaption ? createCaption(this._ids, config) : null
     this._removeButton = config.showRemove ? createRemoveButton(config, labels) : null
     this._cancelButton = config.showCancel && this._isAjax() ? createCancelButton(config, labels) : null
+    // `showPause` is null by default: the button comes with the resumable uploads, as 5.x.
+    this._pauseButton = this._isResumable() && config.showPause !== false ? createPauseButton(config, labels) : null
     this._uploadButton = config.showUpload ? createUploadButton(config, labels, { ajax: this._isAjax() }) : null
     this._progress = createProgress(labels)
+    this._stats = createStatsView()
     this._buildPreview()
     this._browse = config.showBrowse ? createBrowse(this._ids, config, labels) : null
     this._live = createLiveRegion(this._ids)
@@ -527,8 +625,8 @@ class FileUplift extends BaseComponent {
     main.classList.add(...classes(config.mainClass), ...classes(config.inputGroupClass))
     main.classList.toggle('file-uplift-no-browse', !this._browse && Boolean(this._caption))
     if (this._caption && !this._external.captionContainer) main.append(this._caption)
-    // The buttons in the order of the original: clear, cancel, upload, browse.
-    const actions = [this._removeButton, this._cancelButton, this._uploadButton, this._browse].filter(Boolean)
+    // The buttons in the order of the original: clear, cancel, pause, upload, browse.
+    const actions = [this._removeButton, this._cancelButton, this._pauseButton, this._uploadButton, this._browse].filter(Boolean)
     if (actions.length) {
       const buttons = element('div', 'file-uplift-buttons')
       buttons.append(...actions)
@@ -552,7 +650,7 @@ class FileUplift extends BaseComponent {
       this._preview.classList.toggle('file-uplift-hide-content', config.hideThumbnailContent)
     }
     const preview = this._external.previewContainer ? null : this._preview
-    this._element.append(...[preview, this._progress, main, this._preview ? null : ownErrorBox, this._live].filter(Boolean))
+    this._element.append(...[preview, this._progress, this._stats, main, this._preview ? null : ownErrorBox, this._live].filter(Boolean))
   }
 
   // The parts of the preview (GH-6): the frames with their list and zoom, the close button
@@ -729,6 +827,9 @@ class FileUplift extends BaseComponent {
     if (this._cancelButton) {
       this._listen(this._cancelButton, `click${EVENT_KEY}`, () => this.cancel())
     }
+    if (this._pauseButton) {
+      this._listen(this._pauseButton, `click${EVENT_KEY}`, () => (this._isPaused() ? this.resume() : this.pause()))
+    }
     if (this._previewClose) {
       this._listen(this._previewClose, `click${EVENT_KEY}`, () => this._clearFromButton())
     }
@@ -859,6 +960,7 @@ class FileUplift extends BaseComponent {
     const token = {}
     this._selection = token
     this._progress.hidden = true
+    this._showStats(null)
     const config = this._config
     const labels = this._labels
     const ajax = this._isAjax()
@@ -888,6 +990,17 @@ class FileUplift extends BaseComponent {
     if (!count.error && config.maxTotalFileCount > 0 && total > config.maxTotalFileCount) {
       count.error = { message: formatLabel(labels.msgTotalFilesTooMany, { m: config.maxTotalFileCount, n: total }) }
     }
+    // `maxMultipleFileSize` (5.x), in KB: the files of a choice of more than one, together.
+    const bytes = selected.reduce((sum, file) => sum + file.size, 0)
+    if (!count.error && config.maxMultipleFileSize > 0 && selected.length > 1 && toKB(bytes, config.bytesToKB) > config.maxMultipleFileSize) {
+      count.error = {
+        message: formatLabel(labels.msgMultipleSizeTooLarge, {
+          name: selected.map(file => file.name).join(', '),
+          size: formatSize(bytes, config),
+          maxSize: formatSize(config.maxMultipleFileSize * config.bytesToKB, config)
+        })
+      }
+    }
     if (count.error) {
       if (!ajax) this._emptyInput()
       this._shown = [...this._stack]
@@ -896,6 +1009,7 @@ class FileUplift extends BaseComponent {
     }
     if (count.replace || !ajax || (!input.multiple && this._stack.length)) {
       this._stack = []
+      this._paused = false
     }
     // The frames of the previous choice leave, as `_clearPreview` of the original: all of
     // them without an upload route; with one, when the new files do not join others
@@ -1197,7 +1311,8 @@ class FileUplift extends BaseComponent {
     const record = this._list?.find(entry)
     if (!record) return
     this._list.setStatus(record, status)
-    this._list.setProgress(record, status === 'loading' ? 0 : null)
+    // A paused file keeps the progress it had.
+    if (status !== 'paused') this._list.setProgress(record, status === 'loading' ? 0 : null)
   }
 
   _setEntryProgress(entry, percent) {
@@ -1309,10 +1424,10 @@ class FileUplift extends BaseComponent {
     else formData.append(this._fieldName(), entry.file, entry.name)
   }
 
-  _request(run, body, context, onProgress) {
+  _request(run, body, context, onProgress, url = null) {
     const config = this._config
     const request = send({
-      url: uploadUrlFor(run.url ?? config.uploadUrl, config.encodeUrl),
+      url: uploadUrlFor(url ?? run.url ?? config.uploadUrl, config.encodeUrl),
       method: config.uploadMethod,
       headers: headersFor(config.headers, context),
       withCredentials: config.withCredentials,
@@ -1354,21 +1469,26 @@ class FileUplift extends BaseComponent {
     }
     const context = { index, file, files, formData, extra, batch: false }
     this._setEntryStatus(entry, 'loading')
-    this._request(run, formData, context, percent => {
-      this._fileProgress(run, index, percent)
-      this._setEntryProgress(entry, percent)
+    this._request(run, formData, context, (percent, fraction) => {
+      this._fileProgress(run, entry, index, percent, fraction * file.size)
     }).then(answer => {
-      if (answer) this._fileAnswered(run, entry, index, extra, formData, answer)
+      if (!answer) return
+      // The whole file was sent: the progress gets there before the outcome.
+      if (!answer.aborted) this._fileProgress(run, entry, index, 100, file.size)
+      if (!this._element || this._run !== run) return
+      const labels = this._labels
+      const result = interpret(answer, { labels, operation: labels.ajaxOperations.uploadThumb, showAjaxErrorDetails: this._config.showAjaxErrorDetails, parseResponse: this._config.parseResponse })
+      this._fileSettled(run, entry, index, result, { response: result.response, xhr: answer.xhr, status: result.status, extra, formData })
+      if (this._element && this._run === run) this._fileDone(run, index)
     })
   }
 
-  _fileAnswered(run, entry, index, extra, formData, answer) {
+  // The outcome of a file, uploaded or failed: the stack, its frame and its event.
+  _fileSettled(run, entry, index, result, detail) {
     const config = this._config
-    const labels = this._labels
-    const result = interpret(answer, { labels, operation: labels.ajaxOperations.uploadThumb, showAjaxErrorDetails: config.showAjaxErrorDetails, parseResponse: config.parseResponse })
-    const detail = { response: result.response, xhr: answer.xhr, status: result.status, extra, formData }
     if (result.success) {
       this._stack = this._stack.filter(item => item !== entry)
+      entry.resumable = null
       this._uploaded++
       this._setEntryStatus(entry, 'success')
       this._previewFromAnswer(result.response, [entry])
@@ -1378,27 +1498,184 @@ class FileUplift extends BaseComponent {
       // The failed request of a multiple upload names its file, as the original.
       const named = run.entries.length > 1 && !result.refused
       const message = named ? `${entry.name}: ${result.message}` : result.message
-      if (!config.retryErrorUploads || config.clearOnUploadError) this._stack = this._stack.filter(item => item !== entry)
+      if (!config.retryErrorUploads || config.clearOnUploadError || result.skipped) this._stack = this._stack.filter(item => item !== entry)
       this._setEntryStatus(entry, 'error')
       if (config.removeFromPreviewOnError) this._removeEntryFrame(entry)
       const id = this._frameIdOf(entry.file)
       if (config.clearOnUploadError) this._emptyInput()
       this._showErrors([{ message, index, file: entry.file, files: this.getFileStack(), event: 'fileuploaderror', ...detail, id }])
     }
-    if (this._element && this._run === run) this._fileDone(run, index)
   }
 
-  _fileProgress(run, index, percent) {
+  /**
+   * The files of a resumable upload (GH-12), one after the other, `processDelay` apart. A file
+   * that fails stops the upload, unless `skipErrorsAndProceed`.
+   */
+  async _uploadResumable(run, first = 0) {
+    const options = resumableOptions(this._config.resumableUploadOptions)
+    for (const [key, entry] of run.entries.entries()) {
+      if (key && this._config.processDelay > 0) await this._wait(this._config.processDelay)
+      if (this._run !== run) return
+      if (run.cancelled) break
+      const goes = await this._uploadChunks(run, entry, key, first + key, options)
+      if (this._run !== run) return
+      if (!goes) break
+    }
+    this._completeRun(run)
+  }
+
+  // A file in chunks. Returns whether the upload goes on with the next one.
+  async _uploadChunks(run, entry, key, index, options) {
+    const config = this._config
+    const labels = this._labels
+    const { file } = entry
+    const id = this._frameIdOf(file)
+    if (!this._triggerBefore('filepreajax', { id, index }).allowed) return true
+    if (this._run !== run) return false
+    const extra = this._extraData(null, index, file)
+    // The extra fields of every request: a handler of `filepreupload` can add others.
+    const common = appendData(new FormData(), extra)
+    const files = this.getFileStack()
+    const { allowed, message } = this._triggerBefore('filepreupload', { id, index, file, files, formData: common, extra })
+    if (this._run !== run) return false
+    if (!allowed) {
+      if (message) this._abortRun(run, message, { index, file, files, extra })
+      return !message
+    }
+    this._setEntryStatus(entry, 'loading')
+    entry.resumable ??= { chunkSize: 0, received: new Set(), response: {}, loaded: 0 }
+    const state = entry.resumable
+    // The same content for every part of the upload, also after a pause.
+    state.blob ??= typeof config.preProcessUpload === 'function' ? config.preProcessUpload(entry.id, file) : file
+    const alive = () => this._element && this._run === run
+    let last = null
+    const outcome = await uploadInChunks({
+      file, fileId: this._chunkId(file), name: entry.name, blob: state.blob, state, options, names: config.uploadParamNames,
+      common: [...common], bytesToKB: config.bytesToKB,
+      threads: config.maxAjaxThreads > 0 ? Math.min(options.maxThreads, config.maxAjaxThreads) : options.maxThreads,
+      log: text => console.warn(text),
+      emit: (name, payload) => {
+        if (!alive()) return false
+        this._trigger(name, { id, index, file, fileId: this._chunkId(file), extra, ...payload })
+        return alive()
+      },
+      post: async (url, formData, chunk, onProgress) => {
+        const context = { index, file, files, formData, extra, batch: false, chunk }
+        const answer = await this._request(run, formData, context, onProgress, url)
+        if (!answer) return null
+        const result = interpret(answer, { labels, operation: labels.ajaxOperations.uploadThumb, showAjaxErrorDetails: config.showAjaxErrorDetails, parseResponse: config.parseResponse })
+        last = { xhr: answer.xhr, status: result.status, formData }
+        return { result, answer }
+      },
+      onLoaded: bytes => {
+        // The bytes of a chunk that failed are sent again: the progress does not go back.
+        const advances = bytes > state.loaded
+        if (advances) state.loaded = bytes
+        const fraction = state.blob.size ? state.loaded / state.blob.size : 0
+        if (advances) this._fileProgress(run, entry, key, Math.floor(fraction * 100), fraction * file.size)
+        else run.loaded.set(key, fraction * file.size)
+      }
+    })
+    if (!outcome || !alive()) return false
+    const detail = { ...(last ?? { xhr: null, status: 0, formData: common }), extra }
+    if (outcome.status === 'success') {
+      if (run.statuses.get(key) !== 100) this._fileProgress(run, entry, key, 100, file.size)
+      if (!alive()) return false
+      this._fileSettled(run, entry, index, { success: true }, { ...detail, response: outcome.response })
+      return alive()
+    }
+    const response = outcome.result?.response ?? null
+    if (outcome.status === 'stopped') {
+      if (outcome.result) this._fileSettled(run, entry, index, outcome.result, { ...detail, response })
+      return false
+    }
+    // The other chunks in progress stop; those already received stay for a new upload.
+    for (const request of [...this._requests]) request.abort()
+    const error = outcome.result.message
+    const text = formatLabel(labels.msgResumableUploadRetriesExceeded, { file: entry.name, max: options.maxRetries, error })
+    this._trigger('filemaxretries', { id, index, file, fileId: this._chunkId(file), files, max: options.maxRetries, error, message: text })
+    if (!alive()) return false
+    this._fileSettled(run, entry, index, { ...outcome.result, message: text, refused: true, skipped: options.skipErrorsAndProceed }, { ...detail, response })
+    return alive() && options.skipErrorsAndProceed
+  }
+
+  // `generateFileId` names the file on the server too, when the application wants its own.
+  _chunkId(file) {
+    const { generateFileId } = this._config
+    return (typeof generateFileId === 'function' ? generateFileId(file) : null) || chunkFileId(file)
+  }
+
+  _wait(delay) {
+    return new Promise(resolve => this._scope.timeout(resolve, delay))
+  }
+
+  _runLoaded(run) {
+    return [...run.loaded.values()].reduce((sum, value) => sum + value, 0)
+  }
+
+  // The percent of an upload: the average of its files, as 4.4.7, or, in a resumable one, the
+  // bytes sent, as 5.x.
+  _runPercent(run) {
+    if (run.resumable && run.total > 0) return Math.min(100, Math.floor(this._runLoaded(run) / run.total * 100))
+    const total = [...run.statuses.values()].reduce((sum, value) => sum + value, 0)
+    return Math.floor(total / Math.max(1, run.entries.length))
+  }
+
+  // The progress of a file, or of the whole batch without `entry`. `progressDelay` limits how
+  // often it is shown.
+  _fileProgress(run, entry, index, percent, loaded) {
     if (this._run !== run) return
     run.statuses.set(index, percent)
-    const total = [...run.statuses.values()].reduce((sum, value) => sum + value, 0)
-    this._showProgress(Math.floor(total / run.entries.length))
+    run.loaded.set(index, loaded)
+    run.latest = { entry, index, percent }
+    const delay = this._config.progressDelay
+    const time = performance.now()
+    if (!(delay > 0) || !run.shownAt || time - run.shownAt >= delay) {
+      run.shownAt = time
+      this._advance(run)
+    } else if (!run.waiting) {
+      run.waiting = true
+      this._scope.timeout(() => {
+        run.waiting = false
+        run.shownAt = performance.now()
+        this._advance(run)
+      }, delay - (time - run.shownAt))
+    }
+  }
+
+  _advance(run) {
+    if (!this._element || this._run !== run) return
+    const { entry, index, percent } = run.latest
+    for (const item of entry ? [entry] : run.entries) {
+      if (item.status === 'loading') this._setEntryProgress(item, percent)
+    }
+    run.percent = entry ? this._runPercent(run) : percent
+    this._showProgress(run.percent)
+    const stats = run.stats.update(this._runLoaded(run))
+    this._showStats(stats)
+    this._trigger('fileajaxprogress', { id: entry ? this._frameIdOf(entry.file) : null, index: entry ? index : null, file: entry?.file ?? null, percent: run.percent, ...stats })
+  }
+
+  // The statistics under the progress bar (`showUploadStats`), gone once every byte is sent.
+  _showStats(stats) {
+    const shown = Boolean(stats) && this._config.showUploadStats && stats.total > 0 && stats.loaded < stats.total
+    this._stats.hidden = !shown
+    if (!shown) return
+    const { msgPendingTime, msgCalculatingTime } = this._labels
+    const { locale, bytesToKB } = this._config
+    const [time, speed] = this._stats.children
+    time.textContent = stats.pendingTime === null ? msgCalculatingTime : formatLabel(msgPendingTime, { time: formatDuration(stats.pendingTime, locale) })
+    speed.textContent = stats.bps > 0 ? formatSpeed(stats.bps, { locale, bytesToKB }) : ''
   }
 
   _fileDone(run, index) {
     run.done++
-    this._fileProgress(run, index, 100)
+    run.active--
+    // A file skipped by a handler, or aborted, counts as done in the progress.
+    if (run.statuses.get(index) !== 100) this._fileProgress(run, run.entries[index], index, 100, run.entries[index].file.size)
+    if (!this._element || this._run !== run) return
     if (run.done === run.entries.length) this._completeRun(run)
+    else if (run.queue.length) this._scope.timeout(() => this._uploadNext(run), this._config.queueDelay)
   }
 
   // One request for every file waiting, or for the extra data alone.
@@ -1418,9 +1695,8 @@ class FileUplift extends BaseComponent {
     const operation = run.entries.length ? labels.ajaxOperations.uploadBatch : labels.ajaxOperations.uploadExtra
     const context = { index: null, file: null, files, formData, extra, batch: true }
     for (const entry of run.entries) this._setEntryStatus(entry, 'loading')
-    this._request(run, formData, context, percent => {
-      this._showProgress(percent)
-      for (const entry of run.entries) this._setEntryProgress(entry, percent)
+    this._request(run, formData, context, (percent, fraction) => {
+      this._fileProgress(run, null, 0, percent, fraction * run.total)
     }).then(answer => {
       if (!answer) return
       const result = interpret(answer, { labels, operation, showAjaxErrorDetails: config.showAjaxErrorDetails, parseResponse: config.parseResponse })
@@ -1454,6 +1730,7 @@ class FileUplift extends BaseComponent {
   // as the abort object of the original; without one it stops quietly.
   _abortRun(run, message, payload) {
     run.cancelled = true
+    run.queue = []
     for (const request of [...this._requests]) request.abort()
     if (message) {
       this._showErrors([{ ...payload, message, event: 'filecustomerror' }])
@@ -1469,6 +1746,7 @@ class FileUplift extends BaseComponent {
       if (entry.status === 'loading') this._setEntryStatus(entry, 'new')
     }
     if (!this._stack.length) this._source.value = ''
+    this._showStats(null)
     if (run.cancelled) this._showProgress(100, labels.msgCancelled, 'error')
     else if (run.failed) this._showProgress(100, labels.msgUploadError, 'error')
     else this._showProgress(100, labels.msgUploadEnd, 'complete')
@@ -1483,18 +1761,25 @@ class FileUplift extends BaseComponent {
   _stopRun({ quiet = false } = {}) {
     const run = this._run
     if (!run) return
-    run.silent = true
-    this._run = null
-    for (const request of [...this._requests]) request.abort()
-    this._requests.clear()
-    for (const entry of run.entries) {
-      if (entry.status === 'loading') this._setEntryStatus(entry, 'new')
-    }
+    this._detachRun(run, 'new')
     if (quiet) {
       this._locked = false
       this._source.disabled = this._wasDisabled
     } else {
       this.unlock()
+    }
+  }
+
+  // Leaves an upload in progress: its requests stop and its answers are ignored.
+  _detachRun(run, status) {
+    run.silent = true
+    run.queue = []
+    this._run = null
+    for (const request of [...this._requests]) request.abort()
+    this._requests.clear()
+    this._showStats(null)
+    for (const entry of run.entries) {
+      if (entry.status === 'loading') this._setEntryStatus(entry, status)
     }
   }
 
@@ -1551,11 +1836,18 @@ class FileUplift extends BaseComponent {
       this._removeButton.disabled = disabled
     }
     if (this._uploadButton) {
-      this._uploadButton.hidden = this._new
+      // A paused upload goes on with its own button.
+      this._uploadButton.hidden = this._new || Boolean(this._pauseButton && this._isPaused() && !this._locked)
       this._uploadButton.disabled = disabled
     }
     if (this._cancelButton) {
       this._cancelButton.hidden = !this._locked
+    }
+    if (this._pauseButton) {
+      const paused = this._isPaused()
+      this._pauseButton.hidden = !this._run?.resumable && (!paused || this._locked)
+      this._pauseButton.disabled = disabled && !this._locked
+      fillPauseButton(this._pauseButton, paused, config, labels)
     }
     if (this._zoneTitle) {
       const hide = !this._new || initial

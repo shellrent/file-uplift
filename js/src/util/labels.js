@@ -12,7 +12,10 @@
 // - `closeTitle` names the close button of the error box, which the original labelled
 //   "Close" in English in every language (GH-2);
 // - `msgMoved` announces the new position of a preview sorted with the keyboard (GH-6);
-// - `msgTotalFilesTooMany` is the text of 5.x for `maxTotalFileCount` (GH-7).
+// - `msgTotalFilesTooMany` is the text of 5.x for `maxTotalFileCount` (GH-7);
+// - the texts of the resumable uploads, of their statistics and of `maxMultipleFileSize` are
+//   those of 5.x; `resumeLabel` and `resumeTitle` name the pause button of a paused upload
+//   (GH-12).
 //
 // Placeholders are named, as in the original (`{name}`, `{size}`, `{n}`…), and
 // `formatLabel` fills them as text.
@@ -25,16 +28,22 @@ const en = {
   closeTitle: 'Close',
   cancelLabel: 'Cancel',
   cancelTitle: 'Abort ongoing upload',
+  pauseLabel: 'Pause',
+  pauseTitle: 'Pause ongoing upload',
+  resumeLabel: 'Resume',
+  resumeTitle: 'Resume the paused upload',
   uploadLabel: 'Upload',
   uploadTitle: 'Upload selected files',
   msgNo: 'No',
   msgNoFilesSelected: 'No files selected',
   msgCancelled: 'Cancelled',
+  msgPaused: 'Paused',
   msgPlaceholder: 'Select {files}...',
   msgZoomModalHeading: 'Detailed Preview',
   msgFileRequired: 'You must select a file to upload.',
   msgSizeTooSmall: 'File "{name}" ({size} KB) is too small and must be larger than {minSize} KB.',
   msgSizeTooLarge: 'File "{name}" ({size} KB) exceeds maximum allowed upload size of {maxSize} KB.',
+  msgMultipleSizeTooLarge: 'Files "{name}" ({size}) exceed the maximum allowed upload size of {maxSize}.',
   msgFilesTooLess: 'You must select at least {n} {files} to upload.',
   msgFilesTooMany: 'Number of files selected for upload ({n}) exceeds maximum allowed limit of {m}.',
   msgTotalFilesTooMany: 'You can upload a maximum of {m} files ({n} files detected).',
@@ -58,9 +67,13 @@ const en = {
   msgUploadAborted: 'The file upload was aborted',
   msgUploadThreshold: 'Processing...',
   msgUploadBegin: 'Initializing...',
+  msgUploadResume: 'Resuming upload…',
   msgUploadEnd: 'Done',
   msgUploadEmpty: 'No valid data available for upload.',
   msgUploadError: 'Error',
+  msgResumableUploadRetriesExceeded: 'Upload aborted beyond {max} retries for file "{file}"! Error details: {error}',
+  msgPendingTime: '{time} remaining',
+  msgCalculatingTime: 'calculating time remaining',
   msgValidationError: 'Validation Error',
   msgLoading: 'Loading file {index} of {files} …',
   msgProgress: 'Loading file {index} of {files} - {name} - {percent}% completed.',
@@ -93,7 +106,8 @@ const en = {
     indicatorNewTitle: 'Not uploaded yet',
     indicatorSuccessTitle: 'Uploaded',
     indicatorErrorTitle: 'Upload Error',
-    indicatorLoadingTitle: 'Uploading ...'
+    indicatorLoadingTitle: 'Uploading ...',
+    indicatorPausedTitle: 'Upload paused'
   },
   previewZoomButtonTitles: {
     prev: 'View previous file',
@@ -114,16 +128,22 @@ const it = {
   closeTitle: 'Chiudi',
   cancelLabel: 'Annulla',
   cancelTitle: 'Annulla i caricamenti in corso',
+  pauseLabel: 'Pausa',
+  pauseTitle: 'Metti in pausa il caricamento',
+  resumeLabel: 'Riprendi',
+  resumeTitle: 'Riprendi il caricamento in pausa',
   uploadLabel: 'Carica',
   uploadTitle: 'Carica i file selezionati',
   msgNo: 'No',
   msgNoFilesSelected: 'Nessun file selezionato',
   msgCancelled: 'Annullato',
+  msgPaused: 'In pausa',
   msgPlaceholder: 'Seleziona {files}...',
   msgZoomModalHeading: 'Anteprima dettagliata',
   msgFileRequired: 'Devi selezionare un file da caricare.',
   msgSizeTooSmall: 'Il file "{name}" ({size} KB) è troppo piccolo, deve essere almeno di {minSize} KB.',
   msgSizeTooLarge: 'Il file "{name}" ({size} KB) eccede la dimensione massima di caricamento di {maxSize} KB.',
+  msgMultipleSizeTooLarge: 'I file "{name}" ({size}) superano la dimensione massima di {maxSize}.',
   msgFilesTooLess: 'Devi selezionare almeno {n} {files} da caricare.',
   msgFilesTooMany: 'Il numero di file selezionati per il caricamento ({n}) eccede il numero massimo di file accettati {m}.',
   msgTotalFilesTooMany: 'Puoi caricare al massimo {m} file ({n} file rilevati).',
@@ -147,9 +167,13 @@ const it = {
   msgUploadAborted: 'Il caricamento del file è stato interrotto',
   msgUploadThreshold: 'In lavorazione...',
   msgUploadBegin: 'Inizializzazione...',
+  msgUploadResume: 'Ripresa del caricamento…',
   msgUploadEnd: 'Fatto',
   msgUploadEmpty: 'Dati non disponibili',
   msgUploadError: 'Errore',
+  msgResumableUploadRetriesExceeded: 'Caricamento del file "{file}" interrotto dopo {max} nuovi tentativi. Dettagli dell\'errore: {error}',
+  msgPendingTime: 'tempo rimanente: {time}',
+  msgCalculatingTime: 'calcolo del tempo rimanente',
   msgValidationError: 'Errore di convalida',
   msgLoading: 'Caricamento file {index} di {files}…',
   msgProgress: 'Caricamento file {index} di {files} - {name} - {percent}% completato.',
@@ -182,7 +206,8 @@ const it = {
     indicatorNewTitle: 'Non ancora caricato',
     indicatorSuccessTitle: 'Caricato',
     indicatorErrorTitle: 'Errore di caricamento',
-    indicatorLoadingTitle: 'Caricamento ...'
+    indicatorLoadingTitle: 'Caricamento ...',
+    indicatorPausedTitle: 'Caricamento in pausa'
   },
   previewZoomButtonTitles: {
     prev: 'Vedi il file precedente',

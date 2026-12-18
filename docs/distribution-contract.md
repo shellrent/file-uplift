@@ -165,7 +165,7 @@ publishing (OIDC) and no token:
 **A release:**
 
 1. In a pull request, change the version without creating the tag, for example
-   `npm version prerelease --preid rc --no-git-tag-version` (from `0.1.0-rc.0` to `0.1.0-rc.1`),
+   `npm version prerelease --preid rc --no-git-tag-version` (from `0.1.0-rc.1` to `0.1.0-rc.2`),
    and move the `Unreleased` entries of the [changelog](../CHANGELOG.md) under the version.
 2. After the merge, create the `v<version>` tag from `main` and push it.
 3. The workflow repeats the checks and stages the archive.

@@ -124,7 +124,7 @@ test('a failed file is uploaded again by a new upload', async ({ page }) => {
   await events(page)
   await page.getByRole('button', { name: 'Upload' }).click()
   await complete(page)
-  expect((await events(page)).map(event => event.name)).toEqual(['filelock', 'filebatchpreupload', 'filepreajax', 'filepreupload', 'fileuploaded', 'fileunlock', 'filebatchuploadcomplete'])
+  expect((await events(page, event => event.name !== 'fileajaxprogress')).map(event => event.name)).toEqual(['filelock', 'filebatchpreupload', 'filepreajax', 'filepreupload', 'fileuploaded', 'fileunlock', 'filebatchuploadcomplete'])
   await expect(page.locator('.file-uplift-error')).toBeHidden()
 })
 
@@ -161,9 +161,10 @@ test('dispose during an upload aborts it without errors or events', async ({ pag
   await field(page, { attributes: '', config: { uploadUrl: '/upload-slow' } })
   await page.setInputFiles('#field', [text('big.bin', 4 * 1024 * 1024)])
   await page.getByRole('button', { name: 'Upload' }).click()
-  await events(page)
   expect(await page.evaluate(() => {
     window.instance.dispose()
+    // The events of the progress up to now do not count.
+    window.events.splice(0)
     const input = document.getElementById('field')
     return [input.disabled, input.parentElement.id, document.querySelectorAll('.file-uplift').length]
   })).toEqual([false, 'form', 0])

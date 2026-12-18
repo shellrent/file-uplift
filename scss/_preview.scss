@@ -26,6 +26,7 @@
   --#{$prefix}frame-indicator-success-color: #{$frame-indicator-success-color};
   --#{$prefix}frame-indicator-error-color: #{$frame-indicator-error-color};
   --#{$prefix}frame-indicator-loading-color: #{$frame-indicator-loading-color};
+  --#{$prefix}frame-indicator-paused-color: #{$frame-indicator-paused-color};
   --#{$prefix}frame-progress-height: #{$frame-progress-height};
   --#{$prefix}frame-dragging-opacity: #{$frame-dragging-opacity};
   --#{$prefix}default-preview-color: #{$default-preview-color};
@@ -78,6 +79,10 @@
 
 .file-uplift-icon-indicator-loading {
   --#{$prefix}icon-image: var(--#{$prefix}loading-icon);
+}
+
+.file-uplift-icon-indicator-paused {
+  --#{$prefix}icon-image: var(--#{$prefix}pause-icon);
 }
 
 // The close button of the preview (`showClose`) clears the field. It takes its own row, at
@@ -263,6 +268,10 @@
 
   [data-file-uplift-status="loading"] & {
     color: var(--#{$prefix}frame-indicator-loading-color);
+  }
+
+  [data-file-uplift-status="paused"] & {
+    color: var(--#{$prefix}frame-indicator-paused-color);
   }
 }
 

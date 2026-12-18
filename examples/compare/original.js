@@ -1,7 +1,8 @@
-import { appendLog, fields, versionFromLocation, versions } from './scenarios.js'
+import { appendLog, fieldsOf, versionFromLocation, versions } from './scenarios.js'
 
 const root = document.querySelector('[data-frame]')
 const version = versions[versionFromLocation()]
+const fields = fieldsOf(versionFromLocation())
 
 // Classic scripts, one after the other: the original expects a global jQuery.
 const load = src => new Promise((resolve, reject) => {

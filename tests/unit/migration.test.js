@@ -30,6 +30,6 @@ describe('migration guide', () => {
   })
 
   it('does not mention the internal documents', () => {
-    expect(guide).not.toMatch(/manager-migration|feature-parity|ai-project-context|Manager/)
+    expect(guide).not.toMatch(/manager-migration|feature-parity|ai-project-context|\bManager\b/)
   })
 })

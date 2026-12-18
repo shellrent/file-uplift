@@ -196,6 +196,21 @@ Made by the maintainer on the choices proposed in GH-11.
 | Criteria of `1.0.0` | The component verified and correct, the issues finished and no open bug. It **does not wait for the adoption in the Manager**, which can come before or after |
 | README of the release candidates | It installs `@next`, also from the CDN, until `1.0.0`; then the plain package name |
 
+### Decisions of 2026-12-18: resumable and parallel uploads (GH-12)
+
+Made by the maintainer on the choices proposed in GH-12.
+
+| Topic | Decision |
+| --- | --- |
+| Parallel requests | At most 5 at a time by default, as 5.x. It changes the behavior of `0.1.0-rc.0`, which sent them all at once as 4.4.7; `maxAjaxThreads: 0` gives it back |
+| Format of the chunks | That of 5.5.4, `fileId` included, so that the server does not change; without the `initialPreview*` fields repeated in every request |
+| Last chunk | Sent alone, after the others, so that `fileuploaded` always has the answer of the complete file |
+| Pause button | It becomes "Resume" while paused (new labels `resumeLabel` and `resumeTitle`, new event `fileuploadresumed`); the upload button is hidden meanwhile. In 5.5.4 the upload button resumed |
+| Cancel | `cancel()` forgets the chunks sent, also while paused |
+| Retries exceeded | `filemaxretries`, and also `fileuploaderror`, so that an application that handles the errors of an upload sees it |
+| Statistics | Of the whole upload, under the bar; the speed is the average of the last seconds |
+| Remaining 5.x rows | `maxMultipleFileSize` done here, because no task had it; `showDescriptionClose` **not supported**; `getFileList` not needed |
+
 ## How to port bootstrap-fileinput
 
 The work is a port of behavior, not of code. For every task:
@@ -274,6 +289,7 @@ own content:
 | `js/src/field/view.js`, `js/src/field/drop.js` | DOM of the field (caption, buttons, drop zone, error box, live region); content of a drop and guard of the document (GH-2) |
 | `js/src/util/validation.js`, `js/src/util/size.js` | Validation rules and size formatting, pure functions (GH-2) |
 | `js/src/util/image.js`, `js/src/image/bitmap.js` | Images (GH-8): target size, type, which files are resized and oriented, the EXIF orientation read and reset without piexif (pure functions); decoding with `createImageBitmap` and the canvas of the resize |
+| `js/src/upload/resumable.js`, `js/src/upload/stats.js` | Uploads in chunks with the format of 5.5.4, queue and retries; speed and remaining time (GH-12) |
 | `js/src/upload/request.js` | Upload engine independent of the field: headers, body, `XMLHttpRequest`, meaning of the answers (GH-3) |
 | `js/src/preview/` | Previews (GH-6): which preview a file gets (`types.js`), the DOM of the frames (`frame.js`), the list of frames with readings, statuses and sorting (`list.js`), the zoom in a `<dialog>` (`zoom.js`); the files on the server (`initial.js`, GH-7) |
 | `js/src/options.js` | Option set with defaults and types, by group and task |
@@ -395,6 +411,12 @@ own content:
   engines. The trusted publisher (`release.yml`, environment `npm`) is configured; the next
   version is the first one released through the workflow. npm also shows `0.0.0-stage`, its own
   placeholder. GH-11 stays open for the adoption in the Manager.
+- GH-12 (resumable and parallel uploads), on the branch `feat/12-resumable-uploads` from `main`:
+  chunks, pause and resume, statistics, parallel requests, `maxMultipleFileSize`, the simulated
+  routes that keep the chunks, a field on the comparison page with 5.5.4 and a demo on the
+  site. With it every row of the requirements is Done, not supported or not needed. The same
+  pull request has the version `0.1.0-rc.1`, the first one for the release workflow: after the
+  merge, the tag on request of the maintainer (2026-12-18).
 - The maintainer created on 2026-12-17 the DNS record of `file-uplift.shellrent.dev`, a CNAME
   to `shellrent.github.io`, for the documentation site of GH-10. Logo and cover are in
   `docs/assets/` (the cover is the version with "File uploads, elevated.").

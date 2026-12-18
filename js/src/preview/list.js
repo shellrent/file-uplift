@@ -32,7 +32,8 @@ const DEFAULT_ACTIONS = {
   indicatorNew: null,
   indicatorSuccess: null,
   indicatorError: null,
-  indicatorLoading: null
+  indicatorLoading: null,
+  indicatorPaused: null
 }
 
 /** The actions of a configuration: the built-in ones, with `fileActionSettings` over them. */

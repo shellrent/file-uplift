@@ -38,9 +38,9 @@ engines).
 | `showCancel` | Button that aborts the upload | 4.4.7 | | Done | Shown during the upload (GH-3, `upload-dom.test.js`, `upload.spec.js`) |
 | `showClose` | Close icon of the preview | 4.4.7 | | Done | It clears the field (GH-6, `preview-dom.test.js`, `previews.spec.js`) |
 | `showUploadedThumbs` | Keeps the thumbnails of uploaded files | 4.4.7 | ✓ (`false`) | Done | GH-6, `preview-dom.test.js` |
-| `showPause` | Pause button (resumable uploads) | 5.x | | To do | With resumable uploads |
-| `showUploadStats` | Speed and remaining time during the upload | 5.x | | To do | |
-| `showDescriptionClose` | Close button of the description of the error | 5.x | | To do | |
+| `showPause` | Pause button (resumable uploads) | 5.x | | Done | It becomes "Resume" while paused (GH-12, `resumable.test.js`, `resumable-dom.test.js`, `resumable.spec.js`) |
+| `showUploadStats` | Speed and remaining time during the upload | 5.x | | Done | Of the whole upload, under the bar (GH-12, `resumable.test.js`, `resumable-dom.test.js`, `resumable.spec.js`) |
+| `showDescriptionClose` | Close button of the description in the zoom | 5.x | | Not supported | The zoom has no description |
 | `browseOnZoneClick` | Clicking the drop zone opens the file dialog | 4.4.7 | | Done | The title is a button: Tab, Enter and Space (GH-2, `field-dom.test.js`, `field.spec.js`) |
 | `dropZoneEnabled` | Drop zone in the preview area | 4.4.7 | ✓ (`setDropArea()`) | Done | With an upload route and the preview, as the original (GH-2, `field-dom.test.js`, `field.spec.js`) |
 | `dropZoneTitle`, `dropZoneClickTitle` | Texts of the drop zone | 4.4.7 | ✓ | Done | In the labels (GH-2, `field-dom.test.js`, `field.spec.js`) |
@@ -50,7 +50,7 @@ engines).
 | `removeClass`, `removeIcon`, `removeLabel`, `removeTitle` | Clear button | 4.4.7 | | Done | GH-2, `field-dom.test.js`, `field.spec.js` |
 | `uploadClass`, `uploadIcon`, `uploadLabel`, `uploadTitle` | Upload button | 4.4.7 | | Done | GH-3, `upload-dom.test.js`, `upload.spec.js` |
 | `cancelClass`, `cancelIcon`, `cancelLabel`, `cancelTitle` | Cancel button | 4.4.7 | | Done | GH-3, `upload-dom.test.js`, `upload.spec.js` |
-| `pauseClass`, `pauseIcon` | Pause button | 5.x | | To do | |
+| `pauseClass`, `pauseIcon` | Pause button | 5.x | | Done | GH-12, `resumable-dom.test.js` |
 | `mainTemplate`, `layoutTemplates`, `customLayoutTags` | Markup of the parts | 4.4.7 | | Not supported | The component builds its structure: classes, tokens and the `el*` options change its look (decision of 2026-12-18, GH-9) |
 | `elCaptionContainer`, `elCaptionText`, `elErrorContainer` | Parts placed in host elements | 4.4.7 | | Done | Given back on dispose (GH-2, `field-dom.test.js`) |
 | `elPreviewContainer`, `elPreviewImage`, `elPreviewStatus` | Preview parts placed in host elements | 4.4.7 | | Done | Given back on dispose (GH-6, `preview-dom.test.js`, `previews.spec.js`) |
@@ -71,7 +71,7 @@ engines).
 | `maxTotalFileCount` | Total files, initial ones included | 5.x | | Done | With the 5.x text `msgTotalFilesTooMany` (GH-7, `initial-dom.test.js`, `initial.spec.js`) |
 | `validateInitialCount` | Counts the files of the initial preview | 4.4.7 | | Done | Without `overwriteInitial`, in `maxFileCount`, `minFileCount` and `required` (GH-7, `initial-dom.test.js`, `initial.spec.js`) |
 | `maxFileSize`, `minFileSize` | Size in KB | 4.4.7 | ✓ (`setMaxFileSize()`) | Done | Numbers with `Intl.NumberFormat`; `minFileSize: 0` refuses empty files as 4.4.7 (GH-2, `validation.test.js`, `field.spec.js`) |
-| `maxMultipleFileSize` | Total size of a selection | 5.x | | To do | Needs the 5.x text `msgMultipleSizeTooLarge` |
+| `maxMultipleFileSize` | Total size of a selection | 5.x | | Done | With the text `msgMultipleSizeTooLarge`; it refuses the whole choice (GH-12, `resumable-dom.test.js`) |
 | `bytesToKB` | Unit of the sizes | 5.x | | Done | GH-2, `validation.test.js` |
 | `fileSizeGetter` | Formatting of the sizes | 4.4.7 | | Done | `formatSize` with `Intl.NumberFormat`, in the footer of the frames (GH-2, GH-6, `validation.test.js`, `preview-dom.test.js`, `previews.spec.js`) |
 | `allowedFileTypes` | Allowed types: `image`, `html`, `text`, `video`, `audio`, `flash`, `object` | 4.4.7 | | Done | `flash` dropped (GH-2, `validation.test.js`, `field.spec.js`) |
@@ -96,22 +96,22 @@ their tests are `tests/unit/upload-request.test.js` (the engine, with a fake
 | Option | Behavior | Version | Manager | Status | Notes |
 | --- | --- | --- | --- | --- | --- |
 | `uploadUrl` | Upload route; without it, the files go with the form submit | 4.4.7 | ✓ | Done | Asynchronous upload with `XMLHttpRequest` (GH-3, `upload-dom.test.js`, `upload.spec.js`); without it the input holds the files waiting through `DataTransfer` (GH-4, `forms-dom.test.js`, `forms.spec.js`) |
-| `uploadAsync` | One request per file (`true`) or one per batch | 4.4.7 | ✓ (default `true`) | Done | All the requests at once, as 4.4.7 (GH-3, `upload-dom.test.js`, `upload.spec.js`) |
+| `uploadAsync` | One request per file (`true`) or one per batch | 4.4.7 | ✓ (default `true`) | Done | At most `maxAjaxThreads` requests at a time (GH-3, GH-12, `upload-dom.test.js`, `upload.spec.js`) |
 | Upload at selection | The Manager calls `upload` on `filebatchselected` | — | ✓ | Done | `autoUpload` option (decision of 2026-12-17; GH-3, `upload-dom.test.js`, `upload.spec.js`) |
 | `uploadExtraData` | Extra fields, object or function | 4.4.7 | ✓ (`setExtraData()`) | Done | Function of `(id, index, file)`; alone when there are no files (GH-3, `upload-request.test.js`, `upload-dom.test.js`, `upload.spec.js`) |
 | `ajaxSettings`, `mergeAjaxCallbacks` | jQuery ajax settings | 4.4.7 | | Done | Replaced by `uploadMethod`, `headers`, `withCredentials`, `beforeSend` and `parseResponse` (GH-3, `upload-request.test.js`, `upload-dom.test.js`, `upload.spec.js`) |
 | `uploadUrlThumb` | Upload of a single thumbnail | 4.4.7 | | Done | The upload button of a frame (GH-6, `preview-dom.test.js`, `previews.spec.js`) |
-| `uploadParamNames` | Names of the request fields | 5.x | | To do | With the resumable uploads (GH-12); `file_id` is sent as 4.4.7 |
+| `uploadParamNames` | Names of the request fields | 5.x | | Done | Those of the chunks; `file_id` is sent as 4.4.7 (GH-12, `resumable.test.js`, `resumable-dom.test.js`) |
 | `encodeUrl` | URL encoding | 5.x | | Done | `encodeURI`, default `true` as 5.x (GH-3, `upload-request.test.js`, `upload-dom.test.js`) |
-| `maxAjaxThreads`, `queueDelay`, `processDelay`, `progressDelay`, `bitrateUpdateDelay` | Parallel requests and timings | 5.x | | To do | GH-12 |
+| `maxAjaxThreads`, `queueDelay`, `processDelay`, `progressDelay`, `bitrateUpdateDelay` | Parallel requests and timings | 5.x | | Done | 5 requests at a time by default, as 5.x; 0 for all at once, as 4.4.7 (GH-12, `resumable.test.js`, `resumable-dom.test.js`, `resumable.spec.js`) |
 | `retryErrorUploads` | Failed files can be uploaded again | 4.4.7 | | Done | Without it the failed files leave the stack (GH-3, `upload-dom.test.js`, `upload.spec.js`) |
 | `removeFromPreviewOnError` | A refused file leaves the preview | 4.4.7 | | Done | At the selection and at the upload (GH-6, `preview-dom.test.js`, `previews.spec.js`) |
 | `preProcessUpload` | Hook before each request | 5.x | | Done | `preProcessUpload(fileId, file)` gives what is sent (GH-3, `upload-dom.test.js`) |
 | Clear on error | The Manager clears the field when an upload fails and shows the message | — | ✓ | Done | `clearOnUploadError` option (GH-3, `upload-dom.test.js`, `upload.spec.js`) |
-| `enableResumableUpload`, `resumableUploadOptions` | Chunked, resumable uploads with pause | 5.x | | To do | Last phase of the plan |
+| `enableResumableUpload`, `resumableUploadOptions` | Chunked, resumable uploads with pause | 5.x | | Done | The request format of 5.5.4; `fallback` is not needed (GH-12, `resumable.test.js`, `resumable-dom.test.js`, `resumable.spec.js`) |
 | `progressClass`, `progressCompleteClass`, `progressErrorClass`, `progressUploadThreshold` | Progress bar | 4.4.7 | ✓ (default) | Done | `role="progressbar"` with `aria-valuenow` and `aria-valuetext` (GH-3, `upload-dom.test.js`, `upload.spec.js`) |
 | `progressThumbClass` | Progress of the previews | 5.x | | Done | GH-6, `preview-dom.test.js`, `previews.spec.js` |
-| `progressInfoClass`, `progressPauseClass` | Statistics and pause | 5.x | | To do | GH-12 |
+| `progressInfoClass`, `progressPauseClass` | Start and pause of a resumable upload | 5.x | | Done | GH-12, `resumable-dom.test.js` |
 | Response | `{}` = success; `{ error }` = refused; `initialPreview*` in the answer updates the preview | 4.4.7 | ✓ | Done | The answer is in `response`; with `initialPreview` the uploaded files become files on the server (GH-3, GH-7, `upload-request.test.js`, `upload.spec.js`, `initial-dom.test.js`, `initial.spec.js`) |
 | HTTP error | Message of the server, `showAjaxErrorDetails` | 4.4.7 | ✓ (`{ message }` of the Manager) | Done | `msgAjaxError` followed by the `message` of the answer or its text; `parseResponse` for another convention (GH-3, `upload-request.test.js`, `upload.spec.js`) |
 | Header `X-Requested-With` | Sent by jQuery ajax | 4.4.7 | ✓ | Done | Sent by default, removed with `headers: { 'X-Requested-With': null }` (decision of 2026-12-17; GH-3, `upload-request.test.js`, `upload.spec.js`) |
@@ -183,7 +183,7 @@ is shown by the task of its part.
 | `fileSingle`, `filePlural`, `removeLabel`, `removeTitle`, `cancelLabel`, `cancelTitle`, `uploadLabel`, `uploadTitle`, `dropZoneClickTitle`, `msgNo`, `msgNoFilesSelected`, `msgPlaceholder`, `msgSelected`, `msgProgress`, `msgLoading`, `msgZoomModalHeading`, `previewZoomButtonTitles` | |
 | `msgSizeTooSmall`, `msgFilesTooLess`, `msgFileRequired`, `msgFileTypes`, `msgFoldersNotAllowed`, `msgInvalidFileName`, `msgImageWidthSmall`, `msgImageWidthLarge`, `msgImageHeightSmall`, `msgImageHeightLarge`, `msgImageResizeError`, `msgImageResizeException`, `msgValidationError` | |
 | `msgUploadAborted`, `msgUploadBegin`, `msgUploadEnd`, `msgUploadEmpty`, `msgUploadError`, `msgUploadThreshold`, `msgAjaxError`, `msgAjaxProgressError`, `ajaxOperations`, `msgFilePreviewAborted`, `msgFilePreviewError` | |
-| Texts added in 5.x (pause, resume, statistics, totals) | |
+| Texts added in 5.x: `pauseLabel`, `pauseTitle`, `msgPaused`, `msgUploadResume`, `msgPendingTime`, `msgCalculatingTime`, `msgResumableUploadRetriesExceeded`, `msgMultipleSizeTooLarge`, `msgTotalFilesTooMany` (GH-7, GH-12) | |
 
 ## 8. Methods
 
@@ -201,7 +201,8 @@ is shown by the task of its part.
 | `addToStack`, `clearStack`, `updateStack` | Changes to the files waiting | 4.4.7 | | Done (GH-4, `forms-dom.test.js`, `forms.spec.js`) |
 | `getPreview`, `getFrames`, `readFiles`, `zoom` | Previews and reading | 4.4.7 | | Done (GH-6, `preview-dom.test.js`, `previews.spec.js`); `getPreview` returns the initial preview of the options, GH-7 the files on the server |
 | `getExif` | EXIF data of an image | 4.4.7 | | Done (GH-8, `image-dom.test.js`): `{ orientation }` only |
-| `pause`, `resume`, `getFileList` and the other 5.x methods | Resumable uploads | 5.x | | To do |
+| `pause`, `resume` | Resumable uploads | 5.x | | Done (GH-12, `resumable.test.js`, `resumable-dom.test.js`, `resumable.spec.js`) |
+| `getFileList` | The files waiting | 5.x | | Not needed: `getFileStack()` |
 
 Every method also works through the optional jQuery plugin, `$(el).fileUplift('method')`
 (GH-9, `tests/browser/jquery.spec.js`).
@@ -229,7 +230,8 @@ implement them.
 | `filelock`, `fileunlock` | Lock | 4.4.7 | | Done (GH-3, `upload-dom.test.js`) |
 | `filedisabled`, `fileenabled` | Disabled state | 4.4.7 | | Done (GH-4, `forms-dom.test.js`, `forms.spec.js`) |
 | `filesorted`, `filezoomshow`, `filezoomshown`, `filezoomhide`, `filezoomhidden`, `filezoomprev`, `filezoomnext` | Sorting, zoom | 4.4.7 | | Done: the zoom events follow the `<dialog>` (the original raised `filezoom` + the event of the Bootstrap modal) (GH-6, `preview-dom.test.js`, `previews.spec.js`, `previews.spec.js`) |
-| Pause, resume, chunk and resumable upload events | Resumable uploads | 5.x | | To do |
+| `fileuploadpaused`, `fileuploadresumed`, `fileuploadcancelled`, `filemaxretries`, `fileajaxprogress` | Pause, cancel, retries and progress | 5.x | | Done; `fileuploadresumed` is new (GH-12, `resumable.test.js`, `resumable-dom.test.js`, `resumable.spec.js`) |
+| `filechunkbeforesend`, `filechunksuccess`, `filechunkerror`, `filechunkajaxerror`, `filechunkcomplete`, `filetestbeforesend`, `filetestsuccess`, `filetesterror`, `filetestajaxerror`, `filetestcomplete` | Chunks and test of the chunks on the server | 5.x | | Done (GH-12, `resumable.test.js`, `resumable-dom.test.js`, `resumable.spec.js`) |
 
 ## Intended differences
 
@@ -354,3 +356,23 @@ In addition to the notes in the tables:
     become `event.waitUntil()` and `event.message`. In `filebeforedelete` of 4.4.7 `true`
     stopped the delete; here the promise answers whether to go on;
   - the texts among the options move into `labels` only through the adapter.
+- Parallel and resumable uploads (GH-12), see the [interaction contract](interaction-contract.md#resumable-uploads),
+  checked on the comparison page against 5.5.4: the requests have the same fields, and an upload
+  begun by 5.5.4 is finished by File Uplift with the missing chunks only:
+  - `initialPreview`, `initialPreviewConfig` and `initialPreviewThumbTags` are not sent with each
+    request, and the request of the test has the right `fileName` (5.5.4 sent `undefined`);
+  - the last chunk goes alone, after the others, so that the answer of the complete file is the one
+    in `fileuploaded`; a chunk counts as received also when the answer does not repeat its
+    index;
+  - an empty file is sent, as one empty chunk (5.5.4 raised `fileuploaded` without a request);
+  - `filebatchpreupload`, `filepreajax` and `filepreupload` are raised once for a file, and the
+    fields added to their `formData` go with every chunk (5.5.4 raised `filepreajax` for each
+    request and not the others); `preProcessUpload` applies to the file before it is cut;
+  - a file that exceeds the retries raises `filemaxretries` and also `fileuploaderror`;
+  - the pause button resumes a paused upload; `fileuploadresumed` is new;
+  - the speed is the average of the last seconds (5.5.4 multiplied a sorted log by 64), and the
+    statistics are those of the whole upload, not repeated in each frame;
+  - `queueDelay`, which 5.5.4 declares and does not use, is the wait before a queued file starts;
+    `progressDelay` limits the updates without delaying the first one;
+  - a wrong number in `resumableUploadOptions` throws `RangeError`, instead of turning the chunks
+    off with a message in the console.

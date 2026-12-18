@@ -53,4 +53,22 @@ describe('mock upload routes', () => {
     expect(request('/examples/api/delete').body).toEqual({ deleted: null })
     expect(request('/examples/api/delete-error').body).toEqual({ error: 'The file could not be deleted.' })
   })
+
+  it('stores the chunks of a resumable upload until the file is complete, and answers the chunk test', () => {
+    const store = new Map()
+    const send = (index, { search = '', retry = 0, id = 'f', size = 10 } = {}) => answer({
+      method: 'POST', pathname: '/examples/api/upload-chunk', query: new URLSearchParams(search), headers: { 'x-requested-with': 'XMLHttpRequest' }, store,
+      form: { fields: { fileId: [id], chunkIndex: [String(index)], chunkCount: ['3'], retryCount: [String(retry)] }, files: [{ field: 'fileBlob', name: 'a', size }] }
+    })
+    const test = id => answer({ method: 'POST', pathname: '/examples/api/upload-chunk-test', query: new URLSearchParams(), headers: { 'x-requested-with': 'XMLHttpRequest' }, store, form: { fields: { fileId: [id] }, files: [] } }).body
+    expect(test('f')).toEqual({ chunksUploaded: [] })
+    expect(send(0).body).toEqual({ chunkIndex: 0, received: 1 })
+    expect(send(2, { size: 4 }).body).toEqual({ chunkIndex: 2, received: 2 })
+    expect(test('f')).toEqual({ chunksUploaded: [0, 2] })
+    expect(send(1, { search: 'fail=1' }).body).toEqual({ error: 'The chunk was lost.' })
+    expect(send(1, { search: 'broken=1', retry: 3 }).status).toBe(500)
+    expect(send(1, { search: 'fail=1', retry: 1 }).body).toEqual({ chunkIndex: 1, received: 3, complete: true, size: 24 })
+    expect(test('f')).toEqual({ chunksUploaded: [] })
+    expect(send(3).status).toBe(400)
+  })
 })

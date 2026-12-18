@@ -63,6 +63,8 @@
   --#{$prefix}close-icon: #{escape-svg($close-icon)};
   --#{$prefix}upload-icon: #{escape-svg($upload-icon)};
   --#{$prefix}cancel-icon: #{escape-svg($cancel-icon)};
+  --#{$prefix}pause-icon: #{escape-svg($pause-icon)};
+  --#{$prefix}resume-icon: #{escape-svg($resume-icon)};
   --#{$prefix}progress-height: #{$progress-height};
   --#{$prefix}progress-font-size: #{$progress-font-size};
   --#{$prefix}progress-bg: #{$progress-bg};
@@ -71,6 +73,9 @@
   --#{$prefix}progress-bar-bg: #{$progress-bar-bg};
   --#{$prefix}progress-bar-complete-bg: #{$progress-bar-complete-bg};
   --#{$prefix}progress-bar-error-bg: #{$progress-bar-error-bg};
+  --#{$prefix}progress-bar-paused-bg: #{$progress-bar-paused-bg};
+  --#{$prefix}stats-color: #{$stats-color};
+  --#{$prefix}stats-font-size: #{$stats-font-size};
   // scss-docs-end field-css-vars
 }
 
@@ -121,6 +126,14 @@
 
 .file-uplift-icon-cancel {
   --#{$prefix}icon-image: var(--#{$prefix}cancel-icon);
+}
+
+.file-uplift-icon-pause {
+  --#{$prefix}icon-image: var(--#{$prefix}pause-icon);
+}
+
+.file-uplift-icon-resume {
+  --#{$prefix}icon-image: var(--#{$prefix}resume-icon);
 }
 
 .file-uplift-icon-custom {
@@ -462,6 +475,27 @@
 
 .file-uplift-progress-error {
   background-color: var(--#{$prefix}progress-bar-error-bg);
+}
+
+// The text of the start and of the pause fits also when the bar is short.
+.file-uplift-progress-info,
+.file-uplift-progress-paused {
+  min-width: max-content;
+  padding-inline: .5rem;
+}
+
+.file-uplift-progress-paused {
+  background-color: var(--#{$prefix}progress-bar-paused-bg);
+}
+
+// Remaining time and speed of the upload (GH-12), on the two sides under the bar.
+.file-uplift-stats {
+  display: flex;
+  gap: var(--#{$prefix}gap);
+  justify-content: space-between;
+  font-size: var(--#{$prefix}stats-font-size);
+  font-variant-numeric: tabular-nums;
+  color: var(--#{$prefix}stats-color);
 }
 
 @keyframes file-uplift-progress-stripes {

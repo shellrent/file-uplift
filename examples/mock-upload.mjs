@@ -21,7 +21,12 @@
 //   it: `initialPreview` (a small image as data), `initialPreviewConfig` with caption, size,
 //   key and the delete URL, `initialPreviewAsData` (GH-7);
 // - /examples/api/delete: the file is deleted, `{}`; /examples/api/delete-error: `{ error }`
-//   (GH-7). Their body is `key` and the extra data, form-encoded.
+//   (GH-7). Their body is `key` and the extra data, form-encoded;
+// - /examples/api/upload-chunk: a chunk of a resumable upload, as bootstrap-fileinput 5.5.4
+//   sends it (GH-12). The sizes of the chunks stay in memory until the file is complete:
+//   `{ chunkIndex, received }`, then `{ chunkIndex, received, complete: true, size }`.
+//   `?fail=<index>` refuses the first attempt of a chunk, `?broken=<index>` every attempt with
+//   a 500; `/examples/api/upload-chunk-test` answers `{ chunksUploaded: [indexes] }`.
 
 const MAX_DELAY = 5000
 // A blue image of 2 × 2 pixels, the preview of every file stored by the simulated server.
@@ -29,14 +34,32 @@ export const STORED_IMAGE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAA
 // The slow route reads this many bytes every SLOW_INTERVAL milliseconds.
 export const SLOW_CHUNK = 64 * 1024
 export const SLOW_INTERVAL = 40
+// The chunks received, by file: an application would write them to the disk.
+const STORE = new Map()
+
+const storeChunk = (store, query, form) => {
+  const field = name => form.fields[name]?.[0]
+  const [id, index, count, retry] = [field('fileId'), Number(field('chunkIndex')), Number(field('chunkCount')), Number(field('retryCount'))]
+  const blob = form.files.find(file => file.field === 'fileBlob')
+  if (!id || !blob || !Number.isInteger(index) || !(count > index)) return { status: 400, body: { message: 'Not a chunk.' } }
+  if (query.get('broken') === String(index)) return { status: 500, body: { message: 'The disk of the server is full.' } }
+  if (query.get('fail') === String(index) && retry === 0) return { status: 200, body: { error: 'The chunk was lost.' } }
+  const chunks = store.get(id) ?? new Map()
+  chunks.set(index, blob.size)
+  store.set(id, chunks)
+  const body = { chunkIndex: index, received: chunks.size }
+  if (chunks.size < count) return { status: 200, body }
+  store.delete(id)
+  return { status: 200, body: { ...body, complete: true, size: [...chunks.values()].reduce((sum, size) => sum + size, 0) } }
+}
 
 /**
  * The answer of a route, without Node or the DOM: the development server sends it, and
  * the unit tests check it.
- * @param {{ method: string, pathname: string, query: URLSearchParams, headers: Record<string, string | undefined>, form?: { fields: Record<string, string[]>, files: { field: string, name: string, size: number }[] } }} request
+ * @param {{ method: string, pathname: string, query: URLSearchParams, headers: Record<string, string | undefined>, form?: { fields: Record<string, string[]>, files: { field: string, name: string, size: number }[] }, store?: Map<string, Map<number, number>> }} request
  * @returns {{ status: number, body: object | null, text?: string, close?: boolean, slow?: boolean, delay: number } | null} null when the path is not a mock route
  */
-export function answer({ method, pathname, query, headers, form = { fields: {}, files: [] } }) {
+export function answer({ method, pathname, query, headers, form = { fields: {}, files: [] }, store = STORE }) {
   const routes = {
     '/examples/api/upload': () => ({ status: 200, body: {} }),
     '/examples/api/upload-error': () => ({ status: 200, body: { error: 'The server refused the file.' } }),
@@ -63,6 +86,8 @@ export function answer({ method, pathname, query, headers, form = { fields: {}, 
         initialPreviewAsData: true
       }
     }),
+    '/examples/api/upload-chunk': () => storeChunk(store, query, form),
+    '/examples/api/upload-chunk-test': () => ({ status: 200, body: { chunksUploaded: [...(store.get(form.fields.fileId?.[0])?.keys() ?? [])] } }),
     '/examples/api/delete': () => ({ status: 200, body: { deleted: form.fields.key?.[0] ?? null } }),
     '/examples/api/delete-error': () => ({ status: 200, body: { error: 'The file could not be deleted.' } })
   }
@@ -119,7 +144,8 @@ export default function mockUpload() {
       server.middlewares.use(async (request, response, next) => {
         const url = new URL(request.url, 'http://localhost')
         const base = { method: request.method, pathname: url.pathname, query: url.searchParams, headers: request.headers }
-        const route = answer(base)
+        // Asked twice, first without the body: nothing is stored then.
+        const route = answer({ ...base, store: new Map() })
         if (!route) return next()
         // Read the whole body, as a real server does, before answering. A request aborted by
         // the browser (cancel, dispose) has nobody to answer.

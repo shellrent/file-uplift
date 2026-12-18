@@ -125,6 +125,13 @@
           </div>
         </div>
       </section>
+      <section aria-labelledby="resumable-heading" data-example="resumable">
+        <h2 id="resumable-heading">Resumable upload</h2>
+        <p>The file is sent in chunks of 256 KB, which the server keeps until it has all of them: pause and resume, also after a reload of the page. The second chunk fails once.</p>
+        <label for="resumable-file">Large files</label>
+        <input id="resumable-file" type="file" name="large[]" multiple data-file-uplift
+          data-file-uplift-config='{"uploadUrl":"/examples/api/upload-chunk?delay=300&amp;fail=1","enableResumableUpload":true,"resumableUploadOptions":{"testUrl":"/examples/api/upload-chunk-test","chunkSize":256,"maxThreads":2}}'>
+      </section>
       <section aria-labelledby="manager-heading" data-example="manager">
         <h2 id="manager-heading">Upload at selection, field cleared on error</h2>
         <p>One file per request at selection, with extra data, no preview, upload and clear buttons hidden; an error clears the field and shows the message (<code>clearOnUploadError</code>).</p>

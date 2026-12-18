@@ -210,6 +210,9 @@ for (const version of VERSIONS) {
         chain('upload')
         chain('cancel')
         await until(() => completed === 2)
+        // Without a resumable upload they have nothing to do.
+        chain('pause')
+        chain('resume')
         out.canceled = stack()
         chain('clearStack')
         out.cleared = call('getFilesCount')

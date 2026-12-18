@@ -158,6 +158,8 @@ test('the zoom opens in a dialog, moves with the arrows and closes with Escape b
   await page.keyboard.press('Escape')
   await expect(dialog).toBeHidden()
   await expect(zoomButton).toBeFocused()
+  // The browser hides the dialog and moves the focus before its `close` event.
+  await page.waitForFunction(() => window.events.some(([name]) => name === 'filezoomhidden'))
   expect((await events(page)).filter(name => name.startsWith('filezoom'))).toEqual(['filezoomshow', 'filezoomshown', 'filezoomnext', 'filezoomprev', 'filezoomhide', 'filezoomhidden'])
 })
 
