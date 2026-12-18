@@ -114,6 +114,8 @@ test('the demos follow the dark mode and are disposed when the page is left', as
   await page.setInputFiles('#demo-auto', text('a.txt'))
   await page.locator('.VPNavBar').getByRole('link', { name: 'Migration' }).click()
   await expect(page).toHaveURL(/\/docs\/migration$/)
+  // VitePress changes the address before it replaces the page.
+  await expect(page.locator('h1')).toContainText('Migration guide from bootstrap-fileinput')
   expect(await page.evaluate(() => ({
     left: document.querySelectorAll('.file-uplift, dialog').length,
     request: window.XMLHttpRequest.toString().includes('[native code]')
