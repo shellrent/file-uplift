@@ -1473,6 +1473,9 @@ class FileUplift extends BaseComponent {
       this._fileProgress(run, entry, index, percent, fraction * file.size)
     }).then(answer => {
       if (!answer) return
+      // The whole file was sent: the progress gets there before the outcome.
+      if (!answer.aborted) this._fileProgress(run, entry, index, 100, file.size)
+      if (!this._element || this._run !== run) return
       const labels = this._labels
       const result = interpret(answer, { labels, operation: labels.ajaxOperations.uploadThumb, showAjaxErrorDetails: this._config.showAjaxErrorDetails, parseResponse: this._config.parseResponse })
       this._fileSettled(run, entry, index, result, { response: result.response, xhr: answer.xhr, status: result.status, extra, formData })
@@ -1576,9 +1579,9 @@ class FileUplift extends BaseComponent {
     if (!outcome || !alive()) return false
     const detail = { ...(last ?? { xhr: null, status: 0, formData: common }), extra }
     if (outcome.status === 'success') {
-      this._fileSettled(run, entry, index, { success: true }, { ...detail, response: outcome.response })
+      if (run.statuses.get(key) !== 100) this._fileProgress(run, entry, key, 100, file.size)
       if (!alive()) return false
-      this._fileProgress(run, entry, key, 100, file.size)
+      this._fileSettled(run, entry, index, { success: true }, { ...detail, response: outcome.response })
       return alive()
     }
     const response = outcome.result?.response ?? null
@@ -1668,7 +1671,8 @@ class FileUplift extends BaseComponent {
   _fileDone(run, index) {
     run.done++
     run.active--
-    this._fileProgress(run, run.entries[index], index, 100, run.entries[index].file.size)
+    // A file skipped by a handler, or aborted, counts as done in the progress.
+    if (run.statuses.get(index) !== 100) this._fileProgress(run, run.entries[index], index, 100, run.entries[index].file.size)
     if (!this._element || this._run !== run) return
     if (run.done === run.entries.length) this._completeRun(run)
     else if (run.queue.length) this._scope.timeout(() => this._uploadNext(run), this._config.queueDelay)

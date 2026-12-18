@@ -328,6 +328,15 @@ describe('progress and statistics', () => {
     expect(off.last('fileajaxprogress')).toMatchObject({ file: null, index: null, loaded: 100 })
   })
 
+  it('reaches 100 before the event of the file, and raises nothing after it', async () => {
+    const { input, instance, events } = create({ showPreview: false })
+    await choose(input, [file('a', 1000)])
+    instance.upload()
+    await reply()
+    const names = events.map(([name]) => name)
+    expect(names.slice(names.indexOf('filepreupload') + 1)).toEqual(['fileajaxprogress', 'fileuploaded', 'fileunlock', 'filebatchuploadcomplete'])
+  })
+
   it('updates at most every progressDelay milliseconds, without losing the last value', async () => {
     const { input, instance, bar } = create({ progressDelay: 40, showPreview: false })
     const text = () => bar().textContent
