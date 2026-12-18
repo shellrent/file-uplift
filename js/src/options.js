@@ -16,7 +16,8 @@
 // - not options: the texts (in `labels`), `language` (`locale`), `theme` (Sass theme),
 //   `rtl` (computed direction), `purifyHtml` (`sanitize`), and the ajax settings of the
 //   original (`ajaxSettings`, `ajaxDeleteSettings`, `mergeAjaxCallbacks`,
-//   `mergeAjaxDeleteCallbacks`), replaced by the request options of GH-3 and GH-7.
+//   `mergeAjaxDeleteCallbacks`), replaced by the request options of GH-3 (`uploadMethod`,
+//   `headers`, `withCredentials`, `beforeSend`, `parseResponse`) and GH-7.
 import { DefaultAllowlist } from './util/sanitizer.js'
 
 const STRING = 'string'
@@ -103,9 +104,17 @@ const GROUPS = {
     msgValidationErrorIcon: [null, ICON],
     errorCloseButton: [null, ICON]
   },
-  // Upload (GH-3); resumable uploads and parallel requests (GH-12).
+  // Upload (GH-3); resumable uploads and parallel requests (GH-12). `uploadMethod`,
+  // `headers`, `withCredentials`, `beforeSend` and `parseResponse` replace the ajax settings
+  // of the original; `clearOnUploadError` empties the field when an upload fails.
   upload: {
     uploadUrl: [null, '(null|string)'],
+    uploadMethod: ['POST', STRING],
+    headers: [{}, '(object|function)'],
+    withCredentials: [false, BOOLEAN],
+    beforeSend: [null, FUNCTION],
+    parseResponse: [null, FUNCTION],
+    clearOnUploadError: [false, BOOLEAN],
     uploadUrlThumb: [null, '(null|string)'],
     uploadAsync: [true, BOOLEAN],
     autoUpload: [false, BOOLEAN],

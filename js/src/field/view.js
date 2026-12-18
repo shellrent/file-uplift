@@ -1,5 +1,5 @@
 // DOM of the field (GH-2): caption, buttons, browse area, drop zone, error box and live
-// region. These functions only create nodes from the configuration and the labels; the
+// region; the upload and cancel buttons and the progress (GH-3). These functions only create nodes from the configuration and the labels; the
 // state, the events and the API stay in FileUplift. Texts are inserted as text; the
 // markup of the icon options passes through the sanitizer.
 import { DefaultAllowlist, sanitizeHtml } from '../util/sanitizer.js'
@@ -45,15 +45,54 @@ const buttonLabel = (text, config, id) => {
   return node
 }
 
-/** The clear button (`showRemove`), hidden until there is something to clear. */
-export const createRemoveButton = (config, labels) => {
-  const button = addClasses(element('button', 'file-uplift-button file-uplift-remove', {
-    type: 'button',
-    title: labels.removeTitle,
-    tabindex: config.tabIndexConfig?.remove ?? null
-  }), config.removeClass)
-  button.append(createIcon('remove', config.removeIcon, config), buttonLabel(labels.removeLabel, config))
+// A button of the row: `remove`, `upload` or `cancel`, with the class, icon, label and title
+// options of its name.
+const createButton = (name, config, labels, { type = 'button', hidden = false } = {}) => {
+  const button = addClasses(element('button', `file-uplift-button file-uplift-${name}`, {
+    type,
+    title: labels[`${name}Title`],
+    tabindex: config.tabIndexConfig?.[name] ?? null,
+    hidden
+  }), config[`${name}Class`])
+  button.append(createIcon(name, config[`${name}Icon`], config), buttonLabel(labels[`${name}Label`], config))
   return button
+}
+
+/** The clear button (`showRemove`), hidden until there is something to clear. */
+export const createRemoveButton = (config, labels) => createButton('remove', config, labels)
+
+/**
+ * The upload button (`showUpload`): it uploads with an upload route, otherwise it submits the
+ * form, as in the original (GH-3).
+ */
+export const createUploadButton = (config, labels, { ajax }) => createButton('upload', config, labels, { type: ajax ? 'button' : 'submit' })
+
+/** The cancel button (`showCancel`), shown only during an upload (GH-3). */
+export const createCancelButton = (config, labels) => createButton('cancel', config, labels, { hidden: true })
+
+/** The progress of the upload: a bar with `progressbar` semantics and its status as text (GH-3). */
+export const createProgress = labels => {
+  const progress = element('div', 'file-uplift-progress', { hidden: true })
+  const bar = element('div', 'file-uplift-progress-bar', {
+    role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0', 'aria-label': labels.uploadLabel
+  })
+  progress.append(bar)
+  return progress
+}
+
+/**
+ * Shows a state of the progress: `active` while uploading (`progressClass`), `complete`
+ * (`progressCompleteClass`) or `error` (`progressErrorClass`).
+ */
+export const fillProgress = (progress, { percent, text, state = 'active' }, config) => {
+  const bar = progress.firstElementChild
+  const option = { active: config.progressClass, complete: config.progressCompleteClass, error: config.progressErrorClass }[state]
+  bar.className = ['file-uplift-progress-bar', `file-uplift-progress-${state}`, ...classes(option)].join(' ')
+  bar.style.setProperty('--file-uplift-progress', `${percent}%`)
+  bar.setAttribute('aria-valuenow', String(percent))
+  bar.setAttribute('aria-valuetext', text)
+  bar.textContent = text
+  progress.hidden = false
 }
 
 /**

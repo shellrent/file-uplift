@@ -59,7 +59,7 @@ describe('structure', () => {
     const { app, input, html, instance, host } = create({}, 'aria-describedby="hint" accept=".txt"')
     expect(host.parentElement).toBe(app)
     expect(input.parentElement.classList.contains('file-uplift-browse')).toBe(true)
-    expect([...host.children].map(node => node.className)).toEqual(['file-uplift-preview', 'file-uplift-main', 'file-uplift-live'])
+    expect([...host.children].map(node => node.className)).toEqual(['file-uplift-preview', 'file-uplift-progress', 'file-uplift-main', 'file-uplift-live'])
     // Without an upload route and without errors the preview area has nothing to show.
     expect(host.querySelector('.file-uplift-preview').hidden).toBe(true)
     expect(host.querySelector('.file-uplift-drop-zone')).toBeNull()
@@ -128,7 +128,7 @@ describe('options of the layout', () => {
     expect(host.querySelector('.file-uplift-preview').className).toBe('file-uplift-preview app-preview')
     expect(host.querySelector('.file-uplift-browse').className).toBe('file-uplift-button file-uplift-browse btn btn-primary')
     expect(host.querySelector('.file-uplift-remove').className).toBe('file-uplift-button file-uplift-remove btn btn-default')
-    expect([...host.querySelectorAll('.app-label')].map(node => node.textContent)).toEqual(['Remove', 'Browse …'])
+    expect([...host.querySelectorAll('.app-label')].map(node => node.textContent)).toEqual(['Remove', 'Upload', 'Browse …'])
     expect(host.querySelector('.file-uplift-error').className).toBe('file-uplift-error alert alert-danger')
   })
 
@@ -151,7 +151,7 @@ describe('options of the layout', () => {
     expect(noBrowse.input.hasAttribute('tabindex')).toBe(false)
     expect(noBrowse.input.hasAttribute('class')).toBe(false)
     expect(create({ showRemove: false }).host.querySelector('.file-uplift-remove')).toBeNull()
-    const nothing = create({ showRemove: false, showBrowse: false, showCaption: false }).host
+    const nothing = create({ showRemove: false, showUpload: false, showBrowse: false, showCaption: false }).host
     expect(nothing.querySelector('.file-uplift-main').children).toHaveLength(0)
   })
 
