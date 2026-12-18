@@ -51,7 +51,7 @@ engines).
 | `uploadClass`, `uploadIcon`, `uploadLabel`, `uploadTitle` | Upload button | 4.4.7 | | Done | GH-3, `upload-dom.test.js`, `upload.spec.js` |
 | `cancelClass`, `cancelIcon`, `cancelLabel`, `cancelTitle` | Cancel button | 4.4.7 | | Done | GH-3, `upload-dom.test.js`, `upload.spec.js` |
 | `pauseClass`, `pauseIcon` | Pause button | 5.x | | To do | |
-| `mainTemplate`, `layoutTemplates`, `customLayoutTags` | Markup of the parts | 4.4.7 | | To do | Templates pass through the sanitizer |
+| `mainTemplate`, `layoutTemplates`, `customLayoutTags` | Markup of the parts | 4.4.7 | | Not supported | The component builds its structure: classes, tokens and the `el*` options change its look (decision of 2026-12-18, GH-9) |
 | `elCaptionContainer`, `elCaptionText`, `elErrorContainer` | Parts placed in host elements | 4.4.7 | | Done | Given back on dispose (GH-2, `field-dom.test.js`) |
 | `elPreviewContainer`, `elPreviewImage`, `elPreviewStatus` | Preview parts placed in host elements | 4.4.7 | | Done | Given back on dispose (GH-6, `preview-dom.test.js`, `previews.spec.js`) |
 | `initialCaption` | Caption before any selection | 4.4.7 | | Done | Only with `overwriteInitial: false`, as the original (GH-2, `field-dom.test.js`) |

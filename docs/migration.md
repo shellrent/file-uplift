@@ -97,7 +97,7 @@ The options keep their names, unless the table says otherwise. As attributes the
 | `browseClass`, `removeClass`, `uploadClass`, `cancelClass` | Same, empty by default: the buttons are already styled. `btn btn-primary` can stay |
 | `browseIcon`, `removeIcon`, `uploadIcon`, `cancelIcon` | Same, as markup through the sanitizer. By default the SVG icons of the theme |
 | `browseLabel`, `removeLabel`, `removeTitle`, `uploadLabel`, `uploadTitle`, `cancelLabel`, `cancelTitle` | Texts, in `labels` |
-| `mainTemplate`, `layoutTemplates`, `customLayoutTags` | **No effect.** The structure is built by the component: change its look with the classes, the tokens of the theme and the `el*` options |
+| `mainTemplate`, `layoutTemplates`, `customLayoutTags` | **Not supported:** the options have no effect. The structure is built by the component: change its look with the classes, the tokens of the theme and the `el*` options |
 | `elCaptionContainer`, `elCaptionText`, `elPreviewContainer`, `elPreviewImage`, `elPreviewStatus`, `elErrorContainer` | Same: a selector or an element. The elements are given back on dispose |
 | `initialCaption` | Same, with `overwriteInitial: false` |
 | `theme` | Not an option: load the default CSS or the Bootstrap variant |
