@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>File Uplift · JavaScript (UMD)</title>
+<link rel="stylesheet" href="/dist/css/file-uplift.css"></head>
+<body>
+  <form id="order" action="/submit" method="post" enctype="multipart/form-data">
+    <label for="photos">Photos</label>
+    <input id="photos" type="file" name="photos[]" multiple data-file-uplift data-file-uplift-upload-url="/upload" data-file-uplift-auto-upload>
+    <label for="document">Document</label>
+    <input id="document" type="file" name="document" data-file-uplift data-file-uplift-show-preview="false">
+    <button type="submit">Send</button><button type="reset">Reset</button>
+  </form>
+  <output id="value" aria-live="polite"></output>
+  <script src="/dist/js/file-uplift.js"></script>
+  <script src="./vanilla.js"></script>
+</body></html>

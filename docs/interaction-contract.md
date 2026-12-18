@@ -516,7 +516,7 @@ The methods of the field state and of the stack (`reset`, `refresh`, `enable`, `
 | `clear()` | Clears the selection and the errors, unless `fileclear` is canceled |
 | `getFrames(selector)` | The frames of the preview, optionally those matching `.file-uplift-frame<selector>` |
 | `getExif(previewId)` | The EXIF data read from the image of a frame, `{ orientation }`, or null |
-| `getPreview()` | The initial preview of the options, `{ content, config, tags }` (GH-7 adds the files on the server) |
+| `getPreview()` | The files on the server, `{ content, config, tags }` |
 | `readFiles(files)` | Chooses the files, as the dialog |
 | `zoom(previewId)` | Opens the zoom on a frame |
 | `upload()` | Uploads the files waiting, or the extra data alone |
@@ -539,6 +539,7 @@ All are dispatched on the input, with the payload as properties of the event.
 | `fileuploaderror` | A file refused with an upload route, as in the original | as `fileerror` |
 | `filefoldererror` | Folders in a drop | `folders`, `message` |
 | `fileclear` | Before a clear; cancelable, with `message` | — |
+| `filecleared` | After a clear | — |
 | `filebeforedelete` | Before the delete of a file on the server; cancelable, with `message` and `waitUntil(promise)` | `id`, `key`, `extra` |
 | `filepredelete` | Before its request is sent; cancelable, with `message` | `id`, `key`, `extra`, `data` |
 | `filedeleted`, `filedeleteerror` | The file deleted, or not | `id`, `key`, `extra`, `response`, `xhr`, `status`; `message` on error |
@@ -559,7 +560,6 @@ All are dispatched on the input, with the payload as properties of the event.
 
 The `id` of the events of a file (`fileerror`, `fileuploaded`…) is the id of its frame, null
 without the preview.
-| `filecleared` | After a clear | — |
 
 ## Events of the upload
 

@@ -2,15 +2,10 @@
 
 This document describes the runtime contract of `FileUplift` verified by the tests:
 identity, instances, HTML attributes, configuration, texts, events and initialization.
-The features to replicate are in the [requirements document](feature-parity.md); decisions,
-status and open issues are in the [project context](ai-project-context.md). The contracts of
-interaction, theme, lifecycle and distribution come with the tasks that make those parts
-stable.
-
-The field, the selection and the validation (GH-2) and the uploads (GH-3) are described in
-the [interaction contract](interaction-contract.md); the methods, the forms and the
-resources (GH-4) in the [lifecycle contract](lifecycle-contract.md). The options of the previews and of the
-later tasks are read and checked, but do nothing yet.
+The field, the selection and the uploads are in the [interaction contract](interaction-contract.md),
+the methods and the forms in the [lifecycle contract](lifecycle-contract.md), the theme in the
+[style contract](style-contract.md), the package and its builds in the
+[distribution contract](distribution-contract.md).
 
 ## Identity, instances and exports
 
@@ -92,11 +87,10 @@ instance are frozen.
 
 ### Options
 
-The option set is that of bootstrap-fileinput 4.4.7, with its names, plus the 5.x options
-listed in the requirements and the options of this repository. Every option is checked now;
-each group takes effect with the task in parentheses. `FileUplift.Default` and
-`FileUplift.DefaultType` list them all; the [TypeScript declarations](../types/index.d.ts)
-give their types.
+The option set is that of bootstrap-fileinput 4.4.7, with its names, plus selected options
+of 5.x and the options of File Uplift. `FileUplift.Default` and `FileUplift.DefaultType` list
+them all; the [TypeScript declarations](../types/index.d.ts) give their types, and the
+[migration guide](migration.md#options) says which ones have no effect.
 
 | Group | Options |
 | --- | --- |
@@ -179,9 +173,8 @@ input.addEventListener('filepreupload.file-uplift', event => {
 ```
 
 `event.message` counts only when the event is canceled. The payload of each event, and when
-it is dispatched, are described by the task that raises it: the events of the selection in
-the [interaction contract](interaction-contract.md#events-of-the-selection), and those of
-the uploads [after them](interaction-contract.md#events-of-the-upload).
+it is dispatched, are in the [interaction contract](interaction-contract.md#events-of-the-selection),
+with the uploads [after the selection](interaction-contract.md#events-of-the-upload).
 
 ## Initialization
 

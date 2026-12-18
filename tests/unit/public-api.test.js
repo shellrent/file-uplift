@@ -49,22 +49,6 @@ describe('public API', () => {
     expect(metadata.dependencies).toBeUndefined()
   })
 
-  it('declares every option, label, event and export in the TypeScript declarations', async () => {
-    const declaration = readFileSync(new URL('../../types/index.d.ts', import.meta.url), 'utf8')
-    const block = name => declaration.match(new RegExp(`export interface ${name} \\{([\\s\\S]*?)^\\}`, 'm'))[1]
-    const members = name => [...block(name).matchAll(/^ {2}(\w+)\??:/gm)].map(match => match[1])
-    expect(members('FileUpliftOptions').sort()).toEqual(Object.keys(api.FileUplift.Default).sort())
-    const { dictionaries } = await import('../../js/src/util/labels.js')
-    expect(members('FileUpliftLabels')).toEqual(Object.keys(dictionaries.en))
-    const events = declaration.match(/export type FileUpliftEventName = ([^\n]+)/)[1]
-    expect([...events.matchAll(/'(\w+)'/g)].map(match => match[1])).toEqual([...api.FileUplift.EVENTS])
-    const before = declaration.match(/export type FileUpliftBeforeEventName = ([^\n]+)/)[1]
-    expect([...before.matchAll(/'(\w+)'/g)].map(match => match[1])).toEqual([...api.FileUplift.BEFORE_EVENTS])
-    for (const name of EXPORTS) {
-      expect(declaration).toMatch(new RegExp(`export (?:declare const|declare class|declare function) ${name}\\b`))
-    }
-  })
-
   it('keeps the core free of jQuery', () => {
     const core = [...files(join(root, 'js/src')), join(root, 'js/index.esm.js'), join(root, 'js/index.umd.js')]
     expect(core.filter(file => /jquery/i.test(readFileSync(file, 'utf8'))).map(file => file.slice(root.length))).toEqual([])

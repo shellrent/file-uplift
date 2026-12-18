@@ -24,7 +24,7 @@ Made by the maintainer when the repository was created.
 | Reference | bootstrap-fileinput, so as to cover what the Manager uses today **and what it could use**: the whole 4.4.7 option set, plus selected 5.x features |
 | Compatibility | Works with Bootstrap 4, Bootstrap 5 and later, without depending on Bootstrap |
 | Model | [Super Select](https://github.com/shellrent/super-select) for style, structure, base code, build, theme, tests, CI and documentation |
-| Repository | [github.com/shellrent/file-uplift](https://github.com/shellrent/file-uplift), private for now; locally in `~/projects/github/file-uplift/` |
+| Repository | [github.com/shellrent/file-uplift](https://github.com/shellrent/file-uplift) (public since 2026-12-18); locally in `~/projects/github/file-uplift/` |
 | License and author | MIT, Tobia Zanarella |
 | Way of working | Developed in vibe coding, in other sessions and environments: the rules live in `AGENTS.md` and in these documents |
 
@@ -56,7 +56,7 @@ Made by the maintainer on the choices proposed in GH-1.
 | Plain texts | The markup of the texts of 4.4.7 is removed (`<b>`, `<br>`, `<pre>`, `&hellip;` → `…`); `flash` leaves `msgFileTypes`; the Italian texts left in English or ungrammatical in the original are translated (`msgAjaxProgressError`, `msgFileTypes`, `indicatorSuccessTitle`, `indicatorErrorTitle`, the zoom titles `toggleheader` and `fullscreen`) |
 | Option defaults | Empty class options, `null` icons (SVG icons of the theme), `null` or empty option objects for the built-in values. Not options: `language` (`locale`), `theme`, `rtl` (computed direction), `purifyHtml` (`sanitize`), the ajax settings of jQuery. The options that replace `ajaxSettings` (headers, credentials, method, hooks) are defined by GH-3 |
 | Cancelable events | `fileclear`, `filereset`, `filepreremove`, `filesuccessremove`, `filepreajax`, `filepreupload`, `filebatchpreupload`, `filebeforedelete`, `filepredelete`: the events whose return value or abort object stops the action in the original. The reason goes in `event.message` |
-| README images | Relative paths (`docs/assets/…`), which work in the private repository; aligned to absolute `raw.githubusercontent.com` URLs, as in Super Select, when the repository becomes public |
+| README images | Relative paths (`docs/assets/…`), which work in the private repository; aligned to absolute `raw.githubusercontent.com` URLs, as in Super Select, when the repository becomes public (done on 2026-12-18) |
 
 ### Decisions of 2026-12-18: field and validation (GH-2)
 
@@ -174,6 +174,19 @@ Made by the maintainer on the choices proposed in GH-9.
 | Layout templates | `mainTemplate`, `layoutTemplates` and `customLayoutTags` are **not supported**, as `previewMarkupTags`: the options stay, without effect |
 | Empty extra data from PHP | `uploadExtraData: []` keeps throwing `TypeError`; `FileField` writes `(object)`, as in the internal guide |
 
+### Decisions of 2026-12-18: distribution (GH-10)
+
+Made by the maintainer on the choices proposed in GH-10, with the repository made public on
+the same day.
+
+| Topic | Decision |
+| --- | --- |
+| Types of the events | `FileUpliftPayloadMap` has the payload of each event, for native listeners and jQuery handlers; `response` is `any`, as the JSON of the application |
+| Integration examples | A form with a field that uploads at the choice and one that goes with the submit, sent for real to a page that lists what it received; in the vendor file jQuery, Bootstrap and File Uplift |
+| README | Rewritten on the model of Super Select: usage first, build output and release process in the distribution contract. With the repository public it has the CI and license badges and absolute `raw.githubusercontent.com` images, which also work on npm; the npm badge comes with the first version |
+| Site | As Super Select; the demos answer the uploads in the browser, so no file leaves it |
+| Pages workflow | It runs only when GitHub Pages is enabled in the repository, so that `main` has no failing workflow before |
+
 ## How to port bootstrap-fileinput
 
 The work is a port of behavior, not of code. For every task:
@@ -267,14 +280,17 @@ own content:
 | `scss/_preview.scss`, `scss/_zoom.scss` | Frames of the previews and zoom (GH-6) |
 | `scss/themes/bootstrap/` | Variant with the look of Bootstrap 5.3 (GH-5) |
 | `build/` | JS (Rollup), CSS (Sass, PostCSS), types, banner, release, download of the originals |
-| `examples/` | Development page served by Vite, with the simulated upload routes (`mock-upload.mjs`); `examples/compare/` comparison with the originals (outside CI) |
+| `examples/` | Development page served by Vite, with the simulated upload routes (`mock-upload.mjs`); `examples/compare/` comparison with the originals (outside CI); `examples/integrations/` the integration examples (GH-10) |
+| `.vitepress/`, `site/` | Documentation site (GH-10): configuration and theme; the demos, with the uploads simulated in the browser (`demo-api.js`) |
+| `tests/types/`, `tests/package/`, `tests/integrations/`, `tests/site/` | Checks of the distribution (GH-10): declarations, installed archive, production builds of the examples, site |
 | `docs/component-contract.md` | Contract of identity, configuration, texts, events and initialization |
 | `docs/interaction-contract.md` | Contract of the field: structure, states, selection, validation, drag and drop, uploads, forms and their events (GH-2, GH-3, GH-4) |
 | `docs/lifecycle-contract.md` | Contract of the methods, field state, forms and resources (GH-4) |
 | `docs/style-contract.md` | Contract of the theme: entry points, variants, sizes, tokens, accessibility (GH-5) |
+| `docs/distribution-contract.md` | Contract of the package: exports, builds, types, integrations, checks, site, publication (GH-10) |
 | `docs/migration.md`, `docs/manager-migration.md` | Migration from bootstrap-fileinput: public guide, whose coverage of the requirements is tested, and internal guide for the Manager, left out of the package (GH-9) |
 | `tests/browser/support/axe.js` | axe with the WCAG 2.2 AA rules, from Super Select (GH-5) |
-| `docs/assets/` | Logo (light and dark) and cover, for the README and the future site |
+| `docs/assets/` | Logo (light and dark), cover and favicon, for the README and the site |
 | `tests/unit/support/fake-xhr.js` | Fake `XMLHttpRequest` of the upload tests (GH-3) |
 | `tests/unit/`, `tests/browser/` | Vitest tests (the `*-dom.test.js` files in jsdom) and Playwright tests (`support/` with the test page) |
 | `.github/` | CI, release with trusted publishing, Dependabot |
@@ -344,6 +360,24 @@ own content:
   dependency; the two guides, with the examples of the Manager checked in its code. It also
   fixes `previewFileIcon`, described in GH-6 but without effect. Checked locally on
   2026-12-18: lint, unit tests, build, `npm run test:browser:all`.
+- GH-10 (distribution), on the branch `feat/10-distribution` from `main` (GH-9 merged on
+  2026-12-18): declarations with the payload of every event, checks of types, package,
+  integrations and site, the README with the usage of every feature, the distribution
+  contract, the VitePress site and the Pages workflow. Checked locally on 2026-12-18: `npm run
+  check`, the component tests, the integrations and the site on the three engines.
+- **Repository settings, 2026-12-18.** The repository is public. At the request of the maintainer:
+  - GitHub Pages with "GitHub Actions" as the source and the domain
+    `file-uplift.shellrent.dev`, with HTTPS enforced; the first deploy comes with the merge of
+    GH-10;
+  - private vulnerability reporting, which `SECURITY.md` points to;
+  - the rulesets of Super Select. `main`: pull request, the seven checks of the CI and
+    the CodeQL results, no deletion nor force push. `v*` tags: only the administrators create,
+    move or delete them;
+  - CodeQL (default setup, weekly and on every pull request), secret scanning with push
+    protection, Dependabot alerts and security updates. The first analysis has one alert,
+    `js/insecure-randomness` on the unique ids of the elements (`getUID()`), a false positive
+    as in Super Select;
+  - not done yet: the `npm` environment of the release (GH-11).
 - No version published.
 - The maintainer created on 2026-12-17 the DNS record of `file-uplift.shellrent.dev`, a CNAME
   to `shellrent.github.io`, for the documentation site of GH-10. Logo and cover are in

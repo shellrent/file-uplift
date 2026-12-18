@@ -76,8 +76,8 @@ export function answer({ method, pathname, query, headers, form = { fields: {}, 
   return { ...route(), delay }
 }
 
-// Fields and files of a multipart body, read with the Request of Node.
-const readForm = async (body, headers) => {
+/** Fields and files of a multipart or form-encoded body, read with the Request of Node. */
+export const readForm = async (body, headers) => {
   const form = { fields: {}, files: [] }
   // The delete requests send `key` and the extra data form-encoded (GH-7).
   if (String(headers['content-type'] ?? '').startsWith('application/x-www-form-urlencoded')) {
