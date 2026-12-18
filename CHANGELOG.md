@@ -7,6 +7,21 @@ All notable changes to `@shellrent/file-uplift`. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Resumable uploads, with the requests of bootstrap-fileinput 5.5.4: `enableResumableUpload` and
+  `resumableUploadOptions` send the files in chunks, try again the failed ones and skip those
+  already on the server (`testUrl`); the pause button (`showPause`), `pause()` and `resume()`, the
+  events of the chunks, `uploadParamNames` (GH-12).
+- Remaining time and speed of the upload (`showUploadStats`), and the `fileajaxprogress` event
+  (GH-12).
+- `maxMultipleFileSize`, the total size of a choice; the `fileuploadcancelled` event (GH-12).
+
+### Changed
+
+- With one request per file, at most 5 requests go at the same time (`maxAjaxThreads`), as
+  bootstrap-fileinput 5.x; `maxAjaxThreads: 0` sends them all at once, as before (GH-12).
+
 ## [0.1.0-rc.0] - 2026-12-18
 
 First release candidate, published on npm with the `next` dist-tag. It covers the features of

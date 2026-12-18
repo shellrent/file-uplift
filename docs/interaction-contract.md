@@ -136,6 +136,9 @@ The checks of each file, in the order of the original:
 5. **Resizing and orientation** of an image that passed the checks (see
    [Images](#images)): a failed resize refuses the file.
 
+`maxMultipleFileSize` limits, in KB, the total size of a choice of more than one file, and refuses
+the whole choice (`msgMultipleSizeTooLarge`).
+
 `maxFileCount` counts the new files together with those waiting. With `autoReplace` the
 new files replace the old ones, unless they are too many on their own.
 
@@ -220,8 +223,9 @@ With no files but some `uploadExtraData`, the extra data are sent alone.
 
 **Requests.**
 
-- `uploadAsync` (default) sends one request per file, all at once. Otherwise one request
-  carries every file.
+- `uploadAsync` (default) sends one request per file, at most `maxAjaxThreads` (5) at a time;
+  the others wait, and start `queueDelay` milliseconds after one ends. With 0 they all start at
+  once. Otherwise one request carries every file.
 - The body is a `FormData`:
   - each file under the name of the input (`name[]` included, `file_data` without a name),
     with the name of `slugCallback`; `preProcessUpload(fileId, file)` can replace the file;
@@ -265,9 +269,12 @@ shows:
 - `msgUploadBegin` at the start, then the percent of the upload, the average of the files
   in the asynchronous mode;
 - `msgUploadThreshold` past `progressUploadThreshold` (99), until the answers arrive;
+- the remaining time and the speed under the bar (`showUploadStats`), the average of the last
+  seconds, updated every `bitrateUpdateDelay` milliseconds;
 - at the end `msgUploadEnd` (`progressCompleteClass`), `msgUploadError` when a file failed,
   or `msgCancelled` (`progressErrorClass`).
 
+`progressDelay` limits how often the progress is shown; each update raises `fileajaxprogress`.
 `progressClass` styles the bar while uploading. The stripes stop with
 `prefers-reduced-motion`.
 
@@ -280,7 +287,8 @@ shows:
 `lock()` and `unlock()` do it by hand too, with `filelock` and `fileunlock`. At the end the
 input is emptied when no file is left waiting.
 
-**Cancel.** `cancel()` and the cancel button abort every request. Each aborted file
+**Cancel.** `cancel()` and the cancel button raise `fileuploadcancelled` and abort every
+request; the files still in the queue wait again. Each aborted file
 reports `msgUploadAborted` with `fileuploaderror`, as the original, and the progress says
 `msgCancelled`.
 
@@ -296,6 +304,63 @@ reports `msgUploadAborted` with `fileuploaderror`, as the original, and the prog
 - `filebatchpreupload` canceled without a message stops the whole upload.
 - With a message (`event.message`), any of them stops the whole upload. The message is shown
   and `filecustomerror` is raised, as the abort object of the original.
+
+## Resumable uploads
+
+With `enableResumableUpload` and an upload route, each file is cut in chunks, sent one request
+each to `uploadUrl`. The files go one after the other, `processDelay` milliseconds apart;
+`uploadAsync` does not count.
+
+```js
+new FileUplift('#video', {
+  uploadUrl: '/upload-chunk',
+  enableResumableUpload: true,
+  resumableUploadOptions: { testUrl: '/upload-status', chunkSize: 2048, maxThreads: 4, maxRetries: 3 }
+})
+```
+
+**The request of a chunk** has the fields of bootstrap-fileinput 5.5.4, which `uploadParamNames`
+can rename, followed by the extra data:
+
+| Field | Value |
+| --- | --- |
+| `fileId` | Size and name of the file (`1048576_video.mp4`), or the result of `generateFileId` |
+| `fileName`, `fileSize`, `fileRelativePath` | The file |
+| `chunkIndex`, `chunkCount` | The chunk, from 0, and their number |
+| `chunkSize`, `chunkSizeStart` | Size of the chunks and position of this one, in bytes |
+| `retryCount` | 0 at the first attempt |
+| `fileBlob` | The content |
+
+The server stores the chunks by `fileId` and joins them when it has `chunkCount` of them. The
+answers have the same meaning as those of an upload. The last chunk goes alone, after the
+others: its answer is the `response` of `fileuploaded`, and can carry `initialPreview`.
+
+**`fileId` is not a secret and not unique:** two users can send files with the same name and size.
+The server must keep the chunks of each user apart, or the application give its own identifier
+with `generateFileId`.
+
+**Chunks already on the server.** With `testUrl`, a first request asks which chunks are there. It
+has the fields of the file, `chunkSize` and `chunkCount`, and the answer is
+`{ "chunksUploaded": [0, 1, 4] }`. Only the others are sent: so an upload goes on after a reload
+of the page, when the same file is chosen again.
+
+**Pause and resume.** The pause button (`showPause`) and `pause()` stop the requests and unlock the
+field; the progress says `msgPaused`. The same button, then named `resumeLabel`, and `resume()`
+send the missing chunks. `upload()` resumes too. `cancel()` forgets the chunks sent, also while
+the upload is paused.
+
+**Failed chunks.**
+
+- A failed chunk is sent again after the others, up to `maxRetries` times. `showErrorLog` writes
+  each failure to the console.
+- Past them the file fails with `msgResumableUploadRetriesExceeded`, `filemaxretries` and
+  `fileuploaderror`, and the upload stops. A new upload sends only the missing chunks.
+- With `skipErrorsAndProceed` the failed file leaves the stack and the others go on.
+- `retainErrorHistory` keeps the errors shown until the field is cleared.
+
+**Limits.** `maxThreads` chunks go at the same time, within `maxAjaxThreads`. `chunkSize` is in KB
+of `bytesToKB`. A wrong number throws `RangeError` at the creation. `preProcessUpload` applies to
+the file before it is cut. `headers` and `beforeSend` receive the chunk in `request.chunk`.
 
 ## Previews
 
@@ -520,7 +585,8 @@ The methods of the field state and of the stack (`reset`, `refresh`, `enable`, `
 | `readFiles(files)` | Chooses the files, as the dialog |
 | `zoom(previewId)` | Opens the zoom on a frame |
 | `upload()` | Uploads the files waiting, or the extra data alone |
-| `cancel()` | Aborts the uploads in progress |
+| `cancel()` | Aborts the uploads in progress; a paused one is forgotten |
+| `pause()`, `resume()` | Pause and resume a [resumable upload](#resumable-uploads); without one they do nothing |
 | `lock()`, `unlock()` | Locks and unlocks the field, with `filelock` and `fileunlock` |
 | `getFilesCount()` | The number of files waiting |
 | `getFileStack()` | The files waiting, as `File` objects in the order of selection |
@@ -571,13 +637,19 @@ JSON), `xhr`, `status` and `formData`.
 | `filelock`, `fileunlock` | The field is locked or unlocked | `files`, `extra` |
 | `filebatchpreupload` | Before the requests; cancelable, with `message` | `files`, `extra`, and `formData` for a batch |
 | `filepreajax` | Before the request of a file; cancelable | `id`, `index` |
-| `filepreupload` | Before the request of a file is sent; cancelable, with `message` | `id`, `index`, `file`, `files`, `formData`, `extra` |
+| `filepreupload` | Before the request of a file is sent; cancelable, with `message` | `id`, `index`, `file`, `files`, `formData`, `extra`. In a resumable upload, once for a file: `formData` has the extra fields of every chunk |
 | `fileuploaded` | A file uploaded (asynchronous mode) | `id`, `index`, `file`, `files` (still waiting), and those of the answer |
 | `fileuploaderror` | A file failed (asynchronous mode), or a check of `upload()` | `id`, `index`, `file`, `fileId`, `files`, `message`, and those of the answer |
 | `filebatchuploadsuccess` | The batch uploaded | `files`, and those of the answer |
 | `filebatchuploaderror` | The batch failed | `files` (still waiting), `message`, and those of the answer |
 | `filecustomerror` | A "before" event canceled with a message | `message`, and the properties of that event |
-| `filebatchuploadcomplete` | After every request of an upload | `files` (still waiting), `extra` |
+| `filebatchuploadcomplete` | After every request of an upload, not after a pause | `files` (still waiting), `extra` |
+| `fileajaxprogress` | The upload advances | `percent`, `loaded`, `total`, `bps`, `elapsed`, `pendingBytes`, `pendingTime` of the whole upload, in bytes and seconds; `id`, `index`, `file` of the file that advanced |
+| `fileuploadcancelled` | `cancel()`, before the requests stop | `files` |
+| `fileuploadpaused`, `fileuploadresumed` | A resumable upload paused, resumed | `files`, `percent` |
+| `filetestbeforesend`, `filetestsuccess`, `filetesterror`, `filetestajaxerror`, `filetestcomplete` | The request of `testUrl`: before it, answered with the list, without it, failed, ended | `id`, `index`, `file`, `fileId`, `chunkCount`, `chunkSize`, `formData`, and those of the answer |
+| `filechunkbeforesend`, `filechunksuccess`, `filechunkerror`, `filechunkajaxerror`, `filechunkcomplete` | A chunk: before its request, received, refused by the server, failed, ended | the same, with `chunkIndex`, `retry`, and `message` on error |
+| `filemaxretries` | A chunk failed too many times, before `fileuploaderror` | `id`, `index`, `file`, `fileId`, `files`, `max`, `error`, `message` |
 
 - **Count errors.** For an error about the number of files, `index` and `file` are null.
 - **`id`.** The `id` is the id of the frame of the file, null without the preview (GH-6).

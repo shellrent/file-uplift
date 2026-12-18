@@ -23,7 +23,7 @@ its stack:
 | `reset()` | Brings the field back to its initial state, unless `filereset` is canceled: the files on the server show again (GH-7) |
 | `refresh(options)` | Merges the options with the current ones and rebuilds the field, keeping the files waiting, the errors and the focus. An invalid configuration throws `TypeError` or `RangeError` and leaves the instance as it was. An upload in progress stops. Returns `true`, or `false` after `dispose()` |
 | `enable()`, `disable()` | Change `disabled` of the input and the state of the field, with `fileenabled` and `filedisabled`. During an upload the new state applies when the lock ends |
-| `upload()`, `cancel()`, `lock()`, `unlock()` | See the [uploads](interaction-contract.md#uploads) |
+| `upload()`, `cancel()`, `pause()`, `resume()`, `lock()`, `unlock()` | See the [uploads](interaction-contract.md#uploads) |
 | `getFileStack()`, `getFilesCount()` | The files waiting and their number |
 | `addToStack(file)` | Adds a `File` without the checks of a selection, as the original |
 | `updateStack(index, file)` | Replaces the file at `index`, or removes it when `file` is null; an index out of the stack is ignored |

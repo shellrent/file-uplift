@@ -104,7 +104,8 @@ The options keep their names, unless the table says otherwise. As attributes the
 | `rtl` | Not an option: the direction of the page (`dir="rtl"`), or the `.rtl` files |
 | Sizes with `input-group-sm`, `input-group-lg`, `form-control-sm`, `form-control-lg` | Same classes, or the `fieldSize` option (`sm`, `lg`) |
 | `focusCaptionOnBrowse`, `focusCaptionOnClear`, `tabIndexConfig` (5.x) | Same. The caption is a text that takes no focus: the focus goes to the input |
-| `showPause`, `pauseClass`, `pauseIcon`, `showUploadStats`, `showDescriptionClose` (5.x) | No effect yet |
+| `showPause`, `pauseClass`, `pauseIcon`, `showUploadStats` (5.x) | Same. The pause button also resumes the upload |
+| `showDescriptionClose` (5.x) | Not supported: the zoom has no description |
 
 ### Selection and validation
 
@@ -113,7 +114,7 @@ The options keep their names, unless the table says otherwise. As attributes the
 | `multiple` on the input | Same |
 | `maxFileCount`, `minFileCount`, `validateInitialCount`, `autoReplace`, `required` | Same |
 | `maxTotalFileCount`, `bytesToKB` (5.x) | Same |
-| `maxMultipleFileSize` (5.x) | No effect yet |
+| `maxMultipleFileSize` (5.x) | Same |
 | `maxFileSize`, `minFileSize` | Same, in KB |
 | `fileSizeGetter` | Same. By default the numbers follow the language |
 | `allowedFileTypes`, `fileTypeSettings` | Same, without the type `flash`. The rules given are added to the built-in ones |
@@ -135,8 +136,9 @@ The options keep their names, unless the table says otherwise. As attributes the
 | A handler of `fileuploaderror` that calls `clear` | `clearOnUploadError: true`: it empties the field and keeps the message |
 | `progressClass`, `progressCompleteClass`, `progressErrorClass`, `progressThumbClass` | Same, empty by default |
 | `progressUploadThreshold` | Same |
-| `progressInfoClass`, `progressPauseClass` (5.x) | No effect yet |
-| `uploadParamNames`, `maxAjaxThreads`, `queueDelay`, `processDelay`, `progressDelay`, `bitrateUpdateDelay`, `enableResumableUpload`, `resumableUploadOptions` (5.x) | No effect yet: every request starts at once, as in 4.4.7, and the index of the file is in `file_id` |
+| `progressInfoClass`, `progressPauseClass` (5.x) | Same, empty by default |
+| `maxAjaxThreads`, `queueDelay`, `processDelay`, `progressDelay`, `bitrateUpdateDelay` (5.x) | Same. From 4.4.7: at most 5 requests at a time; `maxAjaxThreads: 0` sends them all at once |
+| `enableResumableUpload`, `resumableUploadOptions`, `uploadParamNames` (5.x) | Same, with the same requests: the server does not change. `fallback` has no effect. See the [resumable uploads](interaction-contract.md#resumable-uploads) |
 
 #### Ajax settings
 
@@ -230,15 +232,15 @@ for `refresh`.
 | Texts | Notes |
 | --- | --- |
 | `fileSingle`, `filePlural`, `msgNo`, `msgNoFilesSelected`, `msgPlaceholder`, `msgSelected`, `msgLoading`, `msgProgress` | Field and caption |
-| `browseLabel`, `removeLabel`, `removeTitle`, `cancelLabel`, `cancelTitle`, `uploadLabel`, `uploadTitle` | Buttons |
+| `browseLabel`, `removeLabel`, `removeTitle`, `cancelLabel`, `cancelTitle`, `pauseLabel`, `pauseTitle`, `uploadLabel`, `uploadTitle` | Buttons |
 | `dropZoneTitle`, `dropZoneClickTitle`, `msgFoldersNotAllowed` | Drop zone |
-| `msgSizeTooSmall`, `msgSizeTooLarge`, `msgFilesTooLess`, `msgFilesTooMany`, `msgTotalFilesTooMany`, `msgFileRequired`, `msgInvalidFileName`, `msgInvalidFileType`, `msgInvalidFileExtension`, `msgValidationError` | Validation |
+| `msgSizeTooSmall`, `msgSizeTooLarge`, `msgMultipleSizeTooLarge`, `msgFilesTooLess`, `msgFilesTooMany`, `msgTotalFilesTooMany`, `msgFileRequired`, `msgInvalidFileName`, `msgInvalidFileType`, `msgInvalidFileExtension`, `msgValidationError` | Validation |
 | `msgFileNotFound`, `msgFileSecured`, `msgFileNotReadable`, `msgFilePreviewAborted`, `msgFilePreviewError` | Reading of the files |
 | `msgFileTypes` | The names of the types. `flash` is not a type: leave it out |
 | `msgImageWidthSmall`, `msgImageWidthLarge`, `msgImageHeightSmall`, `msgImageHeightLarge`, `msgImageResizeError`, `msgImageResizeException` | Images |
-| `msgUploadBegin`, `msgUploadThreshold`, `msgUploadEnd`, `msgUploadEmpty`, `msgUploadAborted`, `msgUploadError`, `msgCancelled`, `msgAjaxError`, `msgAjaxProgressError`, `ajaxOperations` | Upload |
+| `msgUploadBegin`, `msgUploadThreshold`, `msgUploadEnd`, `msgUploadEmpty`, `msgUploadAborted`, `msgUploadError`, `msgUploadResume`, `msgPaused`, `msgPendingTime`, `msgCalculatingTime`, `msgResumableUploadRetriesExceeded`, `msgCancelled`, `msgAjaxError`, `msgAjaxProgressError`, `ajaxOperations` | Upload |
 | `fileActionSettings`, `previewZoomButtonTitles`, `msgZoomModalHeading` | Titles of the buttons of the files and of the zoom |
-| `closeTitle`, `msgMoved` | New: the close button of the errors, and the announcement of a moved file |
+| `closeTitle`, `msgMoved`, `resumeLabel`, `resumeTitle` | New: the close button of the errors, the announcement of a moved file, the pause button of a paused upload |
 
 Other languages: pass the translated texts in `labels`. The locale files of the original
 cannot be loaded.
@@ -260,7 +262,8 @@ original returned a list when there were more elements); the others return the j
 | `getExif(previewId)` | Same, but only `{ orientation }` |
 | `addToStack(file)`, `updateStack(index, file)`, `clearStack` | Same. `null` removes the file at that index |
 | `readFiles(files)`, `zoom(previewId)` | Same |
-| `pause`, `resume`, `getFileList` and the other methods of 5.x for resumable uploads | Not available yet |
+| `pause`, `resume` (5.x) | Same |
+| `getFileList` (5.x) | `getFileStack()` |
 
 ## Events
 
@@ -299,7 +302,11 @@ jQuery uses for itself.
 | `filelock`, `fileunlock` `(files, extra)` | `files`, `extra` |
 | `filesorted` `({ previewId, oldIndex, newIndex, stack })` | The same properties |
 | `filezoomshow`, `filezoomshown`, `filezoomhide`, `filezoomhidden`, `filezoomprev`, `filezoomnext` `({ previewId, modal })` | `previewId`, `dialog` |
-| The events of pause, resume and chunks (5.x) | Not available yet |
+| `fileuploadpaused`, `fileuploadcancelled` `(fileManager, resumableManager)` (5.x) | `files`, and `percent` for the pause. `fileuploadresumed` is new |
+| `fileajaxprogress` `(stats)` (5.x) | `percent`, `loaded`, `total`, `bps`, `elapsed`, `pendingBytes`, `pendingTime`, `file`, `index` |
+| `filetestbeforesend`, `filetestsuccess`, `filetesterror`, `filetestajaxerror`, `filetestcomplete` `(id, fileManager, resumableManager, data)` (5.x) | `id`, `index`, `file`, `fileId`, `chunkCount`, `chunkSize`, `response`, `xhr`, `status` |
+| `filechunkbeforesend`, `filechunksuccess`, `filechunkerror`, `filechunkajaxerror`, `filechunkcomplete` `(id, index, retry, fileManager, resumableManager, data)` (5.x) | The same, with `chunkIndex` and `retry`. `index` is the file, not the chunk |
+| `filemaxretries` `(params, message)` (5.x) | `id`, `index`, `file`, `max`, `error`, `message`. `fileuploaderror` follows |
 
 Where the original had `data.jqXHR.responseJSON`, there is `event.response`; where it had
 `data.jqXHR.status`, `event.status`; `data.form` is `event.formData`.
