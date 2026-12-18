@@ -87,6 +87,20 @@ Made by the maintainer on the choices proposed in GH-3.
 | Final progress | `msgUploadError` when a file failed, also in the asynchronous mode |
 | Caption after the upload | It keeps naming the files of the last choice until the field is cleared |
 
+### Decisions of 2026-12-18: forms and lifecycle (GH-4)
+
+Made by the maintainer on the choices proposed in GH-4.
+
+| Topic | Decision |
+| --- | --- |
+| `required` | A custom validity of the input while the instance lives (`aria-required` plus `setCustomValidity`), counting the files waiting and, with an upload route, those uploaded since the last clear; without an upload route `minFileCount` blocks the submit too; `dispose()` gives the attribute back |
+| Reset of the form | `reset()` with `filereset`; a canceled `filereset` keeps the files and puts them back in the input; `reset()` is `clear()` with `filereset` until the initial preview of GH-7 |
+| `refresh(options)` | Merges the options, keeps the files waiting, the errors and the focus, stops an upload in progress, throws on an invalid configuration without changes |
+| Methods of the stack | Without the checks of a selection, `File` objects only, `updateStack(index, null)` removes, the caption follows the stack |
+| `disabled` changed by script | Interactions read it every time; the look follows `refresh()`, `enable()` and `disable()`, as in Super Select |
+| Drop zone | Still with an upload route only: without it the files dropped go on the native input |
+| Field removed without `dispose()` | The guard ignores its drop zone; its instance stays in the registry until `dispose()`, which the lifecycle contract asks for |
+
 ## How to port bootstrap-fileinput
 
 The work is a port of behavior, not of code. For every task:
@@ -295,34 +309,6 @@ What the Manager does today, to cover without changing the server routes:
   (manager-shellrent#6003): the Bootstrap variant should look right with Bootstrap 5.
 - The API v3 of the Manager uses a separate upload flow (`ApiUpload`): it does not involve
   this component.
-
-## Choices to confirm (GH-4)
-
-Proposals of GH-4, not decisions yet: confirm them before building on them.
-
-- **`required` as a custom validity.** While the instance lives, the `required` attribute
-  becomes `aria-required` plus `setCustomValidity`. The validity counts:
-  - the files waiting;
-  - with an upload route, also the files uploaded since the last clear, so that the form can
-    be sent after an upload at selection.
-
-  Without an upload route `minFileCount` blocks the submit too, as `_submitForm` of 4.4.7.
-  The `invalid` event shows the message in the error box. `dispose()` gives the attribute
-  back.
-- **Reset of the form → `reset()` with `filereset`**, as the issue asks (4.4.7 called `clear()`
-  with `fileclear`). A canceled `filereset` keeps the files and puts them back in the input.
-  `reset()` is `clear()` with `filereset` instead of `fileclear`/`filecleared`, until the
-  initial preview of GH-7.
-- **`refresh(options)`** merges the options, keeps the files waiting, the errors and the focus,
-  stops an upload in progress, and throws on an invalid configuration without changes.
-- **Methods of the stack** without the checks of a selection, as the original; they accept
-  `File` objects only, `updateStack(index, null)` removes, and the caption follows the stack.
-- **`disabled` changed by script** (input or `fieldset`): interactions read it every time,
-  the look of the field follows `refresh()`, `enable()` and `disable()`, as in Super Select.
-- **Drop zone** still with an upload route only (decision of GH-2): without it the files
-  "added by drop" are those dropped on the native input.
-- **Field removed without `dispose()`:** the guard ignores its drop zone; its instance stays
-  in the registry of the base code until `dispose()`, which the documentation asks for.
 
 ## How to maintain this documentation
 
