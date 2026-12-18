@@ -13,6 +13,11 @@ describe('standalone styles', () => {
       const root = postcss.parse(result.css)
       const properties = new Set()
       root.walkRules(rule => {
+        // The steps of an animation have no selector: the name of the animation is namespaced.
+        if (rule.parent?.type === 'atrule' && /keyframes$/.test(rule.parent.name)) {
+          expect(rule.parent.params).toMatch(/^file-uplift-/)
+          return
+        }
         expect(rule.selector).toMatch(/file-uplift/)
         expect(rule.selector).not.toMatch(/\.(?:btn|form-control|progress|show|disabled|active|file-input|kv-[\w-]+)(?![\w-])/)
       })

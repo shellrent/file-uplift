@@ -59,6 +59,16 @@
   --#{$prefix}file-icon: #{escape-svg($file-icon)};
   --#{$prefix}error-icon: #{escape-svg($error-icon)};
   --#{$prefix}close-icon: #{escape-svg($close-icon)};
+  --#{$prefix}upload-icon: #{escape-svg($upload-icon)};
+  --#{$prefix}cancel-icon: #{escape-svg($cancel-icon)};
+  --#{$prefix}progress-height: #{$progress-height};
+  --#{$prefix}progress-font-size: #{$progress-font-size};
+  --#{$prefix}progress-bg: #{$progress-bg};
+  --#{$prefix}progress-border-radius: #{$progress-border-radius};
+  --#{$prefix}progress-bar-color: #{$progress-bar-color};
+  --#{$prefix}progress-bar-bg: #{$progress-bar-bg};
+  --#{$prefix}progress-bar-complete-bg: #{$progress-bar-complete-bg};
+  --#{$prefix}progress-bar-error-bg: #{$progress-bar-error-bg};
   // scss-docs-end field-css-vars
 }
 
@@ -101,6 +111,14 @@
 
 .file-uplift-icon-close {
   --#{$prefix}icon-image: var(--#{$prefix}close-icon);
+}
+
+.file-uplift-icon-upload {
+  --#{$prefix}icon-image: var(--#{$prefix}upload-icon);
+}
+
+.file-uplift-icon-cancel {
+  --#{$prefix}icon-image: var(--#{$prefix}cancel-icon);
 }
 
 .file-uplift-icon-custom {
@@ -371,10 +389,66 @@
   margin: 0;
 }
 
+// A message of the server keeps its lines (`showAjaxErrorDetails`).
+.file-uplift-error-list li,
+.file-uplift-error-message {
+  white-space: pre-line;
+}
+
+// Progress of the upload (GH-3).
+.file-uplift-progress {
+  display: flex;
+  height: var(--#{$prefix}progress-height);
+  overflow: hidden;
+  font-size: var(--#{$prefix}progress-font-size);
+  background-color: var(--#{$prefix}progress-bg);
+  border-radius: var(--#{$prefix}progress-border-radius);
+}
+
+.file-uplift-progress-bar {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: var(--#{$prefix}progress, 0%);
+  min-width: max-content;
+  padding-inline: .5rem;
+  overflow: hidden;
+  color: var(--#{$prefix}progress-bar-color);
+  text-align: center;
+  white-space: nowrap;
+  background-color: var(--#{$prefix}progress-bar-bg);
+  transition: $progress-bar-transition;
+}
+
+.file-uplift-progress-active {
+  background-image: linear-gradient(45deg, rgb(255 255 255 / 15%) 25%, transparent 25%, transparent 50%, rgb(255 255 255 / 15%) 50%, rgb(255 255 255 / 15%) 75%, transparent 75%, transparent);
+  background-size: var(--#{$prefix}progress-height) var(--#{$prefix}progress-height);
+  animation: file-uplift-progress-stripes $progress-bar-animation-timing;
+}
+
+.file-uplift-progress-complete {
+  background-color: var(--#{$prefix}progress-bar-complete-bg);
+}
+
+.file-uplift-progress-error {
+  background-color: var(--#{$prefix}progress-bar-error-bg);
+}
+
+@keyframes file-uplift-progress-stripes {
+  0% {
+    background-position-x: var(--#{$prefix}progress-height);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .file-uplift-caption,
   .file-uplift-button,
-  .file-uplift-drop-zone {
+  .file-uplift-drop-zone,
+  .file-uplift-progress-bar {
     transition: none;
+  }
+
+  .file-uplift-progress-active {
+    animation: none;
   }
 }
