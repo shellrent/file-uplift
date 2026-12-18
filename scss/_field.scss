@@ -9,6 +9,8 @@
 .file-uplift-error:not(.file-uplift .file-uplift-error) {
   // scss-docs-start field-css-vars
   --#{$prefix}gap: #{$field-gap};
+  --#{$prefix}field-font-size: #{$field-font-size};
+  --#{$prefix}touch-target-size: #{$touch-target-size};
   --#{$prefix}icon-size: #{$icon-size};
   --#{$prefix}input-padding-y: #{$input-padding-y};
   --#{$prefix}input-padding-x: #{$input-padding-x};
@@ -59,6 +61,16 @@
   --#{$prefix}file-icon: #{escape-svg($file-icon)};
   --#{$prefix}error-icon: #{escape-svg($error-icon)};
   --#{$prefix}close-icon: #{escape-svg($close-icon)};
+  --#{$prefix}upload-icon: #{escape-svg($upload-icon)};
+  --#{$prefix}cancel-icon: #{escape-svg($cancel-icon)};
+  --#{$prefix}progress-height: #{$progress-height};
+  --#{$prefix}progress-font-size: #{$progress-font-size};
+  --#{$prefix}progress-bg: #{$progress-bg};
+  --#{$prefix}progress-border-radius: #{$progress-border-radius};
+  --#{$prefix}progress-bar-color: #{$progress-bar-color};
+  --#{$prefix}progress-bar-bg: #{$progress-bar-bg};
+  --#{$prefix}progress-bar-complete-bg: #{$progress-bar-complete-bg};
+  --#{$prefix}progress-bar-error-bg: #{$progress-bar-error-bg};
   // scss-docs-end field-css-vars
 }
 
@@ -103,6 +115,14 @@
   --#{$prefix}icon-image: var(--#{$prefix}close-icon);
 }
 
+.file-uplift-icon-upload {
+  --#{$prefix}icon-image: var(--#{$prefix}upload-icon);
+}
+
+.file-uplift-icon-cancel {
+  --#{$prefix}icon-image: var(--#{$prefix}cancel-icon);
+}
+
 .file-uplift-icon-custom {
   display: inline-flex;
   flex: none;
@@ -112,13 +132,35 @@
 // The row of caption and buttons.
 .file-uplift-main {
   display: flex;
+  flex-wrap: wrap;
   align-items: stretch;
   min-width: 0;
+  font-size: var(--#{$prefix}field-font-size);
 }
 
+// Sizes (GH-5): the tokens of the row, as `form-control-sm` and `-lg` of Bootstrap.
+.file-uplift-sm {
+  --#{$prefix}field-font-size: #{$field-font-size-sm};
+  --#{$prefix}input-padding-y: #{$input-padding-y-sm};
+  --#{$prefix}input-padding-x: #{$input-padding-x-sm};
+  --#{$prefix}button-padding-y: #{$input-padding-y-sm};
+  --#{$prefix}button-padding-x: #{$input-padding-x-sm};
+  --#{$prefix}input-border-radius: #{$border-radius-sm};
+}
+
+.file-uplift-lg {
+  --#{$prefix}field-font-size: #{$field-font-size-lg};
+  --#{$prefix}input-padding-y: #{$input-padding-y-lg};
+  --#{$prefix}input-padding-x: #{$input-padding-x-lg};
+  --#{$prefix}button-padding-y: #{$input-padding-y-lg};
+  --#{$prefix}button-padding-x: #{$input-padding-x-lg};
+  --#{$prefix}input-border-radius: #{$border-radius-lg};
+}
+
+// In a narrow field the buttons go on a second line, under the caption (GH-5).
 .file-uplift-caption {
   display: flex;
-  flex: 1 1 auto;
+  flex: 1 1 $caption-min-width;
   gap: var(--#{$prefix}button-gap);
   align-items: center;
   min-width: 0;
@@ -169,6 +211,7 @@
 .file-uplift-buttons {
   display: flex;
   flex: none;
+  max-width: 100%;
 }
 
 .file-uplift-button {
@@ -371,10 +414,82 @@
   margin: 0;
 }
 
+// A message of the server keeps its lines (`showAjaxErrorDetails`).
+.file-uplift-error-list li,
+.file-uplift-error-message {
+  white-space: pre-line;
+}
+
+// Progress of the upload (GH-3).
+.file-uplift-progress {
+  display: flex;
+  height: var(--#{$prefix}progress-height);
+  overflow: hidden;
+  font-size: var(--#{$prefix}progress-font-size);
+  background-color: var(--#{$prefix}progress-bg);
+  border-radius: var(--#{$prefix}progress-border-radius);
+}
+
+.file-uplift-progress-bar {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: var(--#{$prefix}progress, 0%);
+  min-width: max-content;
+  padding-inline: .5rem;
+  overflow: hidden;
+  color: var(--#{$prefix}progress-bar-color);
+  text-align: center;
+  white-space: nowrap;
+  background-color: var(--#{$prefix}progress-bar-bg);
+  transition: $progress-bar-transition;
+}
+
+.file-uplift-progress-active {
+  background-image: linear-gradient(45deg, rgb(255 255 255 / 15%) 25%, transparent 25%, transparent 50%, rgb(255 255 255 / 15%) 50%, rgb(255 255 255 / 15%) 75%, transparent 75%, transparent);
+  background-size: var(--#{$prefix}progress-height) var(--#{$prefix}progress-height);
+  animation: file-uplift-progress-stripes $progress-bar-animation-timing;
+}
+
+.file-uplift-progress-complete {
+  background-color: var(--#{$prefix}progress-bar-complete-bg);
+}
+
+.file-uplift-progress-error {
+  background-color: var(--#{$prefix}progress-bar-error-bg);
+}
+
+@keyframes file-uplift-progress-stripes {
+  0% {
+    background-position-x: var(--#{$prefix}progress-height);
+  }
+}
+
+// Touch screens (GH-5): controls of at least `--file-uplift-touch-target-size`.
+@media (pointer: coarse) {
+  .file-uplift-button,
+  .file-uplift-drop-zone-title {
+    min-height: var(--#{$prefix}touch-target-size);
+  }
+
+  .file-uplift-error-close {
+    min-width: var(--#{$prefix}touch-target-size);
+    min-height: var(--#{$prefix}touch-target-size);
+    align-items: center;
+    justify-content: center;
+    margin: calc((var(--#{$prefix}error-close-size) - var(--#{$prefix}touch-target-size)) / 2);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .file-uplift-caption,
   .file-uplift-button,
-  .file-uplift-drop-zone {
+  .file-uplift-drop-zone,
+  .file-uplift-progress-bar {
     transition: none;
+  }
+
+  .file-uplift-progress-active {
+    animation: none;
   }
 }

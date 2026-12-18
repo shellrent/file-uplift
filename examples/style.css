@@ -43,7 +43,7 @@ body {
 
 .demo-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(24rem, 1fr));
   gap: 1rem;
 }
 
@@ -68,4 +68,13 @@ body {
   --file-uplift-browse-bg: #1b9e3e;
   --file-uplift-browse-border-color: #1b9e3e;
   --file-uplift-browse-hover-bg: #167c31;
+}
+
+.demo-form {
+  display: grid;
+  gap: .5rem;
+}
+
+.demo-actions {
+  margin: 0;
 }

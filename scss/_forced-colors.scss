@@ -1,0 +1,55 @@
+// Windows high contrast and the other forced color modes (GH-5), as in Super Select. The
+// browser replaces backgrounds and shadows with system colors: the icons painted with an
+// SVG mask, the focus ring, the progress bar and the highlighted drop zone get system colors.
+
+@media (forced-colors: active) {
+  .file-uplift-icon {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
+
+  .file-uplift-button .file-uplift-icon,
+  .file-uplift-error-close .file-uplift-icon {
+    background-color: ButtonText;
+  }
+
+  .file-uplift-button:disabled .file-uplift-icon,
+  .file-uplift-disabled .file-uplift-browse .file-uplift-icon {
+    background-color: GrayText;
+  }
+
+  // Focus: the shadows disappear, a system outline stays.
+  .file-uplift-button:focus-visible,
+  .file-uplift-button:has(.file-uplift-native:focus-visible),
+  .file-uplift-drop-zone-title:focus-visible,
+  .file-uplift-error-close:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 1px;
+  }
+
+  .file-uplift-drop-zone.file-uplift-highlighted {
+    border-style: solid;
+    border-color: Highlight;
+  }
+
+  .file-uplift-has-error .file-uplift-caption,
+  .file-uplift-error {
+    border-color: CanvasText;
+  }
+
+  // The bar keeps its fill: highlight while uploading and at the end, a mark on error.
+  .file-uplift-progress {
+    border: 1px solid CanvasText;
+  }
+
+  .file-uplift-progress-bar {
+    forced-color-adjust: none;
+    color: HighlightText;
+    background: Highlight;
+  }
+
+  .file-uplift-progress-error {
+    color: Canvas;
+    background: CanvasText;
+  }
+}

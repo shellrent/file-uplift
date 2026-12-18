@@ -7,9 +7,10 @@ status and open issues are in the [project context](ai-project-context.md). The 
 interaction, theme, lifecycle and distribution come with the tasks that make those parts
 stable.
 
-The field, the selection and the validation (GH-2) are described in the
-[interaction contract](interaction-contract.md). The options of the uploads, the previews
-and the later tasks are read and checked, but do nothing yet.
+The field, the selection and the validation (GH-2) and the uploads (GH-3) are described in
+the [interaction contract](interaction-contract.md); the methods, the forms and the
+resources (GH-4) in the [lifecycle contract](lifecycle-contract.md). The options of the previews and of the
+later tasks are read and checked, but do nothing yet.
 
 ## Identity, instances and exports
 
@@ -97,9 +98,9 @@ give their types.
 
 | Group | Options |
 | --- | --- |
-| Field and layout (GH-2, GH-5) | `showCaption`, `showBrowse`, `showPreview`, `showRemove`, `showUpload`, `showCancel`, `showClose`, `showPause`, `showUploadedThumbs`, `showUploadStats`, `showDescriptionClose`, `browseOnZoneClick`, `dropZoneEnabled`, the `*Class` and `*Icon` options of the parts and buttons, `mainTemplate`, `layoutTemplates`, `customLayoutTags`, the `el*` host elements, `initialCaption`, `focusCaptionOnBrowse`, `focusCaptionOnClear`, `tabIndexConfig` |
+| Field and layout (GH-2, GH-5) | `showCaption`, `showBrowse`, `showPreview`, `showRemove`, `showUpload`, `showCancel`, `showClose`, `showPause`, `showUploadedThumbs`, `showUploadStats`, `showDescriptionClose`, `browseOnZoneClick`, `dropZoneEnabled`, the `*Class` and `*Icon` options of the parts and buttons, `mainTemplate`, `layoutTemplates`, `customLayoutTags`, the `el*` host elements, `initialCaption`, `focusCaptionOnBrowse`, `focusCaptionOnClear`, `fieldSize` (GH-5), `tabIndexConfig` |
 | Selection and validation (GH-2) | `autoReplace`, `required`, `minFileCount`, `maxFileCount`, `maxTotalFileCount`, `validateInitialCount`, `minFileSize`, `maxFileSize`, `maxMultipleFileSize`, `bytesToKB`, `fileSizeGetter`, `allowedFileTypes`, `allowedFileExtensions`, `fileTypeSettings`, image dimensions, `slugCallback`, `generateFileId`, `textEncoding`, the error box options |
-| Upload (GH-3, GH-12) | `uploadUrl`, `uploadUrlThumb`, `uploadAsync`, `autoUpload`, `uploadExtraData`, `uploadParamNames`, `encodeUrl`, `showAjaxErrorDetails`, `retryErrorUploads`, `removeFromPreviewOnError`, `preProcessUpload`, the progress classes and `progressUploadThreshold`, the timings of parallel requests, `enableResumableUpload`, `resumableUploadOptions` |
+| Upload (GH-3, GH-12) | `uploadUrl`, `uploadMethod`, `headers`, `withCredentials`, `beforeSend`, `parseResponse`, `clearOnUploadError`, `uploadUrlThumb`, `uploadAsync`, `autoUpload`, `uploadExtraData`, `uploadParamNames`, `encodeUrl`, `showAjaxErrorDetails`, `retryErrorUploads`, `removeFromPreviewOnError`, `preProcessUpload`, the progress classes and `progressUploadThreshold`, the timings of parallel requests, `enableResumableUpload`, `resumableUploadOptions` |
 | Previews and zoom (GH-6) | allowed and disabled preview types, extensions and MIME types, icons, sizes, templates, `maxFilePreviewSize`, `fileActionSettings`, zoom buttons and height, `reversePreviewOrder`, PDF renderer |
 | Initial preview and delete (GH-7) | `initialPreview*`, `overwriteInitial`, `deleteUrl`, `deleteExtraData` |
 | Images (GH-8) | `resize*`, `autoOrientImage`, `autoOrientImageInitial`, `rotatableFileExtensions`, `showExifErrorLog` |
@@ -177,7 +178,8 @@ input.addEventListener('filepreupload.file-uplift', event => {
 
 `event.message` counts only when the event is canceled. The payload of each event, and when
 it is dispatched, are described by the task that raises it: the events of the selection in
-the [interaction contract](interaction-contract.md#events-of-the-selection).
+the [interaction contract](interaction-contract.md#events-of-the-selection), and those of
+the uploads [after them](interaction-contract.md#events-of-the-upload).
 
 ## Initialization
 

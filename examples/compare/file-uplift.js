@@ -14,8 +14,8 @@ const fieldMarkup = ({ id, name, multiple, label, options, autoUpload }) => {
 }
 
 root.innerHTML = `<form class="frame-fields">${fields.map(fieldMarkup).join('')}</form>
-  <p class="frame-note">Field, selection and validation (GH-2) are in place; the uploads come with GH-3 and the
-  previews with GH-6. Below each field, the events as on the side of the original.</p>`
+  <p class="frame-note">Field, validation (GH-2) and uploads (GH-3) are in place; the previews come with GH-6.
+  Below each field, the events as on the side of the original.</p>`
 
 const describe = (name, event) => ({
   fileselect: () => `${event.numFiles}, ${event.label}`,

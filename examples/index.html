@@ -13,15 +13,16 @@
         <p class="eyebrow">@shellrent/file-uplift <span data-version></span></p>
         <h1>File Uplift</h1>
         <p>Development page for the file upload field.</p>
-        <p class="notice">Field, selection and validation are in place; the upload of the selected files comes with the next task, previews later.</p>
+        <p class="notice">Field, selection, validation and uploads are in place; the previews come later.</p>
         <p><a href="./compare/">Comparison with bootstrap-fileinput</a> (needs <code>npm run originals</code>)</p>
       </header>
       <section aria-labelledby="single-heading" data-example="single">
         <h2 id="single-heading">Single file</h2>
-        <p>Without an upload route the file goes with the form: a new choice replaces the previous one.</p>
-        <form>
+        <p>Without an upload route the file goes with the form: a new choice replaces the previous one. The field is required, and the reset button of the form empties it.</p>
+        <form class="demo-form" action="#">
           <label for="single-file">Document</label>
-          <input id="single-file" type="file" name="document" data-file-uplift placeholder="Choose a document…">
+          <input id="single-file" type="file" name="document" required data-file-uplift placeholder="Choose a document…">
+          <p class="demo-actions"><button type="submit">Send</button> <button type="reset">Reset</button></p>
         </form>
       </section>
       <section aria-labelledby="multiple-heading" data-example="multiple">
@@ -78,13 +79,64 @@
         <input id="classes-file" type="file" name="report" data-file-uplift
           data-file-uplift-config='{"browseClass":"demo-button demo-button-accent","removeClass":"demo-button","browseIcon":"<span class=\"demo-icon-star\"></span>"}'>
       </section>
+      <section aria-labelledby="upload-heading" data-example="upload">
+        <h2 id="upload-heading">Uploads</h2>
+        <p>One request per file, or one for all the files (<code>uploadAsync: false</code>), with extra data; the slow route shows the progress.</p>
+        <div class="demo-grid">
+          <div>
+            <label for="upload-async">One request per file, with extra data</label>
+            <input id="upload-async" type="file" name="documents[]" multiple data-file-uplift data-file-uplift-show-preview="false"
+              data-file-uplift-config='{"uploadUrl":"/examples/api/upload?delay=600","uploadExtraData":{"ticket":"42"}}'>
+          </div>
+          <div>
+            <label for="upload-batch">One request for all the files</label>
+            <input id="upload-batch" type="file" name="batch[]" multiple data-file-uplift data-file-uplift-show-preview="false"
+              data-file-uplift-config='{"uploadUrl":"/examples/api/upload?delay=600","uploadAsync":false}'>
+          </div>
+          <div>
+            <label for="upload-slow">Slow route: choose a file of a few MB</label>
+            <input id="upload-slow" type="file" name="slow" data-file-uplift data-file-uplift-show-preview="false"
+              data-file-uplift-upload-url="/examples/api/upload-slow">
+          </div>
+          <div>
+            <label for="upload-auto">Upload at selection</label>
+            <input id="upload-auto" type="file" name="auto[]" multiple data-file-uplift data-file-uplift-show-preview="false"
+              data-file-uplift-upload-url="/examples/api/upload?delay=600" data-file-uplift-auto-upload>
+          </div>
+        </div>
+      </section>
+      <section aria-labelledby="manager-heading" data-example="manager">
+        <h2 id="manager-heading">Upload at selection, field cleared on error</h2>
+        <p>One file per request at selection, no preview, upload and clear buttons hidden; an error clears the field and shows the message (<code>clearOnUploadError</code>).</p>
+        <label for="manager-file">Contract</label>
+        <input id="manager-file" type="file" name="contract[]" data-file-uplift
+          data-file-uplift-config='{"uploadUrl":"/examples/api/upload-failure","autoUpload":true,"showPreview":false,"showUpload":false,"showRemove":false,"clearOnUploadError":true,"maxFileSize":9000}'>
+      </section>
       <section aria-labelledby="errors-heading" data-example="errors">
         <h2 id="errors-heading">Server errors</h2>
-        <p>Routes for the upload of the next task.</p>
-        <label for="error-file">Refused by the server</label>
-        <input id="error-file" type="file" name="refused[]" data-file-uplift data-file-uplift-upload-url="/examples/api/upload-error">
-        <label for="failure-file">Server failure</label>
-        <input id="failure-file" type="file" name="failed[]" data-file-uplift data-file-uplift-upload-url="/examples/api/upload-failure">
+        <p>Each field uploads at selection to a route that fails in its own way.</p>
+        <div class="demo-grid">
+          <div>
+            <label for="error-file">Refused by the server (<code>{ error }</code>)</label>
+            <input id="error-file" type="file" name="refused[]" data-file-uplift data-file-uplift-show-preview="false"
+              data-file-uplift-upload-url="/examples/api/upload-error" data-file-uplift-auto-upload>
+          </div>
+          <div>
+            <label for="failure-file">Server failure (500 with <code>{ message }</code>)</label>
+            <input id="failure-file" type="file" name="failed[]" data-file-uplift data-file-uplift-show-preview="false"
+              data-file-uplift-upload-url="/examples/api/upload-failure" data-file-uplift-auto-upload>
+          </div>
+          <div>
+            <label for="invalid-file">Answer that is not JSON</label>
+            <input id="invalid-file" type="file" name="invalid[]" data-file-uplift data-file-uplift-show-preview="false"
+              data-file-uplift-upload-url="/examples/api/upload-invalid" data-file-uplift-auto-upload>
+          </div>
+          <div>
+            <label for="network-file">Connection closed</label>
+            <input id="network-file" type="file" name="network[]" data-file-uplift data-file-uplift-show-preview="false"
+              data-file-uplift-upload-url="/examples/api/upload-network" data-file-uplift-auto-upload>
+          </div>
+        </div>
       </section>
     </main>
   </body>

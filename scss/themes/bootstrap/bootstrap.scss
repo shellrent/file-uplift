@@ -1,7 +1,30 @@
-// Standalone visual variant: it does not import or require Bootstrap CSS. Palette of
-// Bootstrap 5.3 (decision of 2026-12-17, see docs/ai-project-context.md).
+// Standalone visual variant: it does not import or require Bootstrap CSS. The look of a
+// Bootstrap 5.3 field (decision of 2026-12-17): the caption as `.form-control`, the browse
+// button as `.btn-primary`, the other buttons as `.btn-secondary`, the errors as
+// `.alert-danger`, the progress as `.progress`; light and dark colors of Bootstrap 5.3.
 @forward "../../file-uplift" with (
   $primary: #0d6efd !default,
   $danger: #dc3545 !default,
-  $success: #198754 !default
+  $success: #198754 !default,
+  $body-color: var(--file-uplift-body-color, light-dark(#212529, #dee2e6)) !default,
+  $body-bg: var(--file-uplift-body-bg, light-dark(#fff, #212529)) !default,
+  $secondary-color: var(--file-uplift-secondary-color, light-dark(rgb(33 37 41 / 75%), rgb(222 226 230 / 75%))) !default,
+  $border-color: var(--file-uplift-border-color, light-dark(#dee2e6, #495057)) !default,
+  $border-radius: .375rem !default,
+  $border-radius-sm: .25rem !default,
+  $border-radius-lg: .5rem !default,
+  $focus-ring-box-shadow: 0 0 0 var(--file-uplift-focus-ring-width, .25rem) var(--file-uplift-focus-ring-color, rgb(13 110 253 / 25%)) !default,
+  $input-disabled-bg: var(--file-uplift-disabled-bg, light-dark(#e9ecef, #343a40)) !default,
+  $button-color: #fff !default,
+  $button-bg: #6c757d !default,
+  $button-border-color: #6c757d !default,
+  $button-hover-bg: #5c636a !default,
+  $browse-hover-bg: #0b5ed7 !default,
+  $caption-invalid-border-color: var(--file-uplift-danger, #dc3545) !default,
+  $drop-zone-border-color: light-dark(#adb5bd, #6c757d) !default,
+  $progress-height: 1rem !default,
+  $progress-bg: var(--file-uplift-progress-track-bg, light-dark(#e9ecef, #343a40)) !default,
+  // White on #198754 and #dc3545 is 4.53:1: the colors of Bootstrap, without darkening.
+  $progress-bar-complete-bg: var(--file-uplift-success, #198754) !default,
+  $progress-bar-error-bg: var(--file-uplift-danger, #dc3545) !default
 );

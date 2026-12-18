@@ -3,10 +3,12 @@ import { listenShared, registerComponent } from './data-api.js'
 import { BEFORE_EVENTS, EVENTS, triggerBefore, triggerEvent } from './events.js'
 import { hasFiles, readDrop, registerZone } from './field/drop.js'
 import {
-  classes, createBrowse, createCaption, createCaptionIcon, createDropZone, createDropZoneTitle, createErrorBox,
-  createLiveRegion, createPreview, createRemoveButton, element, fillErrorBox
+  classes, createBrowse, createCancelButton, createCaption, createCaptionIcon, createDropZone, createDropZoneTitle,
+  createErrorBox, createLiveRegion, createPreview, createProgress, createRemoveButton, createUploadButton, element,
+  fillErrorBox, fillProgress
 } from './field/view.js'
 import { Default, DefaultType } from './options.js'
+import { appendData, extraDataFor, headersFor, interpret, send, uploadUrlFor } from './upload/request.js'
 import HostState from './util/host.js'
 import { getElement } from './util/index.js'
 import { formatLabel, getLabels, validateLabels } from './util/labels.js'
@@ -20,6 +22,7 @@ import {
 
 const NAME = 'file-uplift'
 const CLASS_HIGHLIGHTED = 'file-uplift-highlighted'
+const FIELD_SIZES = ['sm', 'lg']
 // The errors are announced once the view has changed, so that screen readers read them.
 const ANNOUNCE_DELAY = 100
 
@@ -39,6 +42,8 @@ const measure = async file => {
   }
 }
 
+const isFile = value => typeof File === 'function' && value instanceof File
+
 // Whether the field already has an accessible name of its own.
 const hasName = input => input.labels?.length > 0 || ['aria-label', 'aria-labelledby', 'title'].some(name => input.hasAttribute(name))
 
@@ -57,9 +62,18 @@ class FileUplift extends BaseComponent {
     // The files waiting for the upload, as `{ file, id, name }`, and the errors of the last
     // selection: the state of the instance, kept by a new view.
     this._stack = []
+    // The files named by the caption: those of the last choice, also once uploaded, as
+    // the original (GH-3).
+    this._shown = []
     this._errors = []
     this._new = true
     this._selection = null
+    // The upload in progress (GH-3): its requests, and the lock of the field.
+    this._run = null
+    this._requests = new Set()
+    this._locked = false
+    // The files uploaded since the last clear: they count for `required` at the submit (GH-4).
+    this._uploaded = 0
     // The interface lives in a new host that takes the place of the <input> and contains it,
     // in the browse button (GH-2).
     this._element = document.createElement('div')
@@ -104,13 +118,170 @@ class FileUplift extends BaseComponent {
       if (message) this._showErrors([{ message, silent: true }])
       return
     }
-    this._selection = null
-    this._stack = []
-    this._source.value = ''
-    this._errors = []
-    this._new = true
-    this._sync()
+    this._resetState()
     this._trigger('filecleared')
+  }
+
+  /**
+   * Brings the field back to its initial state, unless a handler cancels `filereset`; the
+   * reset of the form does the same (GH-4).
+   */
+  reset() {
+    if (!this._element) {
+      return
+    }
+    const { allowed, message } = this._triggerBefore('filereset')
+    if (!this._element) {
+      return
+    }
+    if (!allowed) {
+      if (message) this._showErrors([{ message, silent: true }])
+      // After the reset of the form the input holds the files waiting again.
+      this._syncInput()
+      return
+    }
+    this._resetState()
+  }
+
+  /**
+   * Rebuilds the field with the given options over the current ones (GH-4). An invalid
+   * configuration throws and leaves the instance as it was; an upload in progress stops.
+   * The files waiting are kept.
+   */
+  refresh(options = {}) {
+    if (!this._element || this._rendering) {
+      return false
+    }
+    const config = this._getUpdatedConfig(options && typeof options === 'object' ? options : {})
+    this._stopRun()
+    if (!this._element) {
+      return false
+    }
+    this._renderView(config)
+    this._syncInput()
+    return true
+  }
+
+  /** Disables the field, with `filedisabled`. */
+  disable() {
+    this._setDisabled(true)
+  }
+
+  /** Enables the field, with `fileenabled`. */
+  enable() {
+    this._setDisabled(false)
+  }
+
+  /** Adds a file to the files waiting, without the checks of a selection, as the original. */
+  addToStack(file) {
+    if (!this._element || !isFile(file)) {
+      return
+    }
+    this._stack.push(this._entry(file))
+    this._stackChanged()
+  }
+
+  /** Replaces the file waiting at `index`, or removes it when `file` is null. */
+  updateStack(index, file) {
+    if (!this._element || !Number.isInteger(index) || index < 0 || index >= this._stack.length) {
+      return
+    }
+    if (isFile(file)) this._stack[index] = this._entry(file)
+    else this._stack.splice(index, 1)
+    this._stackChanged()
+  }
+
+  /** Removes every file waiting. */
+  clearStack() {
+    if (!this._element) {
+      return
+    }
+    this._stack = []
+    this._stackChanged()
+  }
+
+  /** The same as dispose(), with the name of the original. */
+  destroy() {
+    this.dispose()
+  }
+
+  /**
+   * Uploads the files waiting (GH-3), one request per file (`uploadAsync`) or one for all;
+   * with no file and some `uploadExtraData`, the extra data alone. Only with an upload route,
+   * on a field that is neither disabled nor locked.
+   */
+  upload() {
+    if (!this._element || !this._isAjax() || this._locked || this._isDisabled()) {
+      return
+    }
+    const config = this._config
+    const labels = this._labels
+    const count = this._stack.length
+    this._errors = []
+    // `required` and `minFileCount` are checked here, as in the original (decision of GH-2).
+    const rule = this._requirement(count)
+    if (rule) {
+      this._showErrors([rule])
+      return
+    }
+    const extra = this._extraData(null, null, null)
+    if (!count && !Object.keys(extra).length) {
+      this._showErrors([{ message: labels.msgUploadEmpty }])
+      return
+    }
+    const entries = [...this._stack]
+    const run = { entries, statuses: new Map(), done: 0, failed: false, cancelled: false, silent: false }
+    this._run = run
+    this.lock()
+    if (this._run !== run) return
+    this._showProgress(0, labels.msgUploadBegin)
+    if (config.uploadAsync && count) {
+      const { allowed, message } = this._triggerBefore('filebatchpreupload', { files: this.getFileStack(), extra })
+      if (this._run !== run) return
+      if (!allowed) {
+        this._abortRun(run, message, { files: this.getFileStack(), extra })
+        return
+      }
+      for (const [index, entry] of entries.entries()) {
+        if (this._run !== run) return
+        this._uploadFile(run, entry, index)
+      }
+      return
+    }
+    this._uploadBatch(run, extra)
+  }
+
+  /** Aborts the uploads in progress; each aborted file reports `msgUploadAborted`, as the original. */
+  cancel() {
+    if (!this._element || !this._run) {
+      return
+    }
+    this._run.cancelled = true
+    for (const request of [...this._requests]) request.abort()
+  }
+
+  /** Locks the field during an upload: no new choice, no clear, the cancel button shown. */
+  lock() {
+    if (!this._element || this._locked) {
+      return
+    }
+    this._locked = true
+    this._wasDisabled = this._source.disabled
+    this._source.disabled = true
+    this._errors = []
+    this._sync()
+    this._trigger('filelock', { files: this.getFileStack(), extra: this._extraData(null, null, null) })
+  }
+
+  /** Unlocks the field after an upload. */
+  unlock() {
+    if (!this._element || !this._locked) {
+      return
+    }
+    this._locked = false
+    this._source.disabled = this._wasDisabled
+    this._sync()
+    this._trigger('fileunlock', { files: this.getFileStack(), extra: this._extraData(null, null, null) })
   }
 
   /** The number of files waiting for the upload. */
@@ -124,8 +295,9 @@ class FileUplift extends BaseComponent {
   }
 
   dispose() {
-    // A selection still reading images stops here.
+    // A selection still reading images and the requests in progress stop here, without events.
     this._selection = null
+    if (this._element) this._stopRun({ quiet: true })
     super.dispose()
   }
 
@@ -140,7 +312,18 @@ class FileUplift extends BaseComponent {
   }
 
   _validateConfig(config) {
+    if (config.fieldSize !== null && !FIELD_SIZES.includes(config.fieldSize)) {
+      throw new RangeError(`Invalid fieldSize "${config.fieldSize}": "sm", "lg" or null is expected.`)
+    }
     return validateLabels(config)
+  }
+
+  // `fieldSize`, otherwise the size classes of Bootstrap 4 and 5 on the input or on a parent
+  // input group, as bootstrap-select and Super Select read them (GH-5).
+  _fieldSize() {
+    if (this._config.fieldSize) return this._config.fieldSize
+    const input = this._source
+    return FIELD_SIZES.find(size => input.classList.contains(`form-control-${size}`) || input.closest(`.input-group-${size}`)) ?? null
   }
 
   // An upload route makes the upload asynchronous: the selections add up in the stack and
@@ -151,6 +334,84 @@ class FileUplift extends BaseComponent {
 
   _isDisabled() {
     return this._source.matches(':disabled')
+  }
+
+  _setDisabled(disabled) {
+    if (!this._element) {
+      return
+    }
+    // During an upload the field stays locked: the new state applies when it ends.
+    if (this._locked) this._wasDisabled = disabled
+    else this._source.disabled = disabled
+    this._sync()
+    this._trigger(disabled ? 'filedisabled' : 'fileenabled')
+  }
+
+  // A file waiting: the file, its identifier and the name shown.
+  _entry(file) {
+    const name = this._fileName(file)
+    return { file, id: this._fileId(file), name: name === false ? slug(file.name) : name }
+  }
+
+  _stackChanged() {
+    this._shown = [...this._stack]
+    if (this._stack.length) this._new = false
+    this._syncInput()
+    this._sync()
+  }
+
+  // Without an upload route the input holds the files waiting, through DataTransfer, so
+  // that the submit and FormData send exactly them (GH-4).
+  _syncInput() {
+    const input = this._source
+    if (!this._element || this._isAjax() || typeof DataTransfer !== 'function') {
+      return
+    }
+    const files = this._stack.map(entry => entry.file)
+    const current = [...(input.files ?? [])]
+    if (current.length === files.length && current.every((file, index) => file === files[index])) {
+      return
+    }
+    const transfer = new DataTransfer()
+    for (const file of files) transfer.items.add(file)
+    input.files = transfer.files
+  }
+
+  // The rule that the files break, as an error of `_showErrors`, or null: `required` (the
+  // option or the attribute of the input) and `minFileCount`.
+  _requirement(present, { minimum = true } = {}) {
+    const config = this._config
+    const labels = this._labels
+    if ((config.required || this._requiredAttribute) && !present) {
+      return { message: labels.msgFileRequired, event: 'fileuploaderror' }
+    }
+    if (minimum && config.minFileCount > 0 && present < config.minFileCount) {
+      const message = formatLabel(labels.msgFilesTooLess, { n: config.minFileCount, files: this._filesWord(config.minFileCount) })
+      return { message, event: 'fileerror' }
+    }
+    return null
+  }
+
+  // The rule of the form submit (GH-4): without an upload route the files waiting, with one
+  // also those already uploaded, and only `required`.
+  _submitRequirement() {
+    const ajax = this._isAjax()
+    return this._requirement(this._stack.length + (ajax ? this._uploaded : 0), { minimum: !ajax })
+  }
+
+  // The state of an empty field, shared by clear(), reset() and the reset of the form.
+  _resetState() {
+    // An upload in progress stops without the events of its requests.
+    this._stopRun()
+    this._selection = null
+    this._stack = []
+    this._shown = []
+    this._uploaded = 0
+    this._source.value = ''
+    this._errors = []
+    this._new = true
+    this._progress.hidden = true
+    this._sync()
   }
 
   _prepareView() {
@@ -185,6 +446,9 @@ class FileUplift extends BaseComponent {
     this._errorBox = this._external.errorContainer ?? createErrorBox(this._ids, config)
     this._caption = config.showCaption ? createCaption(this._ids, config) : null
     this._removeButton = config.showRemove ? createRemoveButton(config, labels) : null
+    this._cancelButton = config.showCancel && this._isAjax() ? createCancelButton(config, labels) : null
+    this._uploadButton = config.showUpload ? createUploadButton(config, labels, { ajax: this._isAjax() }) : null
+    this._progress = createProgress(labels)
     this._browse = config.showBrowse ? createBrowse(this._ids, config, labels) : null
     this._live = createLiveRegion(this._ids)
 
@@ -192,9 +456,11 @@ class FileUplift extends BaseComponent {
     main.classList.add(...classes(config.mainClass), ...classes(config.inputGroupClass))
     main.classList.toggle('file-uplift-no-browse', !this._browse && Boolean(this._caption))
     if (this._caption && !this._external.captionContainer) main.append(this._caption)
-    if (this._removeButton || this._browse) {
+    // The buttons in the order of the original: clear, cancel, upload, browse.
+    const actions = [this._removeButton, this._cancelButton, this._uploadButton, this._browse].filter(Boolean)
+    if (actions.length) {
       const buttons = element('div', 'file-uplift-buttons')
-      buttons.append(...[this._removeButton, this._browse].filter(Boolean))
+      buttons.append(...actions)
       main.append(buttons)
     }
     // The error box of the theme is in the drop zone, as in the original, otherwise in the
@@ -206,7 +472,7 @@ class FileUplift extends BaseComponent {
     if (this._preview) {
       this._preview.append(...[this._zone ?? ownErrorBox].filter(Boolean))
     }
-    this._element.append(...[this._preview, main, this._preview ? null : ownErrorBox, this._live].filter(Boolean))
+    this._element.append(...[this._preview, this._progress, main, this._preview ? null : ownErrorBox, this._live].filter(Boolean))
   }
 
   // The title of the drop zone, with the invitation to click when the zone opens the dialog.
@@ -237,6 +503,8 @@ class FileUplift extends BaseComponent {
   _releaseInputs() {
     const input = this._source
     const host = this._element
+    if (this._locked) input.disabled = this._wasDisabled
+    input.setCustomValidity('')
     if (host && host !== input && host.parentNode) {
       host.before(input)
       host.remove()
@@ -252,6 +520,11 @@ class FileUplift extends BaseComponent {
     state.restore()
     state.className('file-uplift-native', true)
     state.className('file-uplift-native-hidden', !this._browse)
+    // `required` becomes a custom validity of the input, which counts the files waiting
+    // (and uploaded) instead of the native selection (GH-4); dispose() gives it back.
+    this._requiredAttribute = input.hasAttribute('required')
+    if (this._requiredAttribute) state.attribute('required', null)
+    if (this._requiredAttribute || config.required) state.attribute('aria-required', 'true')
     const tabindex = this._browse ? config.tabIndexConfig?.browse : -1
     if (tabindex !== null && tabindex !== undefined) state.attribute('tabindex', String(tabindex))
     const accept = acceptFor(config.allowedFileExtensions)
@@ -264,6 +537,8 @@ class FileUplift extends BaseComponent {
     if (described.length) state.attribute('aria-describedby', [...new Set(described)].join(' '))
     if (this._browse && !hasName(input)) state.attribute('aria-labelledby', this._ids.browseLabel)
     this._hostState.className('file-uplift', true)
+    const size = this._fieldSize()
+    for (const name of FIELD_SIZES) this._hostState.className(`file-uplift-${name}`, size === name)
     this._borrowParts()
     this._sync()
   }
@@ -306,8 +581,25 @@ class FileUplift extends BaseComponent {
     // Every way to the dialog passes through a click on the input: the browse button, a
     // label of the field, the drop zone.
     this._scope.listenNative(input, 'click', () => this._handleBrowse())
+    // The browser blocks the submit with the custom validity: the field shows why (GH-4).
+    this._scope.listenNative(input, 'invalid', () => this._handleInvalid())
+    // The reset of the form empties the input without `change`: the field follows once the
+    // browser is done, unless the reset was canceled.
+    if (input.form) {
+      this._scope.listenNative(input.form, 'reset', event => {
+        this._scope.timeout(() => {
+          if (!event.defaultPrevented && this._element) this.reset()
+        }, 0)
+      })
+    }
     if (this._removeButton) {
       this._listen(this._removeButton, `click${EVENT_KEY}`, () => this._clearFromButton())
+    }
+    if (this._uploadButton && this._isAjax()) {
+      this._listen(this._uploadButton, `click${EVENT_KEY}`, () => this.upload())
+    }
+    if (this._cancelButton) {
+      this._listen(this._cancelButton, `click${EVENT_KEY}`, () => this.cancel())
     }
     this._scope.listenNative(this._errorBox, 'click', event => {
       if (event.target.closest?.('.file-uplift-error-close')) this._closeErrors()
@@ -332,6 +624,17 @@ class FileUplift extends BaseComponent {
     // As the original, a new choice after an error starts from an empty field when the
     // files go with the form.
     if (this._element && this._errors.length && !this._isAjax()) this.clear()
+  }
+
+  _handleInvalid() {
+    const rule = this._submitRequirement()
+    if (!rule) return
+    this._errors = []
+    this._showErrors([rule])
+  }
+
+  _focusInput() {
+    this._focusControl()
   }
 
   _handleChange() {
@@ -417,6 +720,7 @@ class FileUplift extends BaseComponent {
   async _select(files, { dropped, folders }) {
     const token = {}
     this._selection = token
+    this._progress.hidden = true
     const config = this._config
     const labels = this._labels
     const ajax = this._isAjax()
@@ -443,6 +747,7 @@ class FileUplift extends BaseComponent {
     const count = validateCount({ selected: selected.length, stacked: ajax ? this._stack.length : 0, maxFileCount: config.maxFileCount, autoReplace: config.autoReplace, labels })
     if (count.error) {
       if (!ajax) this._emptyInput()
+      this._shown = [...this._stack]
       this._showErrors([{ message: count.error.message, index: null, file: null, files: selected }])
       return
     }
@@ -474,16 +779,22 @@ class FileUplift extends BaseComponent {
       accepted.length = 0
     }
     this._stack.push(...accepted)
+    this._shown = [...this._stack]
+    // The files skipped by `slugCallback`, or beyond the first of a single field, leave the input.
+    this._syncInput()
     this._showErrors(failures, { folders })
     if (!this._element) return
     this._trigger('fileselect', { numFiles: accepted.length, label: this._stack[0]?.name ?? '' })
     if (this._element && accepted.length) {
       this._trigger('filebatchselected', { files: this.getFileStack() })
+      // `autoUpload` (decision of 2026-12-17): the upload starts with the valid files.
+      if (this._element && ajax && config.autoUpload) this.upload()
     }
   }
 
   _emptyInput() {
     this._stack = []
+    this._shown = []
     this._source.value = ''
   }
 
@@ -492,23 +803,216 @@ class FileUplift extends BaseComponent {
    * the files go with the form, `fileuploaderror` with an upload route, and
    * `filefoldererror` for the folders of a drop.
    */
-  // A failure `silent` is a message without its event (the reason of a canceled clear).
+  // A failure `silent` is a message without its event (the reason of a canceled clear);
+  // `event` replaces the event of the mode, and the other properties join the payload.
   _showErrors(failures, { folders = 0 } = {}) {
-    const event = this._isAjax() ? 'fileuploaderror' : 'fileerror'
+    const defaultEvent = this._isAjax() ? 'fileuploaderror' : 'fileerror'
     this._new = false
     this._errors = [...this._errors, ...failures.map(({ message }) => ({ message }))]
     const folderMessage = folders ? formatLabel(this._labels.msgFoldersNotAllowed, { n: folders }) : null
     if (folderMessage) this._errors.push({ message: folderMessage })
     this._sync()
     this._announce(this._errors.map(({ message }) => message).join(' '))
-    for (const { message, index = null, file = null, files = [], silent = false } of failures) {
+    for (const { message, index = null, file = null, files = [], silent = false, event = defaultEvent, ...detail } of failures) {
       if (!this._element) return
       if (silent) continue
-      this._trigger(event, { id: null, index, file, fileId: file ? this._fileId(file) : null, files, message })
+      this._trigger(event, { id: null, index, file, fileId: file ? this._fileId(file) : null, files, message, ...detail })
     }
     if (folderMessage && this._element) {
       this._trigger('filefoldererror', { folders, message: folderMessage })
     }
+  }
+
+  _extraData(id, index, file) {
+    return extraDataFor(this._config.uploadExtraData, id, index, file)
+  }
+
+  // The field name of the files: the name of the input, `name[]` included, as the original.
+  _fieldName() {
+    return this._source.name || 'file_data'
+  }
+
+  _appendFile(formData, entry) {
+    const preProcess = this._config.preProcessUpload
+    if (typeof preProcess === 'function') formData.append(this._fieldName(), preProcess(entry.id, entry.file))
+    else formData.append(this._fieldName(), entry.file, entry.name)
+  }
+
+  _request(run, body, context, onProgress) {
+    const config = this._config
+    const request = send({
+      url: uploadUrlFor(config.uploadUrl, config.encodeUrl),
+      method: config.uploadMethod,
+      headers: headersFor(config.headers, context),
+      withCredentials: config.withCredentials,
+      beforeSend: config.beforeSend,
+      body,
+      context,
+      onProgress
+    })
+    this._requests.add(request)
+    return request.done.then(answer => {
+      // After dispose() the instance has no requests left to forget.
+      this._requests?.delete(request)
+      // A run stopped by clear() or dispose() reports nothing.
+      return this._element && this._run === run && !run.silent ? answer : null
+    })
+  }
+
+  // One file of an asynchronous upload: `filepreajax`, `filepreupload`, then the request.
+  _uploadFile(run, entry, index) {
+    const { file } = entry
+    if (!this._triggerBefore('filepreajax', { id: null, index }).allowed) {
+      this._fileDone(run, index)
+      return
+    }
+    if (this._run !== run) return
+    const extra = this._extraData(null, index, file)
+    const formData = new FormData()
+    this._appendFile(formData, entry)
+    formData.append('file_id', String(index))
+    appendData(formData, extra)
+    const files = this.getFileStack()
+    const { allowed, message } = this._triggerBefore('filepreupload', { id: null, index, file, files, formData, extra })
+    if (this._run !== run) return
+    if (!allowed) {
+      if (message) this._abortRun(run, message, { index, file, files, extra })
+      else this._fileDone(run, index)
+      return
+    }
+    const context = { index, file, files, formData, extra, batch: false }
+    this._request(run, formData, context, percent => this._fileProgress(run, index, percent)).then(answer => {
+      if (answer) this._fileAnswered(run, entry, index, extra, formData, answer)
+    })
+  }
+
+  _fileAnswered(run, entry, index, extra, formData, answer) {
+    const config = this._config
+    const labels = this._labels
+    const result = interpret(answer, { labels, operation: labels.ajaxOperations.uploadThumb, showAjaxErrorDetails: config.showAjaxErrorDetails, parseResponse: config.parseResponse })
+    const detail = { response: result.response, xhr: answer.xhr, status: result.status, extra, formData }
+    if (result.success) {
+      this._stack = this._stack.filter(item => item !== entry)
+      this._uploaded++
+      this._trigger('fileuploaded', { id: null, index, file: entry.file, files: this.getFileStack(), ...detail })
+    } else {
+      run.failed = true
+      // The failed request of a multiple upload names its file, as the original.
+      const named = run.entries.length > 1 && !result.refused
+      const message = named ? `${entry.name}: ${result.message}` : result.message
+      if (!config.retryErrorUploads || config.clearOnUploadError) this._stack = this._stack.filter(item => item !== entry)
+      if (config.clearOnUploadError) this._emptyInput()
+      this._showErrors([{ message, index, file: entry.file, files: this.getFileStack(), event: 'fileuploaderror', ...detail }])
+    }
+    if (this._element && this._run === run) this._fileDone(run, index)
+  }
+
+  _fileProgress(run, index, percent) {
+    if (this._run !== run) return
+    run.statuses.set(index, percent)
+    const total = [...run.statuses.values()].reduce((sum, value) => sum + value, 0)
+    this._showProgress(Math.floor(total / run.entries.length))
+  }
+
+  _fileDone(run, index) {
+    run.done++
+    this._fileProgress(run, index, 100)
+    if (run.done === run.entries.length) this._completeRun(run)
+  }
+
+  // One request for every file waiting, or for the extra data alone.
+  _uploadBatch(run, extra) {
+    const config = this._config
+    const labels = this._labels
+    const formData = new FormData()
+    for (const entry of run.entries) this._appendFile(formData, entry)
+    appendData(formData, extra)
+    const files = this.getFileStack()
+    const { allowed, message } = this._triggerBefore('filebatchpreupload', { files, formData, extra })
+    if (this._run !== run) return
+    if (!allowed) {
+      this._abortRun(run, message, { files, extra })
+      return
+    }
+    const operation = run.entries.length ? labels.ajaxOperations.uploadBatch : labels.ajaxOperations.uploadExtra
+    const context = { index: null, file: null, files, formData, extra, batch: true }
+    this._request(run, formData, context, percent => this._showProgress(percent)).then(answer => {
+      if (!answer) return
+      const result = interpret(answer, { labels, operation, showAjaxErrorDetails: config.showAjaxErrorDetails, parseResponse: config.parseResponse })
+      const detail = { files, response: result.response, xhr: answer.xhr, status: result.status, extra, formData }
+      if (result.success) {
+        this._stack = this._stack.filter(item => !run.entries.includes(item))
+        this._uploaded += run.entries.length
+        this._trigger('filebatchuploadsuccess', detail)
+      } else {
+        run.failed = true
+        // `errorkeys` of the answer name the refused files; the others are uploaded.
+        const keys = Array.isArray(result.response?.errorkeys) ? result.response.errorkeys : []
+        const refused = keys.length ? run.entries.filter((entry, key) => keys.includes(key)) : run.entries
+        const keep = config.retryErrorUploads && !config.clearOnUploadError ? refused : []
+        this._uploaded += run.entries.length - refused.length
+        this._stack = this._stack.filter(item => !run.entries.includes(item) || keep.includes(item))
+        if (config.clearOnUploadError) this._emptyInput()
+        this._showErrors([{ message: result.message, event: 'filebatchuploaderror', ...detail, files: this.getFileStack() }])
+      }
+      if (this._element && this._run === run) this._completeRun(run)
+    })
+  }
+
+  // A "before" event canceled: with a message the whole upload stops with `filecustomerror`,
+  // as the abort object of the original; without one it stops quietly.
+  _abortRun(run, message, payload) {
+    run.cancelled = true
+    for (const request of [...this._requests]) request.abort()
+    if (message) {
+      this._showErrors([{ ...payload, message, event: 'filecustomerror' }])
+    }
+    if (this._element && this._run === run) this._completeRun(run)
+  }
+
+  _completeRun(run) {
+    const labels = this._labels
+    this._run = null
+    if (!this._stack.length) this._source.value = ''
+    if (run.cancelled) this._showProgress(100, labels.msgCancelled, 'error')
+    else if (run.failed) this._showProgress(100, labels.msgUploadError, 'error')
+    else this._showProgress(100, labels.msgUploadEnd, 'complete')
+    this.unlock()
+    if (!this._element) return
+    this._sync()
+    this._trigger('filebatchuploadcomplete', { files: this.getFileStack(), extra: this._extraData(null, null, null) })
+  }
+
+  // Stops the upload in progress without the events of its requests: clear() unlocks the
+  // field with `fileunlock`, dispose() without events (`quiet`).
+  _stopRun({ quiet = false } = {}) {
+    const run = this._run
+    if (!run) return
+    run.silent = true
+    this._run = null
+    for (const request of [...this._requests]) request.abort()
+    this._requests.clear()
+    if (quiet) {
+      this._locked = false
+      this._source.disabled = this._wasDisabled
+    } else {
+      this.unlock()
+    }
+  }
+
+  /**
+   * The progress of the upload: the percent while uploading, `msgUploadThreshold` past
+   * `progressUploadThreshold` until the answer, then the text of the end.
+   */
+  _showProgress(percent, text = null, state = 'active') {
+    const threshold = this._config.progressUploadThreshold
+    let shown = percent
+    let status = text ?? `${percent}%`
+    if (state === 'active' && text === null && threshold && percent > threshold) {
+      shown = threshold
+      status = this._labels.msgUploadThreshold
+    }
+    fillProgress(this._progress, { percent: shown, text: status, state }, this._config)
   }
 
   _announce(text) {
@@ -534,10 +1038,25 @@ class FileUplift extends BaseComponent {
     host.className('file-uplift-has-error', failed)
     host.className('file-uplift-disabled', disabled)
     this._inputState.attribute('aria-invalid', failed ? 'true' : null)
+    this._source.setCustomValidity(this._submitRequirement()?.message ?? '')
     this._syncCaption(failed)
+    host.className('file-uplift-locked', this._locked)
+    // The browse button is a span around the input: a disabled input makes it an inactive
+    // control, which keeps the look of a disabled button (GH-5).
+    if (this._browse) {
+      if (disabled) this._browse.setAttribute('aria-disabled', 'true')
+      else this._browse.removeAttribute('aria-disabled')
+    }
     if (this._removeButton) {
-      this._removeButton.hidden = this._new
+      this._removeButton.hidden = this._new || this._locked
       this._removeButton.disabled = disabled
+    }
+    if (this._uploadButton) {
+      this._uploadButton.hidden = this._new
+      this._uploadButton.disabled = disabled
+    }
+    if (this._cancelButton) {
+      this._cancelButton.hidden = !this._locked
     }
     if (this._zoneTitle) {
       const hide = !this._new
@@ -565,14 +1084,12 @@ class FileUplift extends BaseComponent {
   _syncCaption(failed) {
     const config = this._config
     const labels = this._labels
-    const count = this._stack.length
+    const shown = this._shown
     let text
-    if (failed) {
-      text = count === 1 ? this._stack[0].name : this._selectedText(count)
-    } else if (this._new) {
+    if (this._new && !failed) {
       text = config.overwriteInitial ? '' : config.initialCaption
     } else {
-      text = count === 1 ? this._stack[0].name : this._selectedText(count)
+      text = shown.length === 1 ? shown[0].name : this._selectedText(shown.length)
     }
     const input = this._source
     const placeholder = input.getAttribute('placeholder') ??
