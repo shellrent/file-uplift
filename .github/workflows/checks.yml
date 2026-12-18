@@ -1,8 +1,7 @@
 # Checks shared by the CI and the release workflows: lint, unit tests with coverage,
-# build and the npm archive, then the component suites on the three engines. The `build`
-# artifact (dist/ and the archive in .cache/packages/) is what the release workflow
-# publishes. Type, package and integration checks are added with the distribution task,
-# as in Super Select.
+# build, type tests, the installed package and the npm archive, then the component
+# suites, the integration examples and the documentation site on the three engines. The `build` artifact
+# (dist/ and the archive in .cache/packages/) is what the release workflow publishes.
 name: Checks
 
 on:
@@ -31,6 +30,8 @@ jobs:
       - run: npm run lint
       - run: npm run test:coverage
       - run: npm run build
+      - run: npx tsc -p tests/types/tsconfig.json && npx tsc -p tests/types/tsconfig.bundler.json
+      - run: npm run test:package
       - run: |
           mkdir -p .cache/packages
           npm pack --ignore-scripts --pack-destination .cache/packages
@@ -81,6 +82,43 @@ jobs:
         if: always()
         with:
           name: browser-reports-${{ matrix.browser }}
+          retention-days: 7
+          if-no-files-found: ignore
+          path: test-results/
+
+  # The integration examples and the documentation site, built for production.
+  integrations:
+    name: Integrations (${{ matrix.browser }})
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    env:
+      PLAYWRIGHT_JUNIT_OUTPUT_FILE: test-results/junit/integrations-${{ matrix.browser }}.xml
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: ${{ github.ref_type == 'tag' && '' || 'npm' }}
+      - run: npm ci
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: build
+      - run: npm run test:integrations:build
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npx playwright test --config playwright.integrations.config.mjs --project=${{ matrix.browser }}
+      - run: npm run docs:build
+      - run: npx playwright test --config playwright.site.config.mjs --project=${{ matrix.browser }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: integration-reports-${{ matrix.browser }}
           retention-days: 7
           if-no-files-found: ignore
           path: test-results/
