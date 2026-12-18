@@ -43,6 +43,16 @@
         <input id="preview-form" type="file" name="form-media[]" multiple data-file-uplift
           data-file-uplift-config='{"defaultPreviewContent":"<p>No document yet</p>","browseOnZoneClick":true}'>
       </section>
+      <section aria-labelledby="initial-heading" data-example="initial">
+        <h2 id="initial-heading">Files already on the server</h2>
+        <p>The initial preview as markup or as data, with download and delete; the upload route answers the preview of the stored file. Without <code>overwriteInitial</code> new files join the stored ones and count with them.</p>
+        <label for="initial-markup">Contract (markup, replaced by a new choice)</label>
+        <input id="initial-markup" type="file" name="contract" data-file-uplift
+          data-file-uplift-config='{"initialPreview": ["<img src=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAAAyCAIAAABET8urAAAAS0lEQVR42u3PAQ0AAAgDoKd0JjePPZSNAqRrXomwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsPANCwqPr9po7Tb2AAAAAElFTkSuQmCC\" alt=\"Contract\" class=\"demo-initial\">"], "initialPreviewConfig": [{"caption": "contract.png", "size": 75, "key": "contract-1", "url": "/examples/api/delete", "downloadUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAAAyCAIAAABET8urAAAAS0lEQVR42u3PAQ0AAAgDoKd0JjePPZSNAqRrXomwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsPANCwqPr9po7Tb2AAAAAElFTkSuQmCC", "filename": "contract.png"}], "uploadUrl": "/examples/api/upload-preview", "browseOnZoneClick": true}'>
+        <label for="initial-data">Attachments (as data, at most 4 with the stored ones)</label>
+        <input id="initial-data" type="file" name="attachments-stored[]" multiple data-file-uplift
+          data-file-uplift-config='{"initialPreview": ["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAAAyCAIAAABET8urAAAAS0lEQVR42u3PAQ0AAAgDoKd0JjePPZSNAqRrXomwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsPANCwqPr9po7Tb2AAAAAElFTkSuQmCC", "Notes kept on the server."], "initialPreviewAsData": true, "initialPreviewConfig": [{"caption": "photo.png", "size": 75, "key": "photo-1", "downloadUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAAAyCAIAAABET8urAAAAS0lEQVR42u3PAQ0AAAgDoKd0JjePPZSNAqRrXomwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsPANCwqPr9po7Tb2AAAAAElFTkSuQmCC", "filename": "photo.png"}, {"caption": "notes.txt", "type": "text", "size": 25, "key": "notes-2", "url": "/examples/api/delete-error"}], "deleteUrl": "/examples/api/delete", "overwriteInitial": false, "uploadUrl": "/examples/api/upload-preview", "validateInitialCount": true, "maxFileCount": 4}'>
+      </section>
       <section aria-labelledby="rules-heading" data-example="rules">
         <h2 id="rules-heading">Validation</h2>
         <p>Each field has one rule; the error box shows the message of the original.</p>

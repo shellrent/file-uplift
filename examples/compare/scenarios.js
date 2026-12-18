@@ -3,6 +3,8 @@
 // never imported by the library; this page loads them as plain scripts, in an iframe of
 // their own, with jQuery 3.7.1 and the Bootstrap version each one was made for.
 const ORIGINALS = '/.cache/originals'
+// The image of the files on the server, the same as the simulated routes answer.
+const STORED_IMAGE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAAAyCAIAAABET8urAAAAS0lEQVR42u3PAQ0AAAgDoKd0JjePPZSNAqRrXomwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsPANCwqPr9po7Tb2AAAAAElFTkSuQmCC'
 const jquery = `${ORIGINALS}/jquery@3.7.1/dist/jquery.js`
 
 export const versions = {
@@ -41,6 +43,16 @@ export const fields = [
     options: { uploadUrl: '/examples/api/upload', allowedFileExtensions: ['jpg', 'jpeg', 'png'], maxFileSize: 2048 }
   },
   {
+    id: 'initial', name: 'stored[]', multiple: true, label: 'Files on the server, with delete (GH-7)',
+    options: {
+      uploadUrl: '/examples/api/upload-preview',
+      overwriteInitial: false,
+      initialPreviewAsData: true,
+      initialPreview: [STORED_IMAGE],
+      initialPreviewConfig: [{ caption: 'photo.png', size: 2048, key: 'photo-1', url: '/examples/api/delete' }]
+    }
+  },
+  {
     id: 'refused', name: 'refused[]', label: 'Refused by the server ({ error })',
     options: { ...manager, uploadUrl: '/examples/api/upload-error' }, autoUpload: true
   },
@@ -56,7 +68,7 @@ export const versionFromLocation = () => {
 }
 
 // The events written under each field, the same on both sides; the last lines stay.
-export const LOGGED_EVENTS = ['fileselect', 'filebatchselected', 'fileerror', 'filefoldererror', 'fileuploaded', 'fileuploaderror']
+export const LOGGED_EVENTS = ['fileselect', 'filebatchselected', 'fileerror', 'filefoldererror', 'fileuploaded', 'fileuploaderror', 'filedeleted', 'filedeleteerror']
 
 export const appendLog = (log, line) => {
   log.textContent = [...log.textContent.split('\n').filter(Boolean), line].slice(-4).join('\n')
