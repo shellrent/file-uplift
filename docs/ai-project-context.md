@@ -414,7 +414,9 @@ own content:
 - GH-12 (resumable and parallel uploads), on the branch `feat/12-resumable-uploads` from `main`:
   chunks, pause and resume, statistics, parallel requests, `maxMultipleFileSize`, the simulated
   routes that keep the chunks, a field on the comparison page with 5.5.4 and a demo on the
-  site. With it every row of the requirements is Done, not supported or not needed.
+  site. With it every row of the requirements is Done, not supported or not needed. The same
+  pull request has the version `0.1.0-rc.1`, the first one for the release workflow: after the
+  merge, the tag on request of the maintainer (2026-12-18).
 - The maintainer created on 2026-12-17 the DNS record of `file-uplift.shellrent.dev`, a CNAME
   to `shellrent.github.io`, for the documentation site of GH-10. Logo and cover are in
   `docs/assets/` (the cover is the version with "File uploads, elevated.").

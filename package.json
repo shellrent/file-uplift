@@ -1,6 +1,6 @@
 {
   "name": "@shellrent/file-uplift",
-  "version": "0.1.0-rc.0",
+  "version": "0.1.0-rc.1",
   "private": false,
   "description": "Framework-independent file upload field without jQuery: asynchronous uploads with progress, drag and drop, validation and previews.",
   "author": "Tobia Zanarella",
