@@ -69,3 +69,12 @@ body {
   --file-uplift-browse-border-color: #1b9e3e;
   --file-uplift-browse-hover-bg: #167c31;
 }
+
+.demo-form {
+  display: grid;
+  gap: .5rem;
+}
+
+.demo-actions {
+  margin: 0;
+}

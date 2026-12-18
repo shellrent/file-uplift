@@ -145,6 +145,8 @@ export interface FileUpliftOptions {
   initialCaption?: string
   focusCaptionOnBrowse?: boolean
   focusCaptionOnClear?: boolean
+  /** Size of the row of caption and buttons; without it the Bootstrap size classes of the input or of a parent input group. */
+  fieldSize?: null | 'sm' | 'lg'
   /** `tabindex` of the parts: `browse` (the input in the browse button), `remove`. */
   tabIndexConfig?: null | Partial<Record<'browse' | 'remove' | 'upload' | 'cancel' | 'pause' | 'modal', number | null>>
   // Selection and validation (GH-2).
@@ -347,6 +349,25 @@ export declare class FileUplift {
   lock(): void
   /** Unlocks the field. */
   unlock(): void
+  /** Back to the initial state, unless `filereset` is canceled; the reset of the form does the same. */
+  reset(): void
+  /**
+   * Rebuilds the field with the options over the current ones, keeping the files waiting.
+   * An invalid configuration throws and leaves the instance as it was. False after dispose().
+   */
+  refresh(options?: FileUpliftOptions): boolean
+  /** Enables the field (`fileenabled`). */
+  enable(): void
+  /** Disables the field (`filedisabled`). */
+  disable(): void
+  /** Adds a file to the files waiting, without the checks of a selection. */
+  addToStack(file: File): void
+  /** Replaces the file waiting at `index`, or removes it with null. */
+  updateStack(index: number, file: File | null): void
+  /** Removes every file waiting. */
+  clearStack(): void
+  /** The same as dispose(). */
+  destroy(): void
   dispose(): void
 }
 

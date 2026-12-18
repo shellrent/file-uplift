@@ -155,6 +155,19 @@ describe('options of the layout', () => {
     expect(nothing.querySelector('.file-uplift-main').children).toHaveLength(0)
   })
 
+  it('sizes the row from fieldSize, from the size classes of the input or from an input group (GH-5)', () => {
+    expect(create({ fieldSize: 'sm' }).host.classList.contains('file-uplift-sm')).toBe(true)
+    expect(create({}, 'class="form-control form-control-lg"').host.classList.contains('file-uplift-lg')).toBe(true)
+    // The option wins over the classes.
+    const both = create({ fieldSize: 'sm' }, 'class="form-control-lg"').host
+    expect([both.classList.contains('file-uplift-sm'), both.classList.contains('file-uplift-lg')]).toEqual([true, false])
+    const group = render('<div class="input-group input-group-sm"><input id="grouped" type="file"></div>').querySelector('#grouped')
+    new FileUplift(group)
+    expect(group.closest('.file-uplift').classList.contains('file-uplift-sm')).toBe(true)
+    expect(create().host.className).not.toMatch(/file-uplift-(sm|lg)/)
+    expect(() => new FileUplift(render('<input id="bad" type="file">').querySelector('#bad'), { fieldSize: 'xl' })).toThrow(RangeError)
+  })
+
   it('applies tabIndexConfig to the browse input and the clear button', () => {
     const { host, input } = create({ tabIndexConfig: { browse: 5, remove: 6 } })
     expect([input.getAttribute('tabindex'), host.querySelector('.file-uplift-remove').getAttribute('tabindex')]).toEqual(['5', '6'])

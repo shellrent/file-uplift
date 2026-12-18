@@ -87,6 +87,34 @@ Made by the maintainer on the choices proposed in GH-3.
 | Final progress | `msgUploadError` when a file failed, also in the asynchronous mode |
 | Caption after the upload | It keeps naming the files of the last choice until the field is cleared |
 
+### Decisions of 2026-12-18: forms and lifecycle (GH-4)
+
+Made by the maintainer on the choices proposed in GH-4.
+
+| Topic | Decision |
+| --- | --- |
+| `required` | A custom validity of the input while the instance lives (`aria-required` plus `setCustomValidity`), counting the files waiting and, with an upload route, those uploaded since the last clear; without an upload route `minFileCount` blocks the submit too; `dispose()` gives the attribute back |
+| Reset of the form | `reset()` with `filereset`; a canceled `filereset` keeps the files and puts them back in the input; `reset()` is `clear()` with `filereset` until the initial preview of GH-7 |
+| `refresh(options)` | Merges the options, keeps the files waiting, the errors and the focus, stops an upload in progress, throws on an invalid configuration without changes |
+| Methods of the stack | Without the checks of a selection, `File` objects only, `updateStack(index, null)` removes, the caption follows the stack |
+| `disabled` changed by script | Interactions read it every time; the look follows `refresh()`, `enable()` and `disable()`, as in Super Select |
+| Drop zone | Still with an upload route only: without it the files dropped go on the native input |
+| Field removed without `dispose()` | The guard ignores its drop zone; its instance stays in the registry until `dispose()`, which the lifecycle contract asks for |
+
+### Decisions of 2026-12-18: theme (GH-5)
+
+Made by the maintainer on the choices proposed in GH-5.
+
+| Topic | Decision |
+| --- | --- |
+| Bootstrap 5.3 variant | Browse button as `.btn-primary`, clear, upload and cancel buttons as `.btn-secondary`, caption as `.form-control`, errors as `.alert-danger`, progress as `.progress`, dashed drop zone `#adb5bd`, dark colors of Bootstrap 5.3 |
+| Contrast of the default theme | The progress bar darkens the success and danger colors by 20% with `color-mix`; the Bootstrap variant keeps `#198754` and `#dc3545` |
+| Sizes | Option `fieldSize: 'sm' \| 'lg'`, as in Super Select, otherwise `form-control-sm`/`-lg` on the input or `input-group-sm`/`-lg` on a parent; only the row of caption and buttons changes |
+| Narrow fields | The row wraps: the buttons go on a second line below `$caption-min-width` (10rem); the labels stay visible |
+| Disabled browse button | `aria-disabled="true"` on the browse span when the field is disabled: an inactive control |
+| Touch targets | 44 px with `pointer: coarse`, also for the close button of the errors |
+| devDependencies | `@axe-core/playwright` and `bootstrap` 5.3, the same versions as Super Select |
+
 ## How to port bootstrap-fileinput
 
 The work is a port of behavior, not of code. For every task:
@@ -172,12 +200,16 @@ own content:
 | `types/` | Hand-written TypeScript declarations, copied to `dist/types/` by the build |
 | `scss/file-uplift.scss`, `.rtl.scss` | Entry points of the theme |
 | `scss/_variables.scss`, `scss/_base.scss` | Sass defaults and token fallbacks; normalization of the namespaced elements and theme attribute |
-| `scss/_field.scss`, `scss/functions/` | Field, buttons, drop zone and error box with their tokens (GH-2); escape of the SVG icons, from Super Select |
-| `scss/themes/bootstrap/` | Variant with a Bootstrap palette |
+| `scss/_field.scss`, `scss/functions/` | Field, buttons, drop zone, error box and progress with their tokens, sizes and touch targets (GH-2, GH-3, GH-5); escape of the SVG icons, from Super Select |
+| `scss/_forced-colors.scss` | Forced color modes (GH-5) |
+| `scss/themes/bootstrap/` | Variant with the look of Bootstrap 5.3 (GH-5) |
 | `build/` | JS (Rollup), CSS (Sass, PostCSS), types, banner, release, download of the originals |
 | `examples/` | Development page served by Vite, with the simulated upload routes (`mock-upload.mjs`); `examples/compare/` comparison with the originals (outside CI) |
 | `docs/component-contract.md` | Contract of identity, configuration, texts, events and initialization |
-| `docs/interaction-contract.md` | Contract of the field: structure, states, selection, validation, drag and drop, events of the selection (GH-2) |
+| `docs/interaction-contract.md` | Contract of the field: structure, states, selection, validation, drag and drop, uploads, forms and their events (GH-2, GH-3, GH-4) |
+| `docs/lifecycle-contract.md` | Contract of the methods, field state, forms and resources (GH-4) |
+| `docs/style-contract.md` | Contract of the theme: entry points, variants, sizes, tokens, accessibility (GH-5) |
+| `tests/browser/support/axe.js` | axe with the WCAG 2.2 AA rules, from Super Select (GH-5) |
 | `docs/assets/` | Logo (light and dark) and cover, for the README and the future site |
 | `tests/unit/support/fake-xhr.js` | Fake `XMLHttpRequest` of the upload tests (GH-3) |
 | `tests/unit/`, `tests/browser/` | Vitest tests (the `*-dom.test.js` files in jsdom) and Playwright tests (`support/` with the test page) |
@@ -208,6 +240,21 @@ own content:
   buttons, events and methods; simulated routes for echo, refused batch, invalid JSON,
   closed connection and slow upload. Checked locally on 2026-12-18: `npm run check`,
   `npm run test:browser:all`, comparison page with 4.4.7 and 5.5.4 in Chromium.
+- GH-4 (forms and lifecycle), on the branch `feat/4-forms-lifecycle`, started from
+  `feat/3-upload-engine` while the pull requests of GH-1 to GH-3 wait: the input holds the
+  files waiting through `DataTransfer` without an upload route, reset of the form with
+  `filereset`, `required` and `minFileCount` as a custom validity, `disabled` and
+  `fieldset`, `reset()`, `refresh(options)`, `enable()`, `disable()`, the methods of the
+  stack, `destroy()`, a removed drop zone ignored by the guard,
+  [lifecycle contract](lifecycle-contract.md). Checked locally on 2026-12-18: `npm run
+  check`, `npm run test:browser:all`.
+- GH-5 (theme), on the branch `feat/5-theme`, started from `feat/4-forms-lifecycle` while
+  the pull requests of GH-1 to GH-4 wait: Bootstrap 5.3 variant, sizes (`fieldSize` and the
+  Bootstrap size classes), forced colors, touch targets, narrow fields, contrast of the
+  progress, [style contract](style-contract.md) with every token; new devDependencies
+  `@axe-core/playwright` and `bootstrap` 5.3, as in Super Select. Checked locally on
+  2026-12-18: `npm run check`, `npm run test:browser:all` (axe in both variants, light and
+  dark; coexistence with Bootstrap 4.6 from `.cache/originals/` and 5.3).
 - No version published.
 - The maintainer created on 2026-12-17 the DNS record of `file-uplift.shellrent.dev`, a CNAME
   to `shellrent.github.io`, for the documentation site of GH-10. Logo and cover are in

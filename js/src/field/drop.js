@@ -44,7 +44,8 @@ export const registerZone = zone => {
  * native file field, which takes the files itself, are left alone.
  */
 export const guardDrop = event => {
-  if (!zones.size || event.defaultPrevented || !hasFiles(event)) {
+  // A zone removed from the page without dispose() does not keep the guard working.
+  if (![...zones].some(zone => zone.isConnected) || event.defaultPrevented || !hasFiles(event)) {
     return
   }
   if (typeof event.target?.closest === 'function' && event.target.closest('input[type="file"]')) {

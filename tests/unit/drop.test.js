@@ -43,7 +43,7 @@ describe('guardDrop', () => {
     const idle = event('drop')
     guardDrop(idle)
     expect(idle.prevented).toBe(false)
-    const forget = registerZone({})
+    const forget = registerZone({ isConnected: true })
     const dragover = event('dragover', { dataTransfer: { ...transfer([]), dropEffect: 'copy' } })
     guardDrop(dragover)
     expect([dragover.prevented, dragover.dataTransfer.dropEffect]).toEqual([true, 'none'])
@@ -54,10 +54,16 @@ describe('guardDrop', () => {
     const after = event('drop')
     guardDrop(after)
     expect(after.prevented).toBe(false)
+    // A zone removed from the page without dispose() does not count (GH-4).
+    const removed = registerZone({ isConnected: false })
+    const orphan = event('drop')
+    guardDrop(orphan)
+    expect(orphan.prevented).toBe(false)
+    removed()
   })
 
   it('leaves drops already handled, drags without files and native file fields alone', () => {
-    const forget = registerZone({})
+    const forget = registerZone({ isConnected: true })
     const handled = event('drop', { defaultPrevented: true })
     const text = event('drop', { dataTransfer: { types: ['text/plain'] } })
     const native = event('drop', { target: { closest: selector => (selector === 'input[type="file"]' ? {} : null) } })

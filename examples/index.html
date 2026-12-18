@@ -18,10 +18,11 @@
       </header>
       <section aria-labelledby="single-heading" data-example="single">
         <h2 id="single-heading">Single file</h2>
-        <p>Without an upload route the file goes with the form: a new choice replaces the previous one.</p>
-        <form>
+        <p>Without an upload route the file goes with the form: a new choice replaces the previous one. The field is required, and the reset button of the form empties it.</p>
+        <form class="demo-form" action="#">
           <label for="single-file">Document</label>
-          <input id="single-file" type="file" name="document" data-file-uplift placeholder="Choose a document…">
+          <input id="single-file" type="file" name="document" required data-file-uplift placeholder="Choose a document…">
+          <p class="demo-actions"><button type="submit">Send</button> <button type="reset">Reset</button></p>
         </form>
       </section>
       <section aria-labelledby="multiple-heading" data-example="multiple">

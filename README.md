@@ -27,8 +27,9 @@ events and initialization from HTML, as described in the
 clear buttons, drop zone, validation of the chosen files and error box, and uploads the
 files with `XMLHttpRequest`, one request per file or one for all, with progress, cancel and
 the error conventions of bootstrap-fileinput, as described in the
-[interaction contract](docs/interaction-contract.md). The form submit and the previews are
-the next tasks.
+[interaction contract](docs/interaction-contract.md). Without an upload route the files go
+with the form; reset, `required`, `disabled` and the methods are in the
+[lifecycle contract](docs/lifecycle-contract.md). The previews are the next tasks.
 
 ```html
 <input type="file" name="document[]" data-file-uplift
@@ -119,7 +120,9 @@ The Sass entry point is `scss/file-uplift.scss`. Defaults have `!default` in
 ```
 
 Generated classes use the `file-uplift-` prefix and custom properties `--file-uplift-`:
-they can also be changed at runtime, without recompiling.
+they can also be changed at runtime, without recompiling. The variants (default and
+Bootstrap 5.3, LTR and RTL), the light and dark theme, the sizes and every token are in the
+[style contract](docs/style-contract.md).
 
 ## License
 

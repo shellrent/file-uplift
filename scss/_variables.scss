@@ -2,7 +2,8 @@
 // Every configurable default ends with !default. Component variables (field, drop zone,
 // file list, progress, previews) are added by the task that introduces the component,
 // together with the CSS that uses them: a variable without CSS is not a supported option.
-// The variables of the field come with GH-2; GH-5 completes the theme.
+// The variables of the field come with GH-2 and GH-3; GH-5 completes the theme with the
+// sizes, the touch targets and the forced colors. The style contract lists every token.
 $prefix: "file-uplift-";
 
 // Palette. Semantic tokens are inheritable CSS inputs with standalone fallbacks.
@@ -20,6 +21,8 @@ $font-family: var(--#{$prefix}font-family, inherit) !default;
 $font-size: var(--#{$prefix}font-size, 1rem) !default;
 $line-height: 1.5 !default;
 $border-radius: .375rem !default;
+$border-radius-sm: .25rem !default;
+$border-radius-lg: .5rem !default;
 
 // Focus.
 $focus-ring-box-shadow: 0 0 0 var(--#{$prefix}focus-ring-width, .25rem) var(--#{$prefix}focus-ring-color, color-mix(in srgb, var(--#{$prefix}primary, #{$primary}) 25%, transparent)) !default;
@@ -41,10 +44,25 @@ $input-placeholder-color: $secondary-color !default;
 $input-disabled-bg: var(--#{$prefix}disabled-bg, light-dark(#e7eaee, #323a49)) !default;
 $input-transition: border-color .15s ease-in-out, box-shadow .15s ease-in-out !default;
 
+// Sizes (GH-5): `fieldSize`, or the size classes of Bootstrap on the input or a parent
+// input group, as `fieldSize` of Super Select. They change the row of caption and buttons.
+$field-font-size: 1em !default;
+$field-font-size-sm: .875em !default;
+$field-font-size-lg: 1.25em !default;
+$input-padding-y-sm: .25rem !default;
+$input-padding-x-sm: .5rem !default;
+$input-padding-y-lg: .5rem !default;
+$input-padding-x-lg: 1rem !default;
+
+// Touch screens (`pointer: coarse`): the minimum side of the controls (GH-5).
+$touch-target-size: 44px !default;
+
 // Field (GH-2), each value also a custom property on the host (`--file-uplift-<name>`,
 // _field.scss): the caption and the buttons in a row, as the input group of the original,
 // above them the preview area with the drop zone, and the error box.
 $field-gap: .5rem !default;
+// The caption keeps at least this width; below it the buttons go on a second line.
+$caption-min-width: 10rem !default;
 $icon-size: 1em !default;
 $button-gap: .375rem !default;
 $button-padding-y: $input-padding-y !default;
@@ -89,8 +107,9 @@ $progress-bg: var(--#{$prefix}progress-track-bg, light-dark(#e7eaee, #323a49)) !
 $progress-border-radius: $border-radius !default;
 $progress-bar-color: $white !default;
 $progress-bar-bg: var(--#{$prefix}primary, #{$primary}) !default;
-$progress-bar-complete-bg: var(--#{$prefix}success, #{$success}) !default;
-$progress-bar-error-bg: var(--#{$prefix}danger, #{$danger}) !default;
+// The white text needs a darker shade of the success and danger colors (WCAG AA, GH-5).
+$progress-bar-complete-bg: color-mix(in srgb, var(--#{$prefix}success, #{$success}) 80%, #000) !default;
+$progress-bar-error-bg: color-mix(in srgb, var(--#{$prefix}danger, #{$danger}) 80%, #000) !default;
 $progress-bar-transition: width .6s ease !default;
 $progress-bar-animation-timing: 1s linear infinite !default;
 

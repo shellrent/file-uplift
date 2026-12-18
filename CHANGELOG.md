@@ -24,3 +24,11 @@ All notable changes to `@shellrent/file-uplift`. The format follows
   an HTTP error, progress bar, lock, cancel, retry, `autoUpload`, `clearOnUploadError`, the
   upload and cancel buttons, the upload events, `upload()`, `cancel()`, `lock()` and
   `unlock()` (GH-3).
+- Forms and lifecycle: without an upload route the input holds the files waiting, so that
+  the submit sends exactly them; reset of the form with `filereset`; `required` and
+  `minFileCount` block the submit like a native field; `disabled` and `fieldset`;
+  `reset()`, `refresh(options)`, `enable()`, `disable()`, `addToStack()`, `updateStack()`,
+  `clearStack()` and `destroy()` (GH-4).
+- The theme: Bootstrap 5.3 variant, sizes (`fieldSize` and the Bootstrap size classes),
+  light and dark, RTL, forced colors, reduced motion, touch targets of 44 px, narrow fields,
+  contrast checked with axe, and the style contract with every token (GH-5).

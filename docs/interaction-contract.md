@@ -3,8 +3,9 @@
 This document describes what the field does and how it reacts, as verified by the tests:
 structure, selection, validation, drag and drop, keyboard, focus, accessibility, the
 uploads and their events. Identity, configuration, texts and initialization are in the
-[component contract](component-contract.md). The form and the previews are added by the
-tasks that build them.
+[component contract](component-contract.md); methods, field state and resources in the
+[lifecycle contract](lifecycle-contract.md). The previews are added by the tasks that build
+them.
 
 ## Structure
 
@@ -261,7 +262,25 @@ reports `msgUploadAborted` with `fileuploaderror`, as the original, and the prog
 - With a message (`event.message`), any of them stops the whole upload. The message is shown
   and `filecustomerror` is raised, as the abort object of the original.
 
+## Forms
+
+Without an upload route the files go with the form. The input holds the files waiting,
+written through `DataTransfer` after each change of the stack. The submit and `FormData`
+therefore send exactly the files shown.
+
+- **Reset.** The reset of the form brings the field back to its initial state, with
+  `filereset`.
+- **Required.** `required` and `minFileCount` block the submit like a native field, with the
+  messages of the original.
+- **Disabled.** `disabled` of the input or of a `<fieldset>` disables the field.
+
+The details are in the [lifecycle contract](lifecycle-contract.md#forms).
+
 ## Methods
+
+The methods of the field state and of the stack (`reset`, `refresh`, `enable`, `disable`,
+`addToStack`, `updateStack`, `clearStack`, `destroy`) are in the
+[lifecycle contract](lifecycle-contract.md#methods).
 
 | Method | Behavior |
 | --- | --- |
@@ -286,6 +305,8 @@ All are dispatched on the input, with the payload as properties of the event.
 | `fileuploaderror` | A file refused with an upload route, as in the original | as `fileerror` |
 | `filefoldererror` | Folders in a drop | `folders`, `message` |
 | `fileclear` | Before a clear; cancelable, with `message` | — |
+| `filereset` | Before a reset, also of the form; cancelable, with `message` | — |
+| `filedisabled`, `fileenabled` | After `disable()` and `enable()` | — |
 | `filecleared` | After a clear | — |
 
 ## Events of the upload
