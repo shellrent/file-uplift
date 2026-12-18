@@ -67,7 +67,7 @@ export const createContent = ({ category, data, file, name, config, icon, iconic
       custom.innerHTML = cleanHtml(icon, config)
       content.append(custom)
     } else {
-      content.append(createIcon('file', null, config))
+      content.append(createIcon('file', config.previewFileIcon, config))
     }
     content.classList.add(...classes(config.previewFileIconClass))
   } else if (category === 'image') {
