@@ -209,8 +209,10 @@ describe('refresh, enable, disable and destroy', () => {
     await choose(input, [file('a.txt')])
     instance.disable()
     expect([input.disabled, host.querySelector('.file-uplift-remove').disabled, host.classList.contains('file-uplift-disabled')]).toEqual([true, true, true])
+    // The browse span around a disabled input is an inactive control (GH-5).
+    expect(host.querySelector('.file-uplift-browse').getAttribute('aria-disabled')).toBe('true')
     instance.enable()
-    expect(input.disabled).toBe(false)
+    expect([input.disabled, host.querySelector('.file-uplift-browse').hasAttribute('aria-disabled')]).toEqual([false, false])
     instance.lock()
     instance.disable()
     instance.unlock()

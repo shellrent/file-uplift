@@ -74,6 +74,9 @@ const GROUPS = {
     initialCaption: ['', STRING],
     focusCaptionOnBrowse: [true, BOOLEAN],
     focusCaptionOnClear: [true, BOOLEAN],
+    // Size of the row, 'sm' or 'lg', as `fieldSize` of Super Select (GH-5); without it the
+    // size classes of Bootstrap on the input or on a parent input group.
+    fieldSize: [null, '(null|string)'],
     tabIndexConfig: [null, SETTINGS]
   },
   // Selection and validation (GH-2).
