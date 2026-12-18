@@ -130,6 +130,20 @@ Made by the maintainer on the choices proposed in GH-6.
 | Last frame removed | With no file left the field starts again without `filereset` |
 | `id` of the events of a file | The id of its frame, null without the preview |
 
+### Decisions of 2026-12-18: files on the server (GH-7)
+
+Made by the maintainer on the choices proposed in GH-7.
+
+| Topic | Decision |
+| --- | --- |
+| Security | The markup of `initialPreview` passes through the sanitizer of the previews; the URLs of the data and of the downloads must be safe (`isSafeUrl` of the sanitizer), otherwise the frame shows the icon and has no download; `frameAttr` sets only `title`, `data-*` and `aria-*` |
+| Delete request | Form-encoded `{ key, ...extra }`, with `deleteMethod` (POST) and the request options of GH-3; `deleteExtraData` as a function receives `(key, id)` |
+| Asynchronous confirmation | `event.waitUntil(promise)` on `filebeforedelete`: a promise that resolves to `false`, or rejects, cancels |
+| `overwriteInitial` | A new choice hides the files on the server, `clear()` leaves them hidden, `reset()` and the reset of the form show them again; without it they stay with `clear()` |
+| Counts | `validateInitialCount` counts them in `maxFileCount`, `minFileCount` and `required` (without `overwriteInitial`); `maxTotalFileCount` always counts them, with the label `msgTotalFilesTooMany` |
+| Preview from the upload answer | The uploaded files become files on the server in the place of their frames, also file by file in the asynchronous mode; `append: false` replaces the others |
+| Download and delete buttons | `{key}` and `{filename}` in the download URL; a file without a delete URL or key keeps its remove button, disabled |
+
 ## How to port bootstrap-fileinput
 
 The work is a port of behavior, not of code. For every task:
@@ -363,33 +377,6 @@ What the Manager does today, to cover without changing the server routes:
   (manager-shellrent#6003): the Bootstrap variant should look right with Bootstrap 5.
 - The API v3 of the Manager uses a separate upload flow (`ApiUpload`): it does not involve
   this component.
-
-## Choices to confirm (GH-7)
-
-Proposals of GH-7, not decisions yet: confirm them before building on them.
-
-- **Security of the files on the server:**
-  - the markup goes through the sanitizer of the previews;
-  - the URLs of the data and of the downloads must be safe (`isSafeUrl`, added to the
-    sanitizer of the base code), otherwise the frame shows the icon and has no download;
-  - `frameAttr` sets only `title`, `data-*` and `aria-*`.
-- **Delete request:** form-encoded `{ key, ...extra }`, as jQuery sent it, with the new option
-  `deleteMethod` (POST) and the request options of GH-3. `deleteExtraData` as a function
-  receives `(key, id)`.
-- **Asynchronous confirmation:** `filebeforedelete` gives `event.waitUntil(promise)`. A
-  promise that resolves to `false`, or rejects, cancels the delete. 4.4.7 read a Promise
-  from the result of the handler.
-- **`overwriteInitial`:** a new choice hides the files on the server, `clear()` leaves them
-  hidden, and `reset()` and the reset of the form show them again, as the original. Without
-  it they stay with `clear()`.
-- **Counts:** `validateInitialCount` counts them in `maxFileCount`, `minFileCount` and
-  `required` (without `overwriteInitial`). `maxTotalFileCount` always counts them, with the
-  5.x text `msgTotalFilesTooMany`, a new label.
-- **Preview from the upload answer:** the uploaded files become files on the server in the
-  place of their frames, also file by file in the asynchronous mode. With `append: false`
-  they replace the others.
-- **Download:** `{key}` and `{filename}` in the download URL (5.x). A file without a delete
-  URL or key keeps its remove button, disabled, as the original.
 
 ## How to maintain this documentation
 
