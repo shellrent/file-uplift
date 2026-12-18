@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { ESM, open } from './support/page.js'
 
 // Data API (GH-1, model of Super Select): init(root), initialization at DOMContentLoaded,
-// opt-out and the absence of library listeners on document and window.
+// opt-out and the listeners of the library on document and window (the drop guard of GH-2).
 const MARKUP = `
   <input id="single" type="file" name="document[]" data-file-uplift>
   <input id="multiple" type="file" name="attachments[]" multiple data-file-uplift data-file-uplift-max-file-count="3">
@@ -123,7 +123,7 @@ for (const element of ['html', 'body']) {
   })
 }
 
-test('the library adds no listener to document or window, at import and with instances', async ({ page }) => {
+test('the library adds only the drop guard to document, once, and nothing to window', async ({ page }) => {
   // Records the listeners added to document and window, before any library code runs.
   await page.addInitScript(() => {
     window.globalListeners = []
@@ -141,12 +141,13 @@ test('the library adds no listener to document or window, at import and with ins
   const added = () => page.evaluate(start => window.globalListeners.slice(start), baseline)
   // Imported after the load, the library initializes the markup at once.
   expect(await created(page)).toEqual([true, true, true])
-  expect(await added()).toEqual([])
+  // The guard of the drop zones (GH-2), shared by every instance.
+  expect(await added()).toEqual(['dragover', 'drop'])
   await page.evaluate(() => {
     const { FileUplift, init } = window.api
     FileUplift.getInstance('#single').dispose()
     new FileUplift('#single')
     init()
   })
-  expect(await added()).toEqual([])
+  expect(await added()).toEqual(['dragover', 'drop'])
 })

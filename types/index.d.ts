@@ -11,6 +11,7 @@ export interface FileUpliftLabels {
   browseLabel: string
   removeLabel: string
   removeTitle: string
+  closeTitle: string
   cancelLabel: string
   cancelTitle: string
   uploadLabel: string
@@ -144,7 +145,10 @@ export interface FileUpliftOptions {
   initialCaption?: string
   focusCaptionOnBrowse?: boolean
   focusCaptionOnClear?: boolean
-  tabIndexConfig?: null | Record<string, unknown>
+  /** Size of the row of caption and buttons; without it the Bootstrap size classes of the input or of a parent input group. */
+  fieldSize?: null | 'sm' | 'lg'
+  /** `tabindex` of the parts: `browse` (the input in the browse button), `remove`. */
+  tabIndexConfig?: null | Partial<Record<'browse' | 'remove' | 'upload' | 'cancel' | 'pause' | 'modal', number | null>>
   // Selection and validation (GH-2).
   autoReplace?: boolean
   required?: boolean
@@ -156,16 +160,18 @@ export interface FileUpliftOptions {
   maxFileSize?: number
   maxMultipleFileSize?: number
   bytesToKB?: number
-  fileSizeGetter?: null | ((...args: any[]) => unknown)
+  fileSizeGetter?: null | ((bytes: number) => string)
   allowedFileTypes?: string[] | null
   allowedFileExtensions?: string[] | null
-  fileTypeSettings?: null | Record<string, unknown>
+  /** Rules that recognize a type from the MIME type and the name, over the built-in ones. */
+  fileTypeSettings?: null | Record<string, (type: string, name: string) => boolean>
   minImageWidth?: null | number
   minImageHeight?: null | number
   maxImageWidth?: null | number
   maxImageHeight?: null | number
-  slugCallback?: null | ((...args: any[]) => unknown)
-  generateFileId?: null | ((...args: any[]) => unknown)
+  /** The name shown for a file; false skips the file. */
+  slugCallback?: null | ((name: string) => string | false)
+  generateFileId?: null | ((file: File) => string | null)
   textEncoding?: string
   msgErrorClass?: string
   msgValidationErrorClass?: string
@@ -173,10 +179,27 @@ export interface FileUpliftOptions {
   errorCloseButton?: null | string
   // Upload (GH-3); parallel and resumable uploads (GH-12).
   uploadUrl?: null | string
+  /** HTTP method of the upload requests. */
+  uploadMethod?: string
+  /**
+   * Headers of the requests, over `X-Requested-With: XMLHttpRequest`; a null or false value
+   * removes a header. A function receives the request and returns the headers.
+   */
+  headers?: Record<string, string | number | boolean | null | undefined> | ((request: FileUpliftRequestContext) => Record<string, string | number | boolean | null | undefined> | null | undefined)
+  withCredentials?: boolean
+  /** Called after the headers, before the body is sent. */
+  beforeSend?: null | ((xhr: XMLHttpRequest, request: FileUpliftRequestContext) => void)
+  /**
+   * Decides the meaning of an answer: an `error` that is not empty refuses the upload with
+   * that message; nothing keeps the built-in meaning.
+   */
+  parseResponse?: null | ((answer: FileUpliftAnswer) => { error?: string | null, response?: unknown } | null | undefined | void)
+  /** Empties the field when an upload fails, keeping the message. */
+  clearOnUploadError?: boolean
   uploadUrlThumb?: null | string
   uploadAsync?: boolean
   autoUpload?: boolean
-  uploadExtraData?: Record<string, unknown> | (() => Record<string, unknown>)
+  uploadExtraData?: Record<string, unknown> | ((id: string | null, index: number | null, file: File | null) => Record<string, unknown>)
   uploadParamNames?: null | Record<string, unknown>
   encodeUrl?: boolean
   showAjaxErrorDetails?: boolean
@@ -278,6 +301,27 @@ export interface FileUpliftEvent extends Event {
   [property: string]: unknown
 }
 
+/** The request of an upload, as `headers` and `beforeSend` receive it. */
+export interface FileUpliftRequestContext {
+  /** Index of the file in an asynchronous upload, null for a batch. */
+  index: number | null
+  file: File | null
+  files: File[]
+  formData: FormData
+  extra: Record<string, unknown>
+  batch: boolean
+}
+
+/** An answer of the server, as `parseResponse` receives it. */
+export interface FileUpliftAnswer {
+  status: number
+  statusText: string
+  text: string
+  /** The body as JSON (an empty body is `{}`), null when it is not JSON. */
+  response: unknown
+  xhr: XMLHttpRequest | null
+}
+
 export declare class FileUplift {
   constructor(element: HTMLInputElement | string, config?: FileUpliftOptions)
   static readonly NAME: 'file-uplift'
@@ -291,6 +335,39 @@ export declare class FileUplift {
   static eventName<Name extends string>(name: Name): `${Name}.file-uplift`
   static getInstance(element: Element | string | null): FileUplift | null
   static getOrCreateInstance(element: Element | string, config?: FileUpliftOptions): FileUplift
+  /** Clears the selection and the errors, unless a handler cancels `fileclear`. */
+  clear(): void
+  /** The number of files waiting for the upload. */
+  getFilesCount(): number
+  /** The files waiting for the upload, in the order of selection. */
+  getFileStack(): File[]
+  /** Uploads the files waiting, or the extra data alone. */
+  upload(): void
+  /** Aborts the uploads in progress. */
+  cancel(): void
+  /** Locks the field, as during an upload. */
+  lock(): void
+  /** Unlocks the field. */
+  unlock(): void
+  /** Back to the initial state, unless `filereset` is canceled; the reset of the form does the same. */
+  reset(): void
+  /**
+   * Rebuilds the field with the options over the current ones, keeping the files waiting.
+   * An invalid configuration throws and leaves the instance as it was. False after dispose().
+   */
+  refresh(options?: FileUpliftOptions): boolean
+  /** Enables the field (`fileenabled`). */
+  enable(): void
+  /** Disables the field (`filedisabled`). */
+  disable(): void
+  /** Adds a file to the files waiting, without the checks of a selection. */
+  addToStack(file: File): void
+  /** Replaces the file waiting at `index`, or removes it with null. */
+  updateStack(index: number, file: File | null): void
+  /** Removes every file waiting. */
+  clearStack(): void
+  /** The same as dispose(). */
+  destroy(): void
   dispose(): void
 }
 

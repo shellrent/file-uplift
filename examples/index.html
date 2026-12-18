@@ -13,30 +13,130 @@
         <p class="eyebrow">@shellrent/file-uplift <span data-version></span></p>
         <h1>File Uplift</h1>
         <p>Development page for the file upload field.</p>
-        <p class="notice">The component has no interface yet: the fields below are still native controls. Each development task connects them to the component.</p>
+        <p class="notice">Field, selection, validation and uploads are in place; the previews come later.</p>
         <p><a href="./compare/">Comparison with bootstrap-fileinput</a> (needs <code>npm run originals</code>)</p>
       </header>
       <section aria-labelledby="single-heading" data-example="single">
         <h2 id="single-heading">Single file</h2>
-        <label for="single-file">Document</label>
-        <input id="single-file" type="file" name="document[]" data-upload-url="/examples/api/upload">
+        <p>Without an upload route the file goes with the form: a new choice replaces the previous one. The field is required, and the reset button of the form empties it.</p>
+        <form class="demo-form" action="#">
+          <label for="single-file">Document</label>
+          <input id="single-file" type="file" name="document" required data-file-uplift placeholder="Choose a document…">
+          <p class="demo-actions"><button type="submit">Send</button> <button type="reset">Reset</button></p>
+        </form>
       </section>
       <section aria-labelledby="multiple-heading" data-example="multiple">
         <h2 id="multiple-heading">Multiple files with drop zone</h2>
+        <p>With an upload route the choices add up, and the drop zone takes files dropped on it or opens the dialog with a click, Enter or Space.</p>
         <label for="multiple-files">Attachments</label>
-        <input id="multiple-files" type="file" name="attachments[]" multiple data-upload-url="/examples/api/upload?delay=800">
+        <input id="multiple-files" type="file" name="attachments[]" multiple data-file-uplift
+          data-file-uplift-upload-url="/examples/api/upload?delay=800" data-file-uplift-browse-on-zone-click
+          data-file-uplift-max-file-count="5">
       </section>
       <section aria-labelledby="rules-heading" data-example="rules">
         <h2 id="rules-heading">Validation</h2>
-        <label for="rules-files">Images, at most 3, up to 2 MB each</label>
-        <input id="rules-files" type="file" name="images[]" multiple accept=".jpg,.jpeg,.png" data-upload-url="/examples/api/upload">
+        <p>Each field has one rule; the error box shows the message of the original.</p>
+        <div class="demo-grid">
+          <div>
+            <label for="rule-extensions">Extensions: jpg, jpeg, png (also in <code>accept</code>)</label>
+            <input id="rule-extensions" type="file" name="extensions" data-file-uplift
+              data-file-uplift-config='{"allowedFileExtensions":["jpg","jpeg","png"]}'>
+          </div>
+          <div>
+            <label for="rule-types">Types: image or PDF</label>
+            <input id="rule-types" type="file" name="types" data-file-uplift
+              data-file-uplift-config='{"allowedFileTypes":["image","pdf"]}'>
+          </div>
+          <div>
+            <label for="rule-max-size">Up to 100 KB</label>
+            <input id="rule-max-size" type="file" name="max-size" data-file-uplift data-file-uplift-max-file-size="100">
+          </div>
+          <div>
+            <label for="rule-min-size">More than 10 KB</label>
+            <input id="rule-min-size" type="file" name="min-size" data-file-uplift data-file-uplift-min-file-size="10">
+          </div>
+          <div>
+            <label for="rule-count">At most 2 files</label>
+            <input id="rule-count" type="file" name="count[]" multiple data-file-uplift data-file-uplift-max-file-count="2"
+              data-file-uplift-upload-url="/examples/api/upload" data-file-uplift-show-preview="false">
+          </div>
+          <div>
+            <label for="rule-replace">At most 2 files, replaced by a new choice</label>
+            <input id="rule-replace" type="file" name="replace[]" multiple data-file-uplift data-file-uplift-max-file-count="2"
+              data-file-uplift-auto-replace data-file-uplift-upload-url="/examples/api/upload" data-file-uplift-show-preview="false">
+          </div>
+          <div>
+            <label for="rule-image">Images from 100 × 100 to 2000 × 2000 px</label>
+            <input id="rule-image" type="file" name="image" data-file-uplift
+              data-file-uplift-config='{"allowedFileTypes":["image"],"minImageWidth":100,"minImageHeight":100,"maxImageWidth":2000,"maxImageHeight":2000}'>
+          </div>
+        </div>
+      </section>
+      <section aria-labelledby="classes-heading" data-example="classes">
+        <h2 id="classes-heading">Classes and icons of the application</h2>
+        <p><code>browseClass</code>, <code>removeClass</code> and <code>mainClass</code> add classes of the page; <code>browseIcon</code> replaces the icon with markup.</p>
+        <label for="classes-file">Report</label>
+        <input id="classes-file" type="file" name="report" data-file-uplift
+          data-file-uplift-config='{"browseClass":"demo-button demo-button-accent","removeClass":"demo-button","browseIcon":"<span class=\"demo-icon-star\"></span>"}'>
+      </section>
+      <section aria-labelledby="upload-heading" data-example="upload">
+        <h2 id="upload-heading">Uploads</h2>
+        <p>One request per file, or one for all the files (<code>uploadAsync: false</code>), with extra data; the slow route shows the progress.</p>
+        <div class="demo-grid">
+          <div>
+            <label for="upload-async">One request per file, with extra data</label>
+            <input id="upload-async" type="file" name="documents[]" multiple data-file-uplift data-file-uplift-show-preview="false"
+              data-file-uplift-config='{"uploadUrl":"/examples/api/upload?delay=600","uploadExtraData":{"ticket":"42"}}'>
+          </div>
+          <div>
+            <label for="upload-batch">One request for all the files</label>
+            <input id="upload-batch" type="file" name="batch[]" multiple data-file-uplift data-file-uplift-show-preview="false"
+              data-file-uplift-config='{"uploadUrl":"/examples/api/upload?delay=600","uploadAsync":false}'>
+          </div>
+          <div>
+            <label for="upload-slow">Slow route: choose a file of a few MB</label>
+            <input id="upload-slow" type="file" name="slow" data-file-uplift data-file-uplift-show-preview="false"
+              data-file-uplift-upload-url="/examples/api/upload-slow">
+          </div>
+          <div>
+            <label for="upload-auto">Upload at selection</label>
+            <input id="upload-auto" type="file" name="auto[]" multiple data-file-uplift data-file-uplift-show-preview="false"
+              data-file-uplift-upload-url="/examples/api/upload?delay=600" data-file-uplift-auto-upload>
+          </div>
+        </div>
+      </section>
+      <section aria-labelledby="manager-heading" data-example="manager">
+        <h2 id="manager-heading">Upload at selection, field cleared on error</h2>
+        <p>One file per request at selection, no preview, upload and clear buttons hidden; an error clears the field and shows the message (<code>clearOnUploadError</code>).</p>
+        <label for="manager-file">Contract</label>
+        <input id="manager-file" type="file" name="contract[]" data-file-uplift
+          data-file-uplift-config='{"uploadUrl":"/examples/api/upload-failure","autoUpload":true,"showPreview":false,"showUpload":false,"showRemove":false,"clearOnUploadError":true,"maxFileSize":9000}'>
       </section>
       <section aria-labelledby="errors-heading" data-example="errors">
         <h2 id="errors-heading">Server errors</h2>
-        <label for="error-file">Refused by the server</label>
-        <input id="error-file" type="file" name="refused[]" data-upload-url="/examples/api/upload-error">
-        <label for="failure-file">Server failure</label>
-        <input id="failure-file" type="file" name="failed[]" data-upload-url="/examples/api/upload-failure">
+        <p>Each field uploads at selection to a route that fails in its own way.</p>
+        <div class="demo-grid">
+          <div>
+            <label for="error-file">Refused by the server (<code>{ error }</code>)</label>
+            <input id="error-file" type="file" name="refused[]" data-file-uplift data-file-uplift-show-preview="false"
+              data-file-uplift-upload-url="/examples/api/upload-error" data-file-uplift-auto-upload>
+          </div>
+          <div>
+            <label for="failure-file">Server failure (500 with <code>{ message }</code>)</label>
+            <input id="failure-file" type="file" name="failed[]" data-file-uplift data-file-uplift-show-preview="false"
+              data-file-uplift-upload-url="/examples/api/upload-failure" data-file-uplift-auto-upload>
+          </div>
+          <div>
+            <label for="invalid-file">Answer that is not JSON</label>
+            <input id="invalid-file" type="file" name="invalid[]" data-file-uplift data-file-uplift-show-preview="false"
+              data-file-uplift-upload-url="/examples/api/upload-invalid" data-file-uplift-auto-upload>
+          </div>
+          <div>
+            <label for="network-file">Connection closed</label>
+            <input id="network-file" type="file" name="network[]" data-file-uplift data-file-uplift-show-preview="false"
+              data-file-uplift-upload-url="/examples/api/upload-network" data-file-uplift-auto-upload>
+          </div>
+        </div>
       </section>
     </main>
   </body>

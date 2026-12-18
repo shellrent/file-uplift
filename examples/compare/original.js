@@ -1,4 +1,4 @@
-import { fields, versionFromLocation, versions } from './scenarios.js'
+import { appendLog, fields, versionFromLocation, versions } from './scenarios.js'
 
 const root = document.querySelector('[data-frame]')
 const version = versions[versionFromLocation()]
@@ -48,11 +48,17 @@ if (await available()) {
     if (autoUpload) {
       $input.on('filebatchselected', () => $input.fileinput('upload'))
     }
+    // The messages of the original contain markup: the log shows their text.
+    const plain = html => Object.assign(document.createElement('div'), { innerHTML: html }).textContent
+    $input.on('fileselect', (event, numFiles, label) => appendLog(log, `fileselect: ${numFiles}, ${label}`))
+    $input.on('filebatchselected', (event, files) => appendLog(log, `filebatchselected: ${files.length} file(s)`))
+    $input.on('fileerror', (event, data, message) => appendLog(log, `fileerror: ${plain(message)}`))
+    $input.on('filefoldererror', (event, folders, message) => appendLog(log, `filefoldererror: ${plain(message)}`))
     $input.on('fileuploaded', (event, data, previewId, index) => {
-      log.textContent = `fileuploaded: file ${index}, response ${JSON.stringify(data.response)}`
+      appendLog(log, `fileuploaded: file ${index}, response ${JSON.stringify(data.response)}`)
     })
     $input.on('fileuploaderror', (event, data, message) => {
-      log.textContent = `fileuploaderror: ${data.jqXHR?.responseJSON?.message ?? message}`
+      appendLog(log, `fileuploaderror: ${data.jqXHR?.responseJSON?.message ?? plain(message)}`)
     })
   }
 } else {

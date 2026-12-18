@@ -36,6 +36,7 @@
 .frame-log {
   min-height: 1.25rem;
   overflow-wrap: anywhere;
+  white-space: pre-line;
   margin: 0;
   font-size: .875rem;
 }
