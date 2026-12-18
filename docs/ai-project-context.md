@@ -187,14 +187,14 @@ the same day.
 | Site | As Super Select; the demos answer the uploads in the browser, so no file leaves it |
 | Pages workflow | It runs only when GitHub Pages is enabled in the repository, so that `main` has no failing workflow before |
 
-## Choices to confirm (GH-11)
+### Decisions of 2026-12-18: release (GH-11)
 
-Proposals of GH-11, not decisions until the maintainer confirms them.
+Made by the maintainer on the choices proposed in GH-11.
 
-| Topic | Proposal |
+| Topic | Decision |
 | --- | --- |
-| Criteria of `1.0.0` | The Manager in production with File Uplift; no open bug; full parity with the 4.4.7 requirements, not only the *Manager* rows; the base code in the shared package, if it exists by then |
-| README of the release candidates | It installs `@next`, also from the CDN, until `1.0.0` |
+| Criteria of `1.0.0` | The component verified and correct, the issues finished and no open bug. It **does not wait for the adoption in the Manager**, which can come before or after |
+| README of the release candidates | It installs `@next`, also from the CDN, until `1.0.0`; then the plain package name |
 
 ## How to port bootstrap-fileinput
 
@@ -386,7 +386,8 @@ own content:
     protection, Dependabot alerts and security updates. The first analysis has one alert,
     `js/insecure-randomness` on the unique ids of the elements (`getUID()`), a false positive
     as in Super Select;
-  - not done yet: the `npm` environment of the release (GH-11).
+  - the `npm` environment of the release (GH-11), as in Super Select: approval of one of the two
+    reviewers, only from `v*` tags.
 - GH-11 (first release candidate), on the branch `chore/11-release-0.1.0-rc.0` from `main` (GH-10
   merged on 2026-12-18, site online and checked): version `0.1.0-rc.0` with its changelog
   entry and the release steps in the [distribution contract](distribution-contract.md#publication);
