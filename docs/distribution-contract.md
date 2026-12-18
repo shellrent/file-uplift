@@ -162,5 +162,32 @@ publishing (OIDC) and no token:
   live only when an owner of the npm organization approves it with 2FA; npm adds the
   provenance.
 
-The first version is published by hand with `build/release.mjs --direct`, because the trusted
-publisher can only be configured on an existing package.
+**A release:**
+
+1. In a pull request, change the version without creating the tag, for example
+   `npm version prerelease --preid rc --no-git-tag-version` (from `0.1.0-rc.0` to `0.1.0-rc.1`),
+   and move the `Unreleased` entries of the [changelog](../CHANGELOG.md) under the version.
+2. After the merge, create the `v<version>` tag from `main` and push it.
+3. The workflow repeats the checks and stages the archive.
+4. An owner of the npm organization approves the version in the *Staged Packages* tab of the
+   package on npmjs.com (or with `npm stage approve <id>`), with 2FA.
+
+**The first publication.** A trusted publisher can only be configured on a package that
+exists, so an owner publishes the first version by hand, with 2FA, from the archive verified by
+the workflow of the tag:
+
+```sh
+# gh extracts the artifact only into an empty folder.
+rm -rf .cache/packages /tmp/file-uplift-build && mkdir -p .cache/packages
+gh run download <run-id> -n build -D /tmp/file-uplift-build
+cp /tmp/file-uplift-build/.cache/packages/*.tgz .cache/packages/
+npm login
+RELEASE_TAG=v<version> node build/release.mjs --direct --dry-run
+RELEASE_TAG=v<version> node build/release.mjs --direct
+npm logout
+```
+
+The `Stage on npm` job of that first run fails with `E401`, because there is no trusted publisher
+yet. Then, in the *Settings* of the package on npmjs.com: GitHub Actions trusted publisher
+(`shellrent`, `file-uplift`, workflow `release.yml`, environment `npm`) and *Require two-factor
+authentication and disallow tokens*.

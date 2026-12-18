@@ -57,7 +57,9 @@ test('the home page shows the cover instead of the README logo', async ({ page }
 })
 
 test('the demos upload, refuse, delete, resize and send their files', async ({ page }) => {
-  test.setTimeout(60_000)
+  test.setTimeout(90_000)
+  // The uploads are simulated in timed steps, slow in Firefox on a busy machine.
+  const uploaded = { timeout: 20_000 }
   const errors = watchErrors(page)
   const requests = []
   page.on('request', request => request.method() === 'POST' && requests.push(request.url()))
@@ -67,7 +69,7 @@ test('the demos upload, refuse, delete, resize and send their files', async ({ p
 
   await page.setInputFiles('#demo-auto', text('a.txt'))
   await expect(host(page, 'demo-auto').getByRole('progressbar')).toBeVisible()
-  await expect(output('demo-auto')).toHaveText('Uploaded: a.txt')
+  await expect(output('demo-auto')).toHaveText('Uploaded: a.txt', uploaded)
 
   await page.setInputFiles('#demo-multiple', [text('b.txt'), text('c.txt')])
   await expect(host(page, 'demo-multiple').locator('.file-uplift-frame')).toHaveCount(2)
@@ -75,14 +77,14 @@ test('the demos upload, refuse, delete, resize and send their files', async ({ p
   const tops = await host(page, 'demo-multiple').locator('.file-uplift-frame').evaluateAll(frames => frames.map(frame => Math.round(frame.getBoundingClientRect().top)))
   expect(tops[0]).toBe(tops[1])
   await host(page, 'demo-multiple').getByRole('button', { name: 'Upload', exact: true }).click()
-  await expect(output('demo-multiple')).toHaveText('Upload finished, 0 files waiting')
+  await expect(output('demo-multiple')).toHaveText('Upload finished, 0 files waiting', uploaded)
 
   await page.setInputFiles('#demo-rules', text('d.txt'))
   await expect(host(page, 'demo-rules').locator('.file-uplift-error')).toContainText('Invalid extension for file "d.txt"')
   await page.setInputFiles('#demo-refused', text('e.txt'))
-  await expect(host(page, 'demo-refused').locator('.file-uplift-error')).toContainText('The server refused the file.')
+  await expect(host(page, 'demo-refused').locator('.file-uplift-error')).toContainText('The server refused the file.', uploaded)
   await page.setInputFiles('#demo-failed', text('f.txt'))
-  await expect(host(page, 'demo-failed').locator('.file-uplift-error')).toContainText('Upload failed on the server.')
+  await expect(host(page, 'demo-failed').locator('.file-uplift-error')).toContainText('Upload failed on the server.', uploaded)
 
   const remove = host(page, 'demo-stored').getByRole('button', { name: 'Remove file' }).last()
   page.once('dialog', dialog => dialog.dismiss())
@@ -90,7 +92,7 @@ test('the demos upload, refuse, delete, resize and send their files', async ({ p
   await expect(host(page, 'demo-stored').locator('.file-uplift-frame')).toHaveCount(2)
   page.once('dialog', dialog => dialog.accept())
   await remove.click()
-  await expect(output('demo-stored')).toHaveText('Deleted: notes')
+  await expect(output('demo-stored')).toHaveText('Deleted: notes', uploaded)
 
   await page.setInputFiles('#demo-resize', path.resolve('tests/fixtures/images/large.png'))
   await expect(output('demo-resize')).toContainText('large.png: 400 × 267 px')

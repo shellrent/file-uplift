@@ -187,3 +187,27 @@ test('the application case: one file at selection, the field cleared and the mes
   expect((await events(page, named('fileuploaded'))).map(event => event.response)).toEqual([{}])
   await expect(page.locator('.file-uplift-caption-name')).toHaveText('contract.pdf')
 })
+
+test('an application that uploads at selection: one request per file, extra data, X-Requested-With, { message } clears the field', async ({ page }) => {
+  // The fields of the development page (GH-11).
+  await page.goto('/examples/')
+  const answers = []
+  page.on('response', async response => response.url().endsWith('/upload-echo') && answers.push(await response.json()))
+  const file = name => ({ name, mimeType: 'text/plain', buffer: Buffer.from(name) })
+  await page.setInputFiles('#manager-attachments', [file('a.txt'), file('b.txt')])
+  await expect.poll(() => answers.length).toBe(2)
+  const received = answers.sort((one, other) => one.files[0].name.localeCompare(other.files[0].name))
+  expect(received.map(answer => answer.files)).toEqual([
+    [{ field: 'attachments[]', name: 'a.txt', size: 5 }], [{ field: 'attachments[]', name: 'b.txt', size: 5 }]
+  ])
+  for (const answer of received) {
+    expect(answer.fields.ticket).toEqual(['42'])
+    expect(answer.headers['x-requested-with']).toBe('XMLHttpRequest')
+  }
+
+  const field = page.locator('.file-uplift:has(#manager-file)')
+  await page.setInputFiles('#manager-file', file('c.txt'))
+  await expect(field.locator('.file-uplift-error')).toContainText('Upload failed on the server.')
+  await expect(field.locator('.file-uplift-caption')).not.toContainText('c.txt')
+  expect(await page.locator('#manager-file').evaluate(input => [input.files.length, input.disabled])).toEqual([0, false])
+})

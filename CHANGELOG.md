@@ -7,10 +7,16 @@ All notable changes to `@shellrent/file-uplift`. The format follows
 
 ## [Unreleased]
 
+## [0.1.0-rc.0] - 2026-12-18
+
+First release candidate, published on npm with the `next` dist-tag. It covers the features of
+bootstrap-fileinput 4.4.7, with selected features of 5.x, the optional jQuery adapter and the
+verified distribution. The resumable uploads of 5.x come later.
+
 ### Added
 
 - Project setup: build, base theme, development page with simulated upload routes, tests and CI.
-- `FileUplift` class for `<input type="file">`, without interface yet: configuration from
+- `FileUplift` class for `<input type="file">`: configuration from
   JavaScript, `data-file-uplift-*` attributes and `data-file-uplift-config` with the option
   names of bootstrap-fileinput, English and Italian texts replaceable with `labels`, events
   named `<name>.file-uplift`, `init(root)` and automatic initialization (GH-1).
@@ -59,3 +65,6 @@ All notable changes to `@shellrent/file-uplift`. The format follows
   [distribution contract](docs/distribution-contract.md) (GH-10).
 - Documentation site with live demos at
   [file-uplift.shellrent.dev](https://file-uplift.shellrent.dev/) (GH-10).
+
+[Unreleased]: https://github.com/shellrent/file-uplift/compare/v0.1.0-rc.0...HEAD
+[0.1.0-rc.0]: https://github.com/shellrent/file-uplift/releases/tag/v0.1.0-rc.0
