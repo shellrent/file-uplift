@@ -10,7 +10,8 @@
 // - `flash` is not among the file types, and the Italian texts left in English or
 //   ungrammatical in the original are translated;
 // - `closeTitle` names the close button of the error box, which the original labelled
-//   "Close" in English in every language (GH-2).
+//   "Close" in English in every language (GH-2);
+// - `msgMoved` announces the new position of a preview sorted with the keyboard (GH-6).
 //
 // Placeholders are named, as in the original (`{name}`, `{size}`, `{n}`…), and
 // `formatLabel` fills them as text.
@@ -62,6 +63,7 @@ const en = {
   msgLoading: 'Loading file {index} of {files} …',
   msgProgress: 'Loading file {index} of {files} - {name} - {percent}% completed.',
   msgSelected: '{n} {files} selected',
+  msgMoved: '"{name}" moved to position {n} of {total}.',
   msgFoldersNotAllowed: 'Drag & drop files only! {n} folder(s) dropped were skipped.',
   msgImageWidthSmall: 'Width of image file "{name}" must be at least {size} px.',
   msgImageHeightSmall: 'Height of image file "{name}" must be at least {size} px.',
@@ -149,6 +151,7 @@ const it = {
   msgLoading: 'Caricamento file {index} di {files}…',
   msgProgress: 'Caricamento file {index} di {files} - {name} - {percent}% completato.',
   msgSelected: '{n} {files} selezionati',
+  msgMoved: '"{name}" spostato in posizione {n} di {total}.',
   msgFoldersNotAllowed: 'Trascina solo file! Ignorata/e {n} cartella/e.',
   msgImageWidthSmall: 'La larghezza dell\'immagine "{name}" deve essere di almeno {size} px.',
   msgImageHeightSmall: 'L\'altezza dell\'immagine "{name}" deve essere di almeno {size} px.',

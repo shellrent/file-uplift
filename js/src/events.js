@@ -20,8 +20,10 @@ export const EVENTS = Object.freeze([
   'fileerror', 'fileuploaderror', 'filebatchuploaderror', 'filefoldererror', 'filecustomerror',
   // Delete of the initial files (GH-7).
   'filebeforedelete', 'filepredelete', 'filedeleted', 'filedeleteerror',
-  // States, sorting and zoom (GH-4, GH-6).
-  'filelock', 'fileunlock', 'filedisabled', 'fileenabled', 'filesorted', 'filezoom'
+  // States, sorting and zoom (GH-4, GH-6). The original raised `filezoom` + the event of the
+  // Bootstrap modal; here the same names follow the native <dialog> (GH-6).
+  'filelock', 'fileunlock', 'filedisabled', 'fileenabled', 'filesorted',
+  'filezoomshow', 'filezoomshown', 'filezoomhide', 'filezoomhidden', 'filezoomprev', 'filezoomnext'
 ])
 
 // The "before" events: the original stops the action when a handler returns false or sets

@@ -53,6 +53,7 @@ export interface FileUpliftLabels {
   msgLoading: string
   msgProgress: string
   msgSelected: string
+  msgMoved: string
   msgFoldersNotAllowed: string
   msgImageWidthSmall: string
   msgImageHeightSmall: string
@@ -287,7 +288,7 @@ export interface FileUpliftOptions {
 }
 
 /** The events, dispatched on the input as `<name>.file-uplift`. */
-export type FileUpliftEventName = 'filebrowse' | 'fileselect' | 'fileselectnone' | 'filebatchselected' | 'fileclear' | 'filecleared' | 'filereset' | 'filepreremove' | 'fileremoved' | 'filesuccessremove' | 'fileloaded' | 'fileimageloaded' | 'fileimagesloaded' | 'fileimageloaderror' | 'fileimageresized' | 'fileimagesresized' | 'fileimageresizeerror' | 'fileimageresizeexception' | 'fileimageoriented' | 'filepreajax' | 'filepreupload' | 'fileuploaded' | 'filebatchpreupload' | 'filebatchuploadsuccess' | 'filebatchuploadcomplete' | 'fileerror' | 'fileuploaderror' | 'filebatchuploaderror' | 'filefoldererror' | 'filecustomerror' | 'filebeforedelete' | 'filepredelete' | 'filedeleted' | 'filedeleteerror' | 'filelock' | 'fileunlock' | 'filedisabled' | 'fileenabled' | 'filesorted' | 'filezoom'
+export type FileUpliftEventName = 'filebrowse' | 'fileselect' | 'fileselectnone' | 'filebatchselected' | 'fileclear' | 'filecleared' | 'filereset' | 'filepreremove' | 'fileremoved' | 'filesuccessremove' | 'fileloaded' | 'fileimageloaded' | 'fileimagesloaded' | 'fileimageloaderror' | 'fileimageresized' | 'fileimagesresized' | 'fileimageresizeerror' | 'fileimageresizeexception' | 'fileimageoriented' | 'filepreajax' | 'filepreupload' | 'fileuploaded' | 'filebatchpreupload' | 'filebatchuploadsuccess' | 'filebatchuploadcomplete' | 'fileerror' | 'fileuploaderror' | 'filebatchuploaderror' | 'filefoldererror' | 'filecustomerror' | 'filebeforedelete' | 'filepredelete' | 'filedeleted' | 'filedeleteerror' | 'filelock' | 'fileunlock' | 'filedisabled' | 'fileenabled' | 'filesorted' | 'filezoomshow' | 'filezoomshown' | 'filezoomhide' | 'filezoomhidden' | 'filezoomprev' | 'filezoomnext'
 
 /** The events that a handler can cancel with `preventDefault()`. */
 export type FileUpliftBeforeEventName = 'fileclear' | 'filereset' | 'filepreremove' | 'filesuccessremove' | 'filepreajax' | 'filepreupload' | 'filebatchpreupload' | 'filebeforedelete' | 'filepredelete'

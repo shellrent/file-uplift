@@ -15,8 +15,11 @@ describe('component events', () => {
     // Every event raised by the original 4.4.7, when `npm run originals` has run.
     try {
       const source = await readFile(new URL('../../.cache/originals/bootstrap-fileinput@4.4.7/js/fileinput.js', import.meta.url), 'utf8')
-      const raised = new Set([...source.matchAll(/_raise\('(\w+)'/g)].map(match => match[1]))
+      // `'filezoom' + event` of the modal: the zoom events are listed one by one (GH-6).
+      const raised = new Set([...source.matchAll(/_raise\('(\w+)'(?!\s*\+)/g)].map(match => match[1]))
       expect([...raised].filter(name => !EVENTS.includes(name))).toEqual([])
+      expect(source).toMatch(/_raise\('filezoom' \+ event/)
+      expect(['show', 'shown', 'hide', 'hidden', 'prev', 'next'].every(name => EVENTS.includes(`filezoom${name}`))).toBe(true)
     } catch (error) {
       if (error.code !== 'ENOENT') throw error
     }
