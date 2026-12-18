@@ -120,7 +120,9 @@ The Sass entry point is `scss/file-uplift.scss`. Defaults have `!default` in
 ```
 
 Generated classes use the `file-uplift-` prefix and custom properties `--file-uplift-`:
-they can also be changed at runtime, without recompiling.
+they can also be changed at runtime, without recompiling. The variants (default and
+Bootstrap 5.3, LTR and RTL), the light and dark theme, the sizes and every token are in the
+[style contract](docs/style-contract.md).
 
 ## License
 

@@ -145,6 +145,8 @@ export interface FileUpliftOptions {
   initialCaption?: string
   focusCaptionOnBrowse?: boolean
   focusCaptionOnClear?: boolean
+  /** Size of the row of caption and buttons; without it the Bootstrap size classes of the input or of a parent input group. */
+  fieldSize?: null | 'sm' | 'lg'
   /** `tabindex` of the parts: `browse` (the input in the browse button), `remove`. */
   tabIndexConfig?: null | Partial<Record<'browse' | 'remove' | 'upload' | 'cancel' | 'pause' | 'modal', number | null>>
   // Selection and validation (GH-2).

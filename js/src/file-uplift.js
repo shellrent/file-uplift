@@ -22,6 +22,7 @@ import {
 
 const NAME = 'file-uplift'
 const CLASS_HIGHLIGHTED = 'file-uplift-highlighted'
+const FIELD_SIZES = ['sm', 'lg']
 // The errors are announced once the view has changed, so that screen readers read them.
 const ANNOUNCE_DELAY = 100
 
@@ -311,7 +312,18 @@ class FileUplift extends BaseComponent {
   }
 
   _validateConfig(config) {
+    if (config.fieldSize !== null && !FIELD_SIZES.includes(config.fieldSize)) {
+      throw new RangeError(`Invalid fieldSize "${config.fieldSize}": "sm", "lg" or null is expected.`)
+    }
     return validateLabels(config)
+  }
+
+  // `fieldSize`, otherwise the size classes of Bootstrap 4 and 5 on the input or on a parent
+  // input group, as bootstrap-select and Super Select read them (GH-5).
+  _fieldSize() {
+    if (this._config.fieldSize) return this._config.fieldSize
+    const input = this._source
+    return FIELD_SIZES.find(size => input.classList.contains(`form-control-${size}`) || input.closest(`.input-group-${size}`)) ?? null
   }
 
   // An upload route makes the upload asynchronous: the selections add up in the stack and
@@ -525,6 +537,8 @@ class FileUplift extends BaseComponent {
     if (described.length) state.attribute('aria-describedby', [...new Set(described)].join(' '))
     if (this._browse && !hasName(input)) state.attribute('aria-labelledby', this._ids.browseLabel)
     this._hostState.className('file-uplift', true)
+    const size = this._fieldSize()
+    for (const name of FIELD_SIZES) this._hostState.className(`file-uplift-${name}`, size === name)
     this._borrowParts()
     this._sync()
   }
@@ -1027,6 +1041,12 @@ class FileUplift extends BaseComponent {
     this._source.setCustomValidity(this._submitRequirement()?.message ?? '')
     this._syncCaption(failed)
     host.className('file-uplift-locked', this._locked)
+    // The browse button is a span around the input: a disabled input makes it an inactive
+    // control, which keeps the look of a disabled button (GH-5).
+    if (this._browse) {
+      if (disabled) this._browse.setAttribute('aria-disabled', 'true')
+      else this._browse.removeAttribute('aria-disabled')
+    }
     if (this._removeButton) {
       this._removeButton.hidden = this._new || this._locked
       this._removeButton.disabled = disabled

@@ -49,7 +49,8 @@ use `enable()` and `disable()`.
 
 - **Disabled.** It comes from `disabled` of the input or of a `<fieldset>` that contains it
   (`:disabled`).
-  - The host has `file-uplift-disabled` and the buttons are disabled.
+  - The host has `file-uplift-disabled` and the buttons are disabled; the browse button, a
+    span around the input, has `aria-disabled="true"` (GH-5).
   - The drop zone ignores drags, drops and clicks.
   - A disabled field is not sent with the form.
 - **Required.** `required` of the input, or the `required` option, makes the field required.
