@@ -383,6 +383,11 @@
 
 .file-uplift-error-close {
   position: absolute;
+  // WCAG 2.2 target size: at least 24 × 24 px (GH-6).
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  min-height: 1.5rem;
   inset-block-start: var(--#{$prefix}error-padding-y);
   inset-inline-end: var(--#{$prefix}error-padding-x);
   display: inline-flex;

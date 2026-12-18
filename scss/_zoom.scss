@@ -1,0 +1,190 @@
+@use "functions/escape-svg" as *;
+@use "variables" as *;
+
+// The zoom of a preview (GH-6): a native modal <dialog>, with header, previous and next, and
+// the borderless and headerless states.
+.file-uplift {
+  // scss-docs-start zoom-css-vars
+  --#{$prefix}zoom-width: #{$zoom-width};
+  --#{$prefix}zoom-height: #{$zoom-height};
+  --#{$prefix}zoom-padding: #{$zoom-padding};
+  --#{$prefix}zoom-bg: #{$zoom-bg};
+  --#{$prefix}zoom-color: #{$zoom-color};
+  --#{$prefix}zoom-border-color: #{$zoom-border-color};
+  --#{$prefix}zoom-border-radius: #{$zoom-border-radius};
+  --#{$prefix}zoom-backdrop: #{$zoom-backdrop};
+  --#{$prefix}zoom-heading-font-size: #{$zoom-heading-font-size};
+  --#{$prefix}prev-icon: #{escape-svg($prev-icon)};
+  --#{$prefix}next-icon: #{escape-svg($next-icon)};
+  --#{$prefix}header-icon: #{escape-svg($header-icon)};
+  --#{$prefix}fullscreen-icon: #{escape-svg($fullscreen-icon)};
+  --#{$prefix}borderless-icon: #{escape-svg($borderless-icon)};
+  --#{$prefix}download-icon: #{escape-svg($download-icon)};
+  // scss-docs-end zoom-css-vars
+}
+
+.file-uplift-icon-zoom-prev {
+  --#{$prefix}icon-image: var(--#{$prefix}prev-icon);
+}
+
+.file-uplift-icon-zoom-next {
+  --#{$prefix}icon-image: var(--#{$prefix}next-icon);
+}
+
+.file-uplift-icon-zoom-toggleheader {
+  --#{$prefix}icon-image: var(--#{$prefix}header-icon);
+}
+
+.file-uplift-icon-zoom-fullscreen {
+  --#{$prefix}icon-image: var(--#{$prefix}fullscreen-icon);
+}
+
+.file-uplift-icon-zoom-borderless {
+  --#{$prefix}icon-image: var(--#{$prefix}borderless-icon);
+}
+
+.file-uplift-icon-zoom-close {
+  --#{$prefix}icon-image: var(--#{$prefix}close-icon);
+}
+
+.file-uplift-icon-zoom-download {
+  --#{$prefix}icon-image: var(--#{$prefix}download-icon);
+}
+
+.file-uplift-zoom {
+  box-sizing: border-box;
+  width: var(--#{$prefix}zoom-width);
+  max-width: 100vw;
+  max-height: 100dvh;
+  padding: var(--#{$prefix}zoom-padding);
+  font-family: $font-family;
+  color: var(--#{$prefix}zoom-color);
+  background-color: var(--#{$prefix}zoom-bg);
+  border: var(--#{$prefix}input-border-width) solid var(--#{$prefix}zoom-border-color);
+  border-radius: var(--#{$prefix}zoom-border-radius);
+
+  &::backdrop {
+    background: var(--#{$prefix}zoom-backdrop);
+  }
+
+  &[open] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--#{$prefix}zoom-padding);
+  }
+
+  &.file-uplift-zoom-borderless,
+  &:fullscreen {
+    width: 100vw;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+}
+
+.file-uplift-zoom-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  align-items: center;
+}
+
+.file-uplift-zoom-heading {
+  margin: 0;
+  font-size: var(--#{$prefix}zoom-heading-font-size);
+
+  .file-uplift-zoom-headerless & {
+    display: none;
+  }
+}
+
+.file-uplift-zoom-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--#{$prefix}secondary-color, inherit);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  .file-uplift-zoom-headerless & {
+    visibility: hidden;
+  }
+}
+
+.file-uplift-zoom-actions {
+  display: flex;
+  gap: .25rem;
+  margin-inline-start: auto;
+}
+
+.file-uplift-zoom-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: .375rem;
+  font: inherit;
+  color: var(--#{$prefix}button-color);
+  cursor: pointer;
+  background-color: var(--#{$prefix}button-bg);
+  border: var(--#{$prefix}input-border-width) solid var(--#{$prefix}button-border-color);
+  border-radius: var(--#{$prefix}input-border-radius);
+
+  &:hover {
+    background-color: var(--#{$prefix}button-hover-bg);
+  }
+
+  &:focus-visible {
+    outline: 0;
+    box-shadow: var(--#{$prefix}focus-box-shadow);
+  }
+
+  &[aria-pressed="true"] {
+    color: var(--#{$prefix}browse-color);
+    background-color: var(--#{$prefix}browse-bg);
+    border-color: var(--#{$prefix}browse-border-color);
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: var(--#{$prefix}button-disabled-opacity);
+  }
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.file-uplift-zoom-body {
+  display: flex;
+  flex: 1 1 auto;
+  gap: .5rem;
+  align-items: center;
+  min-height: 0;
+  height: var(--#{$prefix}zoom-height);
+
+  .file-uplift-zoom-borderless &,
+  .file-uplift-zoom:fullscreen & {
+    height: auto;
+  }
+}
+
+.file-uplift-zoom-content {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 100%;
+
+  > .file-uplift-frame-content {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+@media (pointer: coarse) {
+  .file-uplift-zoom-button {
+    min-width: var(--#{$prefix}touch-target-size);
+    min-height: var(--#{$prefix}touch-target-size);
+  }
+}
