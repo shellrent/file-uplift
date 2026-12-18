@@ -196,11 +196,11 @@ Made by the maintainer on the choices proposed in GH-11.
 | Criteria of `1.0.0` | The component verified and correct, the issues finished and no open bug. It **does not wait for the adoption in the Manager**, which can come before or after |
 | README of the release candidates | It installs `@next`, also from the CDN, until `1.0.0`; then the plain package name |
 
-## Choices to confirm (GH-12)
+### Decisions of 2026-12-18: resumable and parallel uploads (GH-12)
 
-Proposals of GH-12, not decisions until the maintainer confirms them.
+Made by the maintainer on the choices proposed in GH-12.
 
-| Topic | Proposal |
+| Topic | Decision |
 | --- | --- |
 | Parallel requests | At most 5 at a time by default, as 5.x. It changes the behavior of `0.1.0-rc.0`, which sent them all at once as 4.4.7; `maxAjaxThreads: 0` gives it back |
 | Format of the chunks | That of 5.5.4, `fileId` included, so that the server does not change; without the `initialPreview*` fields repeated in every request |
