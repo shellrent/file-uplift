@@ -16,10 +16,10 @@ const outputOptions = minify => ({
   plugins: minify ? [terser({ format: { comments: /^!/ } })] : []
 })
 
-// ESM and CommonJS modules. Optional entries (the jQuery adapter, as in Super Select)
-// are added to `input` when they exist, so that they share chunks with the core.
+// ESM and CommonJS modules. The jQuery adapter (GH-9) is a separate entry that shares its
+// chunks with the core, as in Super Select.
 const modules = ['es', 'cjs'].flatMap(format => [false, true].map(minify => ({
-  input: { 'file-uplift': path('../js/index.esm.js') },
+  input: { 'file-uplift': path('../js/index.esm.js'), 'file-uplift.jquery': path('../js/jquery.js') },
   plugins: [version()],
   output: {
     dir: path('../dist/js'), format,
@@ -29,13 +29,18 @@ const modules = ['es', 'cjs'].flatMap(format => [false, true].map(minify => ({
   }
 })))
 
-// UMD build for pages that load plain scripts: exposes `window.fileUplift`.
-const umd = [{ filename: 'file-uplift' }].map(({ filename }) => ({
-  input: path('../js/index.umd.js'),
+// UMD builds for pages that load plain scripts: `file-uplift.js` exposes
+// `window.fileUplift`; `file-uplift.jquery.js` has the core and the jQuery adapter, and
+// exposes `window.fileUpliftJQuery`. jQuery itself is never in a bundle.
+const umd = [
+  { filename: 'file-uplift', entry: 'index.umd.js', name: 'fileUplift' },
+  { filename: 'file-uplift.jquery', entry: 'index.jquery.umd.js', name: 'fileUpliftJQuery' }
+].map(({ filename, entry, name }) => ({
+  input: path(`../js/${entry}`),
   plugins: [version()],
   output: [false, true].map(minify => ({
     file: path(`../dist/js/${filename}${minify ? '.min' : ''}.js`),
-    format: 'umd', name: 'fileUplift', exports: 'default',
+    format: 'umd', name, exports: 'default',
     ...outputOptions(minify)
   }))
 }))

@@ -45,8 +45,17 @@
     "CHANGELOG.md",
     "docs/*.md",
     "!docs/ai-project-context.md",
-    "!docs/feature-parity.md"
+    "!docs/feature-parity.md",
+    "!docs/manager-migration.md"
   ],
+  "peerDependencies": {
+    "jquery": "^3.7.1 || ^4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "jquery": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
@@ -58,6 +67,8 @@
     "cssnano": "^10.1.1",
     "eslint": "^10.17.0",
     "globals": "^17.15.0",
+    "jquery": "^4.1.0",
+    "jquery3": "npm:jquery@~3.7.1",
     "jsdom": "^31.3.0",
     "postcss": "^8.5.35",
     "postcss-scss": "^4.0.9",
@@ -81,6 +92,16 @@
       "require": {
         "types": "./dist/types/index.d.cts",
         "default": "./dist/js/file-uplift.cjs"
+      }
+    },
+    "./jquery": {
+      "import": {
+        "types": "./dist/types/jquery.d.mts",
+        "default": "./dist/js/file-uplift.jquery.esm.mjs"
+      },
+      "require": {
+        "types": "./dist/types/jquery.d.cts",
+        "default": "./dist/js/file-uplift.jquery.cjs"
       }
     },
     "./css": {
