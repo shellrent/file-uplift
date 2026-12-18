@@ -374,6 +374,7 @@ export declare class FileUplift {
   destroy(): void
   /** The frames of the preview, optionally those matching `.file-uplift-frame<selector>`. */
   getFrames(selector?: string): HTMLElement[]
+  getExif(frameId: string): { orientation: number } | null
   /** The initial preview of the options. */
   getPreview(): { content: string[], config: Record<string, unknown>[], tags: Record<string, unknown>[] }
   /** Chooses the files, as the dialog. */

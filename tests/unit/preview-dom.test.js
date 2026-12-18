@@ -66,7 +66,8 @@ describe('frames', () => {
     const [image, text, html, other] = frames(host)
     expect(image.querySelector('img').getAttribute('src')).toBe('blob:test/1')
     expect(image.querySelector('img').alt).toBe('a.png')
-    expect(text.querySelector('textarea').value).toBe('Hello <b>')
+    // The text is read with a FileReader: its value arrives after the frame.
+    await vi.waitFor(() => expect(text.querySelector('textarea').value).toBe('Hello <b>'))
     expect(html.querySelector('.file-uplift-preview-html').innerHTML).toBe('<p>Hi</p>')
     expect(other.querySelector('.file-uplift-frame-icon .file-uplift-icon-file')).not.toBeNull()
     expect(image.querySelector('.file-uplift-frame-size').textContent).toBe('1 B')
