@@ -14,16 +14,22 @@ export interface FileUpliftLabels {
   closeTitle: string
   cancelLabel: string
   cancelTitle: string
+  pauseLabel: string
+  pauseTitle: string
+  resumeLabel: string
+  resumeTitle: string
   uploadLabel: string
   uploadTitle: string
   msgNo: string
   msgNoFilesSelected: string
   msgCancelled: string
+  msgPaused: string
   msgPlaceholder: string
   msgZoomModalHeading: string
   msgFileRequired: string
   msgSizeTooSmall: string
   msgSizeTooLarge: string
+  msgMultipleSizeTooLarge: string
   msgFilesTooLess: string
   msgFilesTooMany: string
   msgTotalFilesTooMany: string
@@ -47,9 +53,13 @@ export interface FileUpliftLabels {
   msgUploadAborted: string
   msgUploadThreshold: string
   msgUploadBegin: string
+  msgUploadResume: string
   msgUploadEnd: string
   msgUploadEmpty: string
   msgUploadError: string
+  msgResumableUploadRetriesExceeded: string
+  msgPendingTime: string
+  msgCalculatingTime: string
   msgValidationError: string
   msgLoading: string
   msgProgress: string
@@ -83,6 +93,7 @@ export interface FileUpliftLabels {
     indicatorSuccessTitle: string
     indicatorErrorTitle: string
     indicatorLoadingTitle: string
+    indicatorPausedTitle: string
   }
   previewZoomButtonTitles: {
     prev: string
@@ -97,6 +108,26 @@ export interface FileUpliftLabels {
 /** Replacements for some labels; the groups are replaced key by key. */
 export type FileUpliftLabelOverrides = {
   [Key in keyof FileUpliftLabels]?: FileUpliftLabels[Key] extends string ? string : Partial<FileUpliftLabels[Key]>
+}
+
+/** The options of the uploads in chunks, with the defaults of bootstrap-fileinput 5.5.4. */
+export interface FileUpliftResumableOptions {
+  /** Route that answers `{ chunksUploaded: [indexes] }`, the chunks already on the server. */
+  testUrl?: string | null
+  /** Size of a chunk in KB; 2048 by default. */
+  chunkSize?: number
+  /** Chunks sent at the same time, within `maxAjaxThreads`; 4 by default. */
+  maxThreads?: number
+  /** New attempts of a failed chunk; 3 by default. */
+  maxRetries?: number
+  /** Writes the failed chunks to the console; true by default. */
+  showErrorLog?: boolean
+  /** Keeps the errors shown until the field is cleared. */
+  retainErrorHistory?: boolean
+  /** A failed file leaves the stack and the upload goes on with the others. */
+  skipErrorsAndProceed?: boolean
+  /** Without effect: every supported browser can upload in chunks. */
+  fallback?: unknown
 }
 
 /** A value of a template token: a text, or a function that returns it. */
@@ -126,6 +157,7 @@ export interface FileUpliftActionSettings {
   indicatorSuccess?: string | null
   indicatorError?: string | null
   indicatorLoading?: string | null
+  indicatorPaused?: string | null
 }
 
 /** A file already on the server, at the same position as its content in `initialPreview`. */
@@ -165,12 +197,12 @@ export interface FileUpliftOptions {
   showUpload?: boolean
   showCancel?: boolean
   showClose?: boolean
-  /** Without effect yet. */
+  /** The pause button of a resumable upload; null shows it when `enableResumableUpload` is on. */
   showPause?: null | boolean
   showUploadedThumbs?: boolean
-  /** Without effect yet. */
+  /** Remaining time and speed under the progress bar. */
   showUploadStats?: boolean
-  /** Without effect yet. */
+  /** Not supported, without effect. */
   showDescriptionClose?: boolean
   browseOnZoneClick?: boolean
   dropZoneEnabled?: boolean
@@ -189,9 +221,7 @@ export interface FileUpliftOptions {
   cancelIcon?: null | string
   uploadClass?: string
   uploadIcon?: null | string
-  /** Without effect yet. */
   pauseClass?: string
-  /** Without effect yet. */
   pauseIcon?: null | string
   /** Not supported, without effect. */
   mainTemplate?: null | string
@@ -221,7 +251,7 @@ export interface FileUpliftOptions {
   validateInitialCount?: boolean
   minFileSize?: number
   maxFileSize?: number
-  /** Without effect yet. */
+  /** Total size, in KB, of a choice of more than one file. */
   maxMultipleFileSize?: number
   bytesToKB?: number
   fileSizeGetter?: null | ((bytes: number) => string)
@@ -264,8 +294,8 @@ export interface FileUpliftOptions {
   uploadAsync?: boolean
   autoUpload?: boolean
   uploadExtraData?: Record<string, unknown> | ((id: string | null, index: number | null, file: File | null) => Record<string, unknown>)
-  /** Without effect yet. */
-  uploadParamNames?: null | Record<string, unknown>
+  /** Names of the fields of the resumable requests, and of `chunksUploaded` in the answer of `testUrl`. */
+  uploadParamNames?: null | Partial<Record<'chunkCount' | 'chunkIndex' | 'chunkSize' | 'chunkSizeStart' | 'chunksUploaded' | 'fileBlob' | 'fileId' | 'fileName' | 'fileRelativePath' | 'fileSize' | 'retryCount', string>>
   encodeUrl?: boolean
   showAjaxErrorDetails?: boolean
   retryErrorUploads?: boolean
@@ -275,25 +305,24 @@ export interface FileUpliftOptions {
   progressCompleteClass?: string
   progressErrorClass?: string
   progressThumbClass?: string
-  /** Without effect yet. */
+  /** Classes of the bar at the start of a resumable upload. */
   progressInfoClass?: string
-  /** Without effect yet. */
+  /** Classes of the bar while paused. */
   progressPauseClass?: string
   progressUploadThreshold?: number | boolean
-  /** Without effect yet. */
+  /** Requests at the same time; 0 for no limit. */
   maxAjaxThreads?: number
-  /** Without effect yet. */
+  /** Milliseconds before a file of the queue starts. */
   queueDelay?: number
-  /** Without effect yet. */
+  /** Milliseconds between two files of a resumable upload. */
   processDelay?: number
-  /** Without effect yet. */
+  /** Milliseconds between two updates of the progress; 0 for all of them. */
   progressDelay?: number
-  /** Without effect yet. */
+  /** Milliseconds between two updates of the speed. */
   bitrateUpdateDelay?: number
-  /** Without effect yet. */
+  /** Uploads in chunks, with pause and resume. */
   enableResumableUpload?: boolean
-  /** Without effect yet. */
-  resumableUploadOptions?: null | Record<string, unknown>
+  resumableUploadOptions?: null | FileUpliftResumableOptions
   // Previews and zoom.
   allowedPreviewTypes?: string[] | boolean | null
   allowedPreviewMimeTypes?: string[] | null
@@ -366,7 +395,7 @@ export interface FileUpliftOptions {
 }
 
 /** The events, dispatched on the input as `<name>.file-uplift`. */
-export type FileUpliftEventName = 'filebrowse' | 'fileselect' | 'fileselectnone' | 'filebatchselected' | 'fileclear' | 'filecleared' | 'filereset' | 'filepreremove' | 'fileremoved' | 'filesuccessremove' | 'fileloaded' | 'fileimageloaded' | 'fileimagesloaded' | 'fileimageloaderror' | 'fileimageresized' | 'fileimagesresized' | 'fileimageresizeerror' | 'fileimageresizeexception' | 'fileimageoriented' | 'filepreajax' | 'filepreupload' | 'fileuploaded' | 'filebatchpreupload' | 'filebatchuploadsuccess' | 'filebatchuploadcomplete' | 'fileerror' | 'fileuploaderror' | 'filebatchuploaderror' | 'filefoldererror' | 'filecustomerror' | 'filebeforedelete' | 'filepredelete' | 'filedeleted' | 'filedeleteerror' | 'filelock' | 'fileunlock' | 'filedisabled' | 'fileenabled' | 'filesorted' | 'filezoomshow' | 'filezoomshown' | 'filezoomhide' | 'filezoomhidden' | 'filezoomprev' | 'filezoomnext'
+export type FileUpliftEventName = 'filebrowse' | 'fileselect' | 'fileselectnone' | 'filebatchselected' | 'fileclear' | 'filecleared' | 'filereset' | 'filepreremove' | 'fileremoved' | 'filesuccessremove' | 'fileloaded' | 'fileimageloaded' | 'fileimagesloaded' | 'fileimageloaderror' | 'fileimageresized' | 'fileimagesresized' | 'fileimageresizeerror' | 'fileimageresizeexception' | 'fileimageoriented' | 'filepreajax' | 'filepreupload' | 'fileuploaded' | 'filebatchpreupload' | 'filebatchuploadsuccess' | 'filebatchuploadcomplete' | 'fileajaxprogress' | 'fileuploadpaused' | 'fileuploadresumed' | 'fileuploadcancelled' | 'filemaxretries' | 'filetestbeforesend' | 'filetestsuccess' | 'filetesterror' | 'filetestajaxerror' | 'filetestcomplete' | 'filechunkbeforesend' | 'filechunksuccess' | 'filechunkerror' | 'filechunkajaxerror' | 'filechunkcomplete' | 'fileerror' | 'fileuploaderror' | 'filebatchuploaderror' | 'filefoldererror' | 'filecustomerror' | 'filebeforedelete' | 'filepredelete' | 'filedeleted' | 'filedeleteerror' | 'filelock' | 'fileunlock' | 'filedisabled' | 'fileenabled' | 'filesorted' | 'filezoomshow' | 'filezoomshown' | 'filezoomhide' | 'filezoomhidden' | 'filezoomprev' | 'filezoomnext'
 
 /** The events that a handler can cancel with `preventDefault()`. */
 export type FileUpliftBeforeEventName = 'fileclear' | 'filereset' | 'filepreremove' | 'filesuccessremove' | 'filepreajax' | 'filepreupload' | 'filebatchpreupload' | 'filebeforedelete' | 'filepredelete'
@@ -404,6 +433,36 @@ export interface FileUpliftDeletePayload {
   extra: Record<string, unknown>
 }
 
+/** The statistics of an upload: bytes, seconds, bytes per second. */
+export interface FileUpliftStats {
+  loaded: number
+  total: number
+  elapsed: number
+  bps: number
+  pendingBytes: number
+  /** Null until the speed is known. */
+  pendingTime: number | null
+}
+
+/** A file uploaded in chunks. */
+export interface FileUpliftResumablePayload {
+  id: string | null
+  index: number
+  file: File
+  fileId: string | null
+  chunkCount: number
+  /** In bytes. */
+  chunkSize: number
+  formData: FormData
+  extra: Record<string, unknown>
+}
+
+/** A chunk of a file: its index, and its attempt from 0. */
+export interface FileUpliftChunkPayload extends FileUpliftResumablePayload {
+  chunkIndex: number
+  retry: number
+}
+
 /** A "before" event: a handler cancels it with `preventDefault()` and can say why in `message`. */
 export interface FileUpliftBeforePayload {
   message: string | null
@@ -438,6 +497,25 @@ export interface FileUpliftPayloadMap {
   filebatchpreupload: { files: File[], formData?: FormData, extra: Record<string, unknown> } & FileUpliftBeforePayload
   filebatchuploadsuccess: { files: File[], formData: FormData } & FileUpliftAnswerPayload
   filebatchuploadcomplete: { files: File[], extra: Record<string, unknown> }
+  /** Of the whole upload; `file` is the one that advanced, null for a batch. */
+  fileajaxprogress: { id: string | null, index: number | null, file: File | null, percent: number } & FileUpliftStats
+  fileuploadpaused: { files: File[], percent: number }
+  fileuploadresumed: { files: File[], percent: number }
+  fileuploadcancelled: { files: File[] }
+  filemaxretries: FileUpliftErrorPayload & { max: number, error: string }
+  filetestbeforesend: FileUpliftResumablePayload
+  filetestsuccess: FileUpliftResumablePayload & FileUpliftAnswerPayload
+  /** The answer has no list of chunks. */
+  filetesterror: FileUpliftResumablePayload & FileUpliftAnswerPayload
+  filetestajaxerror: FileUpliftResumablePayload & FileUpliftAnswerPayload
+  filetestcomplete: FileUpliftResumablePayload & FileUpliftAnswerPayload
+  filechunkbeforesend: FileUpliftChunkPayload
+  filechunksuccess: FileUpliftChunkPayload & FileUpliftAnswerPayload
+  /** The server refused the chunk with `{ error }`. */
+  filechunkerror: FileUpliftChunkPayload & FileUpliftAnswerPayload & { message: string }
+  /** The request of the chunk failed. */
+  filechunkajaxerror: FileUpliftChunkPayload & FileUpliftAnswerPayload & { message: string }
+  filechunkcomplete: FileUpliftChunkPayload & FileUpliftAnswerPayload & { message?: string }
   fileerror: FileUpliftErrorPayload
   /** The answer only for a failed request, not for a file refused at the choice. */
   fileuploaderror: FileUpliftErrorPayload & Partial<FileUpliftAnswerPayload> & { formData?: FormData }
@@ -474,6 +552,8 @@ export interface FileUpliftRequestContext {
   formData: FormData
   extra: Record<string, unknown>
   batch: boolean
+  /** The chunk of a resumable upload, null for the request of `testUrl`; `start` and `size` in bytes. */
+  chunk?: { index: number, count: number, size: number, start: number, retry: number } | null
 }
 
 /** An answer of the server, as `parseResponse` receives it. */
@@ -507,8 +587,12 @@ export declare class FileUplift {
   getFileStack(): File[]
   /** Uploads the files waiting, or the extra data alone. */
   upload(): void
-  /** Aborts the uploads in progress. */
+  /** Aborts the uploads in progress; a paused one is forgotten. */
   cancel(): void
+  /** Pauses a resumable upload. */
+  pause(): void
+  /** Resumes a paused upload: only the missing chunks are sent. */
+  resume(): void
   /** Locks the field, as during an upload. */
   lock(): void
   /** Unlocks the field. */

@@ -28,7 +28,7 @@ const create = (config = {}, attributes = 'multiple') => {
     input.addEventListener(FileUplift.eventName(name), event => events.push([name, event]))
   }
   const instance = new FileUplift(input, { locale: 'en-US', uploadUrl: '/upload', showPreview: false, ...config })
-  return { input, instance, events, host: input.closest('.file-uplift'), names: () => events.map(([name]) => name).filter(name => !['filebrowse'].includes(name)) }
+  return { input, instance, events, host: input.closest('.file-uplift'), names: () => events.map(([name]) => name).filter(name => !['filebrowse', 'fileajaxprogress'].includes(name)) }
 }
 
 const choose = async (input, files) => {

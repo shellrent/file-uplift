@@ -11,8 +11,8 @@ const OPT_OUT_ATTRIBUTE = 'data-file-uplift-no-jquery'
 // `.val()` of jQuery; the others return the jQuery object.
 const GETTERS = new Set(['getExif', 'getFileStack', 'getFilesCount', 'getFrames', 'getPreview'])
 const METHODS = new Set([
-  ...GETTERS, 'addToStack', 'cancel', 'clear', 'clearStack', 'destroy', 'disable', 'dispose', 'enable', 'lock', 'readFiles',
-  'refresh', 'reset', 'unlock', 'updateStack', 'upload', 'zoom'
+  ...GETTERS, 'addToStack', 'cancel', 'clear', 'clearStack', 'destroy', 'disable', 'dispose', 'enable', 'lock', 'pause', 'readFiles',
+  'refresh', 'reset', 'resume', 'unlock', 'updateStack', 'upload', 'zoom'
 ])
 // They have nothing to do on an element without an instance.
 const DISPOSERS = new Set(['destroy', 'dispose'])

@@ -162,7 +162,7 @@ export const createFrame = ({ id, name, size, content, config, labels, actions, 
   return { frame, content, caption, progress, indicator, ...parts }
 }
 
-/** The state of a frame: `new`, `loading`, `success` or `error`, with its indicator. */
+/** The state of a frame: `new`, `loading`, `paused`, `success` or `error`, with its indicator. */
 export const setFrameStatus = (record, status, { labels, actions, config, retry = true }) => {
   const { frame, indicator, upload, remove } = record
   frame.dataset.fileUpliftStatus = status

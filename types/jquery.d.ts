@@ -25,7 +25,7 @@ export interface JQueryFileUpliftPlugin {
   (this: JQuery, method: 'getExif', previewId: string): ReturnType<FileUplift['getExif']> | undefined
   (this: JQuery, ...args:
     | [options?: JQueryFileUpliftOptions]
-    | [method: 'upload' | 'cancel' | 'clear' | 'reset' | 'lock' | 'unlock' | 'enable' | 'disable' | 'clearStack' | 'dispose' | 'destroy']
+    | [method: 'upload' | 'cancel' | 'pause' | 'resume' | 'clear' | 'reset' | 'lock' | 'unlock' | 'enable' | 'disable' | 'clearStack' | 'dispose' | 'destroy']
     | [method: 'refresh', options?: JQueryFileUpliftOptions]
     | [method: 'addToStack', file: File]
     | [method: 'updateStack', index: number, file: File | null]

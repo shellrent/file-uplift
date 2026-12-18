@@ -59,7 +59,7 @@ describe('structure', () => {
     const { app, input, html, instance, host } = create({}, 'aria-describedby="hint" accept=".txt"')
     expect(host.parentElement).toBe(app)
     expect(input.parentElement.classList.contains('file-uplift-browse')).toBe(true)
-    expect([...host.children].map(node => node.className)).toEqual(['file-uplift-preview', 'file-uplift-progress', 'file-uplift-main', 'file-uplift-live'])
+    expect([...host.children].map(node => node.className)).toEqual(['file-uplift-preview', 'file-uplift-progress', 'file-uplift-stats', 'file-uplift-main', 'file-uplift-live'])
     // Without an upload route and without errors the preview area has nothing to show.
     expect(host.querySelector('.file-uplift-preview').hidden).toBe(true)
     expect(host.querySelector('.file-uplift-drop-zone')).toBeNull()

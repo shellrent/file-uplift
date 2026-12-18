@@ -167,8 +167,9 @@ effect, because the component declares them again: there, use the semantic token
 | `--file-uplift-progress-height`, `--file-uplift-progress-font-size`, `--file-uplift-progress-border-radius` | `$progress-height`, `$progress-font-size`, `$progress-border-radius` | Progress |
 | `--file-uplift-progress-bg` | `$progress-bg` | Track of the progress |
 | `--file-uplift-progress-bar-color`, `--file-uplift-progress-bar-bg` | `$progress-bar-color`, `$progress-bar-bg` | Bar while uploading |
-| `--file-uplift-progress-bar-complete-bg`, `--file-uplift-progress-bar-error-bg` | `$progress-bar-complete-bg`, `$progress-bar-error-bg` | Bar at the end and on error |
-| `--file-uplift-browse-icon`, `--file-uplift-remove-icon`, `--file-uplift-upload-icon`, `--file-uplift-cancel-icon`, `--file-uplift-file-icon`, `--file-uplift-error-icon`, `--file-uplift-close-icon` | `$browse-icon`, `$remove-icon`, `$upload-icon`, `$cancel-icon`, `$file-icon`, `$error-icon`, `$close-icon` | SVG of the icons (masks) |
+| `--file-uplift-progress-bar-complete-bg`, `--file-uplift-progress-bar-error-bg`, `--file-uplift-progress-bar-paused-bg` | `$progress-bar-complete-bg`, `$progress-bar-error-bg`, `$progress-bar-paused-bg` | Bar at the end, on error and while paused |
+| `--file-uplift-stats-color`, `--file-uplift-stats-font-size` | `$stats-color`, `$stats-font-size` | Remaining time and speed (GH-12) |
+| `--file-uplift-browse-icon`, `--file-uplift-remove-icon`, `--file-uplift-upload-icon`, `--file-uplift-cancel-icon`, `--file-uplift-pause-icon`, `--file-uplift-resume-icon`, `--file-uplift-file-icon`, `--file-uplift-error-icon`, `--file-uplift-close-icon` | `$browse-icon`, `$remove-icon`, `$upload-icon`, `$cancel-icon`, `$pause-icon`, `$resume-icon`, `$file-icon`, `$error-icon`, `$close-icon` | SVG of the icons (masks) |
 | `--file-uplift-thumbnails-gap` | `$thumbnails-gap` | Space between the frames (GH-6) |
 | `--file-uplift-frame-padding`, `--file-uplift-frame-bg`, `--file-uplift-frame-border-color`, `--file-uplift-frame-border-radius`, `--file-uplift-frame-box-shadow` | `$frame-padding`, `$frame-bg`, `$frame-border-color`, `$frame-border-radius`, `$frame-box-shadow` | Frame of a file |
 | `--file-uplift-frame-success-border-color`, `--file-uplift-frame-error-border-color` | `$frame-success-border-color`, `$frame-error-border-color` | Border of an uploaded and of a failed file |
@@ -176,7 +177,7 @@ effect, because the component declares them again: there, use the semantic token
 | `--file-uplift-frame-caption-font-size`, `--file-uplift-frame-size-color`, `--file-uplift-frame-size-font-size` | `$frame-caption-font-size`, `$frame-size-color`, `$frame-size-font-size` | Name and size of the file |
 | `--file-uplift-frame-icon-size`, `--file-uplift-frame-icon-color` | `$frame-icon-size`, `$frame-icon-color` | Icon of a file without a content preview |
 | `--file-uplift-frame-button-padding` | `$frame-button-padding` | Padding of the actions of a frame and of the close button of the preview |
-| `--file-uplift-frame-indicator-new-color`, `--file-uplift-frame-indicator-success-color`, `--file-uplift-frame-indicator-error-color`, `--file-uplift-frame-indicator-loading-color` | `$frame-indicator-new-color`, `$frame-indicator-success-color`, `$frame-indicator-error-color`, `$frame-indicator-loading-color` | Status indicator of a frame |
+| `--file-uplift-frame-indicator-new-color`, `--file-uplift-frame-indicator-success-color`, `--file-uplift-frame-indicator-error-color`, `--file-uplift-frame-indicator-loading-color`, `--file-uplift-frame-indicator-paused-color` | `$frame-indicator-new-color`, `$frame-indicator-success-color`, `$frame-indicator-error-color`, `$frame-indicator-loading-color`, `$frame-indicator-paused-color` | Status indicator of a frame |
 | `--file-uplift-frame-progress-height` | `$frame-progress-height` | Progress of a frame |
 | `--file-uplift-frame-dragging-opacity` | `$frame-dragging-opacity` | Frame while it is dragged |
 | `--file-uplift-default-preview-color`, `--file-uplift-preview-status-color` | `$default-preview-color`, `$preview-status-color` | `defaultPreviewContent` and the status of the reading |
@@ -207,16 +208,17 @@ Do not set them by hand:
 | `file-uplift-main`, `file-uplift-no-browse` | Row of caption and buttons; row without the browse button |
 | `file-uplift-caption`, `file-uplift-caption-icon`, `file-uplift-caption-name`, `file-uplift-caption-error`, `file-uplift-caption-placeholder` | Caption, its icon, its text, the error icon, the placeholder state |
 | `file-uplift-buttons`, `file-uplift-button`, `file-uplift-button-label` | Buttons and their labels |
-| `file-uplift-browse`, `file-uplift-remove`, `file-uplift-upload`, `file-uplift-cancel` | The four buttons |
+| `file-uplift-browse`, `file-uplift-remove`, `file-uplift-upload`, `file-uplift-cancel`, `file-uplift-pause` | The buttons; the last one pauses and resumes |
 | `file-uplift-icon`, `file-uplift-icon-<name>`, `file-uplift-icon-custom` | Icons of the theme; an icon option given as markup |
 | `file-uplift-preview` | Preview area |
 | `file-uplift-drop-zone`, `file-uplift-drop-zone-clickable`, `file-uplift-highlighted` | Drop zone, opening the dialog, while dragging |
 | `file-uplift-drop-zone-title`, `file-uplift-drop-zone-click-title` | Its title and the invitation to click |
 | `file-uplift-error`, `file-uplift-error-close`, `file-uplift-error-list`, `file-uplift-error-message` | Error box, close button, list and single message |
-| `file-uplift-progress`, `file-uplift-progress-bar`, `file-uplift-progress-active`, `file-uplift-progress-complete`, `file-uplift-progress-error` | Progress, bar and its states |
+| `file-uplift-progress`, `file-uplift-progress-bar`, `file-uplift-progress-active`, `file-uplift-progress-complete`, `file-uplift-progress-error`, `file-uplift-progress-info`, `file-uplift-progress-paused` | Progress, bar and its states; the last two in a resumable upload |
+| `file-uplift-stats`, `file-uplift-stats-time`, `file-uplift-stats-speed` | Statistics of the upload (GH-12) |
 | `file-uplift-live` | Live region of the announcements |
 | `file-uplift-preview-close`, `file-uplift-default-preview`, `file-uplift-default-preview-clickable`, `file-uplift-preview-status`, `file-uplift-hide-content` | Close button, default content and status of the preview; preview with `hideThumbnailContent` (GH-6) |
-| `file-uplift-thumbnails`, `file-uplift-frame`, `file-uplift-frame-dragging` | List of the frames, a frame (its state in `data-file-uplift-status`: `new`, `loading`, `success`, `error`; `initial` and `deleting` for a file on the server), a frame dragged |
+| `file-uplift-thumbnails`, `file-uplift-frame`, `file-uplift-frame-dragging` | List of the frames, a frame (its state in `data-file-uplift-status`: `new`, `loading`, `paused`, `success`, `error`; `initial` and `deleting` for a file on the server), a frame dragged |
 | `file-uplift-frame-initial`, `file-uplift-frame-download` | Frame of a file on the server and its download link (GH-7) |
 | `file-uplift-frame-content`, `file-uplift-content-<category>`, `file-uplift-frame-icon`, `file-uplift-preview-image`, `file-uplift-preview-text`, `file-uplift-preview-html`, `file-uplift-preview-pdf`, `file-uplift-preview-video`, `file-uplift-preview-audio`, `file-uplift-preview-object` | Content of a frame or of the zoom, by category |
 | `file-uplift-frame-footer`, `file-uplift-frame-caption`, `file-uplift-frame-size`, `file-uplift-frame-progress`, `file-uplift-frame-indicator`, `file-uplift-frame-actions`, `file-uplift-frame-other` | Footer of a frame |

@@ -16,6 +16,10 @@ export const EVENTS = Object.freeze([
   // Upload (GH-3).
   'filepreajax', 'filepreupload', 'fileuploaded', 'filebatchpreupload', 'filebatchuploadsuccess',
   'filebatchuploadcomplete',
+  // Progress, resumable uploads and their chunks, of 5.x (GH-12).
+  'fileajaxprogress', 'fileuploadpaused', 'fileuploadresumed', 'fileuploadcancelled', 'filemaxretries',
+  'filetestbeforesend', 'filetestsuccess', 'filetesterror', 'filetestajaxerror', 'filetestcomplete',
+  'filechunkbeforesend', 'filechunksuccess', 'filechunkerror', 'filechunkajaxerror', 'filechunkcomplete',
   // Errors (GH-2, GH-3).
   'fileerror', 'fileuploaderror', 'filebatchuploaderror', 'filefoldererror', 'filecustomerror',
   // Delete of the initial files (GH-7).
