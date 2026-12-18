@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>File Uplift · Alpine</title></head>
+<body x-data="{ visible: true }">
+  <button type="button" @click="visible = !visible">Show/hide form</button>
+  <template x-if="visible">
+    <form id="order" x-data="order" action="/submit" method="post" enctype="multipart/form-data">
+      <div x-ignore>
+        <label for="photos">Photos</label>
+        <input id="photos" type="file" name="photos[]" multiple>
+        <label for="document">Document</label>
+        <input id="document" type="file" name="document">
+      </div>
+      <button type="submit">Send</button><button type="reset">Reset</button>
+      <output id="value" x-text="value" aria-live="polite"></output>
+    </form>
+  </template>
+  <script type="module" src="./alpine.js"></script>
+</body></html>

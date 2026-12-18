@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>File Uplift · UMD in a concatenated vendor.js</title>
+<link rel="stylesheet" href="/dist/css/file-uplift.css"></head>
+<body>
+  <form id="order" action="/submit" method="post" enctype="multipart/form-data">
+    <label for="photos">Photos</label>
+    <input id="photos" type="file" name="photos[]" multiple>
+    <label for="document">Document</label>
+    <input id="document" type="file" name="document">
+    <button type="submit">Send</button><button type="reset">Reset</button>
+  </form>
+  <output id="value" aria-live="polite"></output>
+  <!-- Globals leaked by older scripts: the UMD wrappers must not treat them as CommonJS or AMD. -->
+  <script>var module = { id: 'legacy' }; function define() { throw new Error('define() must not be called') }</script>
+  <!-- jQuery, Bootstrap and File Uplift with the jQuery adapter in one file, as an application vendor bundle. -->
+  <script src="./vendor.js"></script>
+  <script src="./vendor-page.js"></script>
+</body></html>
