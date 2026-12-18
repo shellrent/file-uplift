@@ -8,7 +8,8 @@ interaction, theme, lifecycle and distribution come with the tasks that make tho
 stable.
 
 The field, the selection and the validation (GH-2) and the uploads (GH-3) are described in
-the [interaction contract](interaction-contract.md). The options of the previews and of the
+the [interaction contract](interaction-contract.md); the methods, the forms and the
+resources (GH-4) in the [lifecycle contract](lifecycle-contract.md). The options of the previews and of the
 later tasks are read and checked, but do nothing yet.
 
 ## Identity, instances and exports

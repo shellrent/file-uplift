@@ -177,7 +177,8 @@ own content:
 | `build/` | JS (Rollup), CSS (Sass, PostCSS), types, banner, release, download of the originals |
 | `examples/` | Development page served by Vite, with the simulated upload routes (`mock-upload.mjs`); `examples/compare/` comparison with the originals (outside CI) |
 | `docs/component-contract.md` | Contract of identity, configuration, texts, events and initialization |
-| `docs/interaction-contract.md` | Contract of the field: structure, states, selection, validation, drag and drop, events of the selection (GH-2) |
+| `docs/interaction-contract.md` | Contract of the field: structure, states, selection, validation, drag and drop, uploads, forms and their events (GH-2, GH-3, GH-4) |
+| `docs/lifecycle-contract.md` | Contract of the methods, field state, forms and resources (GH-4) |
 | `docs/assets/` | Logo (light and dark) and cover, for the README and the future site |
 | `tests/unit/support/fake-xhr.js` | Fake `XMLHttpRequest` of the upload tests (GH-3) |
 | `tests/unit/`, `tests/browser/` | Vitest tests (the `*-dom.test.js` files in jsdom) and Playwright tests (`support/` with the test page) |
@@ -208,6 +209,14 @@ own content:
   buttons, events and methods; simulated routes for echo, refused batch, invalid JSON,
   closed connection and slow upload. Checked locally on 2026-12-18: `npm run check`,
   `npm run test:browser:all`, comparison page with 4.4.7 and 5.5.4 in Chromium.
+- GH-4 (forms and lifecycle), on the branch `feat/4-forms-lifecycle`, started from
+  `feat/3-upload-engine` while the pull requests of GH-1 to GH-3 wait: the input holds the
+  files waiting through `DataTransfer` without an upload route, reset of the form with
+  `filereset`, `required` and `minFileCount` as a custom validity, `disabled` and
+  `fieldset`, `reset()`, `refresh(options)`, `enable()`, `disable()`, the methods of the
+  stack, `destroy()`, a removed drop zone ignored by the guard,
+  [lifecycle contract](lifecycle-contract.md). Checked locally on 2026-12-18: `npm run
+  check`, `npm run test:browser:all`.
 - No version published.
 - The maintainer created on 2026-12-17 the DNS record of `file-uplift.shellrent.dev`, a CNAME
   to `shellrent.github.io`, for the documentation site of GH-10. Logo and cover are in
@@ -286,6 +295,34 @@ What the Manager does today, to cover without changing the server routes:
   (manager-shellrent#6003): the Bootstrap variant should look right with Bootstrap 5.
 - The API v3 of the Manager uses a separate upload flow (`ApiUpload`): it does not involve
   this component.
+
+## Choices to confirm (GH-4)
+
+Proposals of GH-4, not decisions yet: confirm them before building on them.
+
+- **`required` as a custom validity.** While the instance lives, the `required` attribute
+  becomes `aria-required` plus `setCustomValidity`. The validity counts:
+  - the files waiting;
+  - with an upload route, also the files uploaded since the last clear, so that the form can
+    be sent after an upload at selection.
+
+  Without an upload route `minFileCount` blocks the submit too, as `_submitForm` of 4.4.7.
+  The `invalid` event shows the message in the error box. `dispose()` gives the attribute
+  back.
+- **Reset of the form → `reset()` with `filereset`**, as the issue asks (4.4.7 called `clear()`
+  with `fileclear`). A canceled `filereset` keeps the files and puts them back in the input.
+  `reset()` is `clear()` with `filereset` instead of `fileclear`/`filecleared`, until the
+  initial preview of GH-7.
+- **`refresh(options)`** merges the options, keeps the files waiting, the errors and the focus,
+  stops an upload in progress, and throws on an invalid configuration without changes.
+- **Methods of the stack** without the checks of a selection, as the original; they accept
+  `File` objects only, `updateStack(index, null)` removes, and the caption follows the stack.
+- **`disabled` changed by script** (input or `fieldset`): interactions read it every time,
+  the look of the field follows `refresh()`, `enable()` and `disable()`, as in Super Select.
+- **Drop zone** still with an upload route only (decision of GH-2): without it the files
+  "added by drop" are those dropped on the native input.
+- **Field removed without `dispose()`:** the guard ignores its drop zone; its instance stays
+  in the registry of the base code until `dispose()`, which the documentation asks for.
 
 ## How to maintain this documentation
 

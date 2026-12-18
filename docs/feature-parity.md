@@ -64,7 +64,7 @@ engines).
 | --- | --- | --- | --- | --- | --- |
 | Multiple selection | `multiple` on the input | 4.4.7 | ✓ (`setMultiUpload()`) | Done | Without `multiple` one file (GH-2, `field-dom.test.js`, `field.spec.js`) |
 | `maxFileCount` | Number of files | 4.4.7 | ✓ (`setMaxFiles()`) | Done | With the files waiting (GH-2, `validation.test.js`, `field-dom.test.js`, `field.spec.js`) |
-| `minFileCount` | Minimum number of files | 4.4.7 | | To do | Checked at the upload and at the submit, as the original (GH-3, GH-4) |
+| `minFileCount` | Minimum number of files | 4.4.7 | | Done | Checked at the upload and, without an upload route, at the submit, as the original (GH-3, GH-4, `upload-dom.test.js`, `forms-dom.test.js`, `forms.spec.js`) |
 | `maxTotalFileCount` | Total files, initial ones included | 5.x | | To do | With the initial preview (GH-7) |
 | `validateInitialCount` | Counts the files of the initial preview | 4.4.7 | | To do | With the initial preview (GH-7) |
 | `maxFileSize`, `minFileSize` | Size in KB | 4.4.7 | ✓ (`setMaxFileSize()`) | Done | Numbers with `Intl.NumberFormat`; `minFileSize: 0` refuses empty files as 4.4.7 (GH-2, `validation.test.js`, `field.spec.js`) |
@@ -75,7 +75,7 @@ engines).
 | `allowedFileExtensions` | Allowed extensions | 4.4.7 | ✓ (`setFileExtensions()`) | Done | Also sets `accept` on the input (GH-2, `validation.test.js`, `field-dom.test.js`, `field.spec.js`) |
 | `fileTypeSettings` | Rules that recognize a type | 4.4.7 | | Done | The given rules over the built-in ones (GH-2, `validation.test.js`) |
 | `maxImageWidth`, `maxImageHeight`, `minImageWidth`, `minImageHeight` | Image dimensions | 4.4.7 | | Done | `createImageBitmap`, without previews (GH-2, `validation.test.js`, `field.spec.js`) |
-| `required` | At least one file | 4.4.7 | | To do | Also from the `required` attribute (GH-4) |
+| `required` | At least one file | 4.4.7 | | Done | Option or attribute: a custom validity that blocks the submit, and the check of `upload()` (GH-3, GH-4, `upload-dom.test.js`, `forms-dom.test.js`, `forms.spec.js`) |
 | `autoReplace` | A new selection replaces the old one when the maximum is reached | 4.4.7 | | Done | GH-2, `validation.test.js`, `field-dom.test.js` |
 | Folders | Dropping a folder is refused (`msgFoldersNotAllowed`) | 4.4.7 | | Done | From the entries of the drop (GH-2, `drop.test.js`, `field.spec.js`) |
 | `slugCallback` | Cleans the file name for display | 4.4.7 | | Done | GH-2, `validation.test.js`, `field-dom.test.js` |
@@ -92,7 +92,7 @@ their tests are `tests/unit/upload-request.test.js` (the engine, with a fake
 
 | Option | Behavior | Version | Manager | Status | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `uploadUrl` | Upload route; without it, the files go with the form submit | 4.4.7 | ✓ | Done | Asynchronous upload with `XMLHttpRequest` (GH-3, `upload-dom.test.js`, `upload.spec.js`); the submit of the form comes with GH-4 |
+| `uploadUrl` | Upload route; without it, the files go with the form submit | 4.4.7 | ✓ | Done | Asynchronous upload with `XMLHttpRequest` (GH-3, `upload-dom.test.js`, `upload.spec.js`); without it the input holds the files waiting through `DataTransfer` (GH-4, `forms-dom.test.js`, `forms.spec.js`) |
 | `uploadAsync` | One request per file (`true`) or one per batch | 4.4.7 | ✓ (default `true`) | Done | All the requests at once, as 4.4.7 (GH-3, `upload-dom.test.js`, `upload.spec.js`) |
 | Upload at selection | The Manager calls `upload` on `filebatchselected` | — | ✓ | Done | `autoUpload` option (decision of 2026-12-17; GH-3, `upload-dom.test.js`, `upload.spec.js`) |
 | `uploadExtraData` | Extra fields, object or function | 4.4.7 | ✓ (`setExtraData()`) | Done | Function of `(id, index, file)`; alone when there are no files (GH-3, `upload-request.test.js`, `upload-dom.test.js`, `upload.spec.js`) |
@@ -178,13 +178,13 @@ is shown by the task of its part.
 | `upload` | Uploads the selected files | 4.4.7 | ✓ | Done (GH-3, `upload-dom.test.js`, `upload.spec.js`) |
 | `cancel` | Aborts the uploads in progress | 4.4.7 | | Done (GH-3, `upload-dom.test.js`, `upload.spec.js`) |
 | `clear` | Clears the selection and the preview | 4.4.7 | ✓ | Done (GH-2, `field-dom.test.js`, `field.spec.js`) |
-| `reset` | Back to the initial state | 4.4.7 | | To do |
-| `refresh(options)` | Rebuilds with new options | 4.4.7 | | To do |
-| `destroy` | Removes the component (`dispose()`) | 4.4.7 | | To do |
+| `reset` | Back to the initial state | 4.4.7 | | Done (GH-4, `forms-dom.test.js`, `forms.spec.js`); the initial preview with GH-7 |
+| `refresh(options)` | Rebuilds with new options | 4.4.7 | | Done (GH-4, `forms-dom.test.js`, `forms.spec.js`) |
+| `destroy` | Removes the component (`dispose()`) | 4.4.7 | | Done (GH-4, `forms-dom.test.js`, `forms.spec.js`) |
 | `lock`, `unlock` | Locked state during the upload | 4.4.7 | | Done (GH-3, `upload-dom.test.js`, `upload.spec.js`) |
-| `disable`, `enable` | Disabled state | 4.4.7 | | To do |
+| `disable`, `enable` | Disabled state | 4.4.7 | | Done (GH-4, `forms-dom.test.js`, `forms.spec.js`) |
 | `getFileStack`, `getFilesCount` | Files waiting for upload | 4.4.7 | | Done (GH-2, `field-dom.test.js`, `field.spec.js`) |
-| `addToStack`, `clearStack`, `updateStack` | Changes to the files waiting | 4.4.7 | | To do |
+| `addToStack`, `clearStack`, `updateStack` | Changes to the files waiting | 4.4.7 | | Done (GH-4, `forms-dom.test.js`, `forms.spec.js`) |
 | `getPreview`, `getFrames`, `getExif`, `readFiles`, `zoom` | Previews and reading | 4.4.7 | | To do |
 | `pause`, `resume`, `getFileList` and the other 5.x methods | Resumable uploads | 5.x | | To do |
 
@@ -199,14 +199,16 @@ implement them.
 | --- | --- | --- | --- | --- |
 | `fileselect`, `fileselectnone`, `filebatchselected`, `filebrowse` | Selection | 4.4.7 | ✓ (`filebatchselected`) | Done (GH-2, `field-dom.test.js`, `field.spec.js`) |
 | `fileclear`, `filecleared` | Clear | 4.4.7 | | Done (GH-2, `field-dom.test.js`, `field.spec.js`) |
-| `filereset`, `filepreremove`, `fileremoved`, `filesuccessremove` | Reset and removal | 4.4.7 | | To do |
+| `filereset` | Reset, also of the form | 4.4.7 | | Done (GH-4, `forms-dom.test.js`, `forms.spec.js`) |
+| `filepreremove`, `fileremoved`, `filesuccessremove` | Removal of a file | 4.4.7 | | To do |
 | `fileloaded`, `fileimageloaded`, `fileimagesloaded`, `fileimageloaderror`, `fileimageresized`, `fileimagesresized`, `fileimageresizeerror`, `fileimageresizeexception`, `fileimageoriented` | Reading and images | 4.4.7 | | To do |
 | `filepreajax`, `filepreupload`, `fileuploaded`, `filebatchpreupload`, `filebatchuploadsuccess`, `filebatchuploadcomplete` | Upload | 4.4.7 | | Done (GH-3, `upload-dom.test.js`, `upload.spec.js`) |
 | `fileerror`, `filefoldererror` | Errors of the selection | 4.4.7 | | Done (GH-2, `field-dom.test.js`, `field.spec.js`) |
 | `fileuploaderror`, `filebatchuploaderror`, `filecustomerror` | Errors of the upload | 4.4.7 | ✓ (`fileuploaderror`) | Done (GH-3, `upload-dom.test.js`, `upload.spec.js`) |
 | `filebeforedelete`, `filepredelete`, `filedeleted`, `filedeleteerror` | Delete of initial files | 4.4.7 | | To do |
 | `filelock`, `fileunlock` | Lock | 4.4.7 | | Done (GH-3, `upload-dom.test.js`) |
-| `filedisabled`, `fileenabled`, `filesorted`, `filezoom` and the zoom window events | States, sorting, zoom | 4.4.7 | | To do |
+| `filedisabled`, `fileenabled` | Disabled state | 4.4.7 | | Done (GH-4, `forms-dom.test.js`, `forms.spec.js`) |
+| `filesorted`, `filezoom` and the zoom window events | Sorting, zoom | 4.4.7 | | To do |
 | Pause, resume, chunk and resumable upload events | Resumable uploads | 5.x | | To do |
 
 ## Intended differences
@@ -260,3 +262,12 @@ In addition to the notes in the tables:
   - `clear()` during an upload stops it, and `dispose()` aborts it without events;
   - the caption keeps naming the files of the last choice after the upload;
   - `clearOnUploadError` replaces the handler of `fileuploaderror` that cleared the field.
+- Forms and lifecycle (GH-4), see the [lifecycle contract](lifecycle-contract.md):
+  - without an upload route the input holds the files waiting through `DataTransfer`, so
+    that the submit sends exactly them (the original left the native selection);
+  - `required` becomes a custom validity of the input, which with an upload route also
+    counts the files uploaded: the browser blocks the submit with `msgFileRequired`;
+  - the reset of the form calls `reset()` with `filereset` (4.4.7 called `clear()`);
+  - `refresh(options)` keeps the files waiting and the errors (4.4.7 destroyed and
+    rebuilt the plugin);
+  - `addToStack()` accepts only `File` objects; `updateStack(index, null)` removes the file.
