@@ -369,6 +369,14 @@ export declare class FileUplift {
   clearStack(): void
   /** The same as dispose(). */
   destroy(): void
+  /** The frames of the preview, optionally those matching `.file-uplift-frame<selector>`. */
+  getFrames(selector?: string): HTMLElement[]
+  /** The initial preview of the options. */
+  getPreview(): { content: string[], config: Record<string, unknown>[], tags: Record<string, unknown>[] }
+  /** Chooses the files, as the dialog. */
+  readFiles(files: Iterable<File> | ArrayLike<File>): void
+  /** Opens the zoom on the frame with the given id. */
+  zoom(previewId: string): void
   dispose(): void
 }
 
