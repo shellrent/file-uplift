@@ -1,6 +1,6 @@
 {
   "name": "@shellrent/file-uplift",
-  "version": "0.1.0-rc.2",
+  "version": "1.0.0",
   "private": false,
   "description": "Framework-independent file upload field without jQuery: asynchronous uploads with progress, drag and drop, validation and previews.",
   "author": "Tobia Zanarella",
@@ -85,8 +85,8 @@
     "postcss-scss": "^4.0.9",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "rollup": "^4.71.1",
-    "sass": "^1.109.0",
+    "rollup": "^5.0.4",
+    "sass": "^2.2.0",
     "stylelint": "^18.2.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.4",

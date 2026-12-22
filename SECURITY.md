@@ -6,5 +6,4 @@ To report a vulnerability in File Uplift, **do not open a public issue**: use
 the expected impact; we will reply as soon as possible and agree with you on the timing
 and the way the fix is published.
 
-Security fixes are provided for the latest stable version and, until `1.0.0` is
-released, for the latest release candidate published with the `next` dist-tag.
+Security fixes are provided for the latest stable version.
