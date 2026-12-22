@@ -7,6 +7,18 @@ All notable changes to `@shellrent/file-uplift`. The format follows
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-22
+
+First stable version. The component is the same as in 0.1.0-rc.2: from now on its options, methods
+and events follow semantic versioning.
+
+### Changed
+
+- The package installs without `@next`, also from a CDN.
+- Built with Rollup 5 and Sass 2. The JavaScript and the minified CSS are the same as in
+  0.1.0-rc.2; the other CSS files change only in the spaces around `/`, and the source maps of the
+  JavaScript also have the scopes and the original names.
+
 ## [0.1.0-rc.2] - 2026-12-22
 
 Third release candidate, with a fix for the images resized before the upload.
@@ -95,7 +107,8 @@ verified distribution. The resumable uploads of 5.x come later.
 - Documentation site with live demos at
   [file-uplift.shellrent.dev](https://file-uplift.shellrent.dev/) (GH-10).
 
-[Unreleased]: https://github.com/shellrent/file-uplift/compare/v0.1.0-rc.2...HEAD
+[Unreleased]: https://github.com/shellrent/file-uplift/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/shellrent/file-uplift/compare/v0.1.0-rc.2...v1.0.0
 [0.1.0-rc.2]: https://github.com/shellrent/file-uplift/compare/v0.1.0-rc.1...v0.1.0-rc.2
 [0.1.0-rc.1]: https://github.com/shellrent/file-uplift/compare/v0.1.0-rc.0...v0.1.0-rc.1
 [0.1.0-rc.0]: https://github.com/shellrent/file-uplift/releases/tag/v0.1.0-rc.0

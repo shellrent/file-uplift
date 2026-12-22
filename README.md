@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/@shellrent/file-uplift"><img src="https://img.shields.io/npm/v/@shellrent/file-uplift/next" alt="npm version"></a>
+  <a href="https://www.npmjs.com/package/@shellrent/file-uplift"><img src="https://img.shields.io/npm/v/@shellrent/file-uplift" alt="npm version"></a>
   <a href="https://github.com/shellrent/file-uplift/actions/workflows/ci.yml"><img src="https://github.com/shellrent/file-uplift/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/shellrent/file-uplift" alt="MIT license"></a>
 </p>
@@ -39,12 +39,13 @@ zone, previews and progress. It covers the features of
   light and dark, RTL, and a variant with the look of Bootstrap 5.3.
 - **No dependencies;** an optional jQuery adapter and TypeScript declarations.
 
-**Status:** release candidate. The options and events may still change before `1.0.0`.
+**Status:** stable. The versions follow [semantic versioning](https://semver.org/): options,
+methods and events change in an incompatible way only with a new major version.
 
 ## Installation
 
 ```sh
-npm install @shellrent/file-uplift@next
+npm install @shellrent/file-uplift
 ```
 
 ```js
@@ -56,8 +57,8 @@ import '@shellrent/file-uplift/css'            // default theme
 Without a bundler, load the CSS and the UMD build, which exposes `window.fileUplift`:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shellrent/file-uplift@next/dist/css/file-uplift.min.css">
-<script src="https://cdn.jsdelivr.net/npm/@shellrent/file-uplift@next/dist/js/file-uplift.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shellrent/file-uplift/dist/css/file-uplift.min.css">
+<script src="https://cdn.jsdelivr.net/npm/@shellrent/file-uplift/dist/js/file-uplift.min.js"></script>
 ```
 
 ## Usage

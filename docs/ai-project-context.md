@@ -410,7 +410,7 @@ own content:
   from the registry, imports in ESM and CommonJS, and an upload with the CDN files in the three
   engines. The trusted publisher (`release.yml`, environment `npm`) is configured; the next
   version is the first one released through the workflow. npm also shows `0.0.0-stage`, its own
-  placeholder. GH-11 stays open for the adoption in the Manager.
+  placeholder. The adoption in the Manager is now in GH-33 (see below), and GH-11 is closed.
 - GH-12 (resumable and parallel uploads), on the branch `feat/12-resumable-uploads` from `main`:
   chunks, pause and resume, statistics, parallel requests, `maxMultipleFileSize`, the simulated
   routes that keep the chunks, a field on the comparison page with 5.5.4 and a demo on the
@@ -419,7 +419,8 @@ own content:
   merge, the tag on request of the maintainer (2026-12-18).
 - `0.1.0-rc.1` published on 2026-12-18 by the release workflow: the first one with trusted
   publishing, approved on npmjs.com, with verified provenance and the `next` dist-tag.
-- `0.1.0-rc.2`, prepared on 2026-12-22: an image that the browser never ends to decode or encode is
+- `0.1.0-rc.2` published on 2026-12-22 by the release workflow, with verified provenance; `latest`
+  and `next` both point to it. An image that the browser never ends to decode or encode is
   refused after 30 seconds (`IMAGE_TIMEOUT` in `js/src/image/bitmap.js`). It happened once in
   Firefox, in the CI, and could not be reproduced: the cause in the browser is **not known**. If
   the site test fails there again, its message has the step at which the resize stopped.
@@ -427,10 +428,28 @@ own content:
   Vue plugin: the 5.x it asks for has known vulnerabilities in its development server and no
   fix. Remove it when a stable VitePress uses a fixed Vite. It concerns only the site: the
   project itself uses Vite 8, and the package has no dependencies.
+- The adoption in the Manager moved from GH-11 to
+  [GH-33](https://github.com/shellrent/file-uplift/issues/33) on 2026-12-22, by decision of the
+  maintainer: `1.0.0` does not wait for it. It starts from `0.1.0-rc.2` or later.
+- `1.0.0`, prepared on 2026-12-22 on the branch `chore/release-1.0.0`, with the component of
+  `0.1.0-rc.2` and the updates of GitHub pull requests 28 to 32:
+  - Rollup 5 adds the import attributes to the module ids (`package.json?attributes=…`):
+    `build/rollup.config.mjs` removes them in the `package-version` plugin and in the source maps;
+  - Sass 2 is outside the range of the optional peer dependency of Vite 8 and Next.js 16, which ask
+    for Sass 1: `npm ls` reports it as invalid, but `npm ci`, the development page and the examples
+    work;
+  - the archive compared with the published `0.1.0-rc.2`: same files, JavaScript, minified CSS,
+    Sass sources and declarations identical; the other CSS files differ only in the spaces around
+    `/`, and the source maps of the JavaScript have the new `scopes` and `ranges` fields;
+  - in the examples `import.meta.hot` goes in a constant first: CodeQL does not parse a statement
+    that starts with `import.meta`.
+
+  After the merge, the tag on request of the maintainer; as a stable version it goes to `latest`,
+  while `next` stays on `0.1.0-rc.2` until the next prerelease.
 - The maintainer created on 2026-12-17 the DNS record of `file-uplift.shellrent.dev`, a CNAME
   to `shellrent.github.io`, for the documentation site of GH-10. Logo and cover are in
   `docs/assets/` (the cover is the version with "File uploads, elevated.").
-- The whole plan is in the issues GH-1 to GH-12, assigned to the maintainer.
+- The whole plan is in the issues GH-1 to GH-12, all closed, and GH-33, assigned to the maintainer.
 
 ## Work plan
 
@@ -443,7 +462,7 @@ contract in `docs/`. The issues are written in groups, on request of the maintai
 | M1 Foundations and the field | 1–5 |
 | M2 Previews | 6–8 |
 | M3 jQuery and distribution | 9–10 |
-| M4 Release candidate and Manager | 11 |
+| M4 Release candidate and Manager | 11, GH-33 |
 | M5 Later | 12 |
 
 1. [GH-1](https://github.com/shellrent/file-uplift/issues/1) **Foundations:** base code from Super Select, class `FileUplift`, configuration from JS
@@ -471,7 +490,8 @@ contract in `docs/`. The issues are written in groups, on request of the maintai
    jQuery 3.7 and 4, `docs/migration.md` (public) and `docs/manager-migration.md` (internal).
 10. [GH-10](https://github.com/shellrent/file-uplift/issues/10) **Distribution:** types, installed package, integration examples (ESM, UMD concatenated
     in a vendor file, jQuery, Alpine, Next.js), documentation site, changelog.
-11. [GH-11](https://github.com/shellrent/file-uplift/issues/11) **First release candidate and adoption in the Manager** (manager-shellrent#6020).
+11. [GH-11](https://github.com/shellrent/file-uplift/issues/11) **First release candidate**. The adoption in the
+    Manager (manager-shellrent#6020) is in [GH-33](https://github.com/shellrent/file-uplift/issues/33).
 12. [GH-12](https://github.com/shellrent/file-uplift/issues/12) **Later:** resumable uploads with pause and resume, parallel uploads (`maxAjaxThreads`),
     upload statistics (5.x).
 
