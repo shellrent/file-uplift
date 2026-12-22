@@ -419,6 +419,10 @@ own content:
   merge, the tag on request of the maintainer (2026-12-18).
 - `0.1.0-rc.1` published on 2026-12-18 by the release workflow: the first one with trusted
   publishing, approved on npmjs.com, with verified provenance and the `next` dist-tag.
+- `0.1.0-rc.2`, prepared on 2026-12-22: an image that the browser never ends to decode or encode is
+  refused after 30 seconds (`IMAGE_TIMEOUT` in `js/src/image/bitmap.js`). It happened once in
+  Firefox, in the CI, and could not be reproduced: the cause in the browser is **not known**. If
+  the site test fails there again, its message has the step at which the resize stopped.
 - `overrides` in `package.json` gives VitePress 1.6.4 the version 6.4.6 of Vite, accepted by its
   Vue plugin: the 5.x it asks for has known vulnerabilities in its development server and no
   fix. Remove it when a stable VitePress uses a fixed Vite. It concerns only the site: the

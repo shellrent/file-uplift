@@ -7,6 +7,10 @@ All notable changes to `@shellrent/file-uplift`. The format follows
 
 ## [Unreleased]
 
+## [0.1.0-rc.2] - 2026-12-22
+
+Third release candidate, with a fix for the images resized before the upload.
+
 ### Fixed
 
 - A choice no longer waits for ever when the browser never ends the decoding or the encoding of an
@@ -91,6 +95,7 @@ verified distribution. The resumable uploads of 5.x come later.
 - Documentation site with live demos at
   [file-uplift.shellrent.dev](https://file-uplift.shellrent.dev/) (GH-10).
 
-[Unreleased]: https://github.com/shellrent/file-uplift/compare/v0.1.0-rc.1...HEAD
+[Unreleased]: https://github.com/shellrent/file-uplift/compare/v0.1.0-rc.2...HEAD
+[0.1.0-rc.2]: https://github.com/shellrent/file-uplift/compare/v0.1.0-rc.1...v0.1.0-rc.2
 [0.1.0-rc.1]: https://github.com/shellrent/file-uplift/compare/v0.1.0-rc.0...v0.1.0-rc.1
 [0.1.0-rc.0]: https://github.com/shellrent/file-uplift/releases/tag/v0.1.0-rc.0
