@@ -61,6 +61,20 @@ test('the demos upload, refuse, delete, resize and send their files', async ({ p
   // The uploads are simulated in timed steps, slow in Firefox on a busy machine.
   const uploaded = { timeout: 20_000 }
   const errors = watchErrors(page)
+  // The steps of the resize, reported when it does not end (seen once in Firefox, in the CI).
+  await page.addInitScript(() => {
+    window.steps = []
+    const follow = (label, promise) => {
+      window.steps.push(`${label}…`)
+      promise.then(() => window.steps.push(`${label} done`), error => window.steps.push(`${label} failed: ${error}`))
+      return promise
+    }
+    const decode = window.createImageBitmap
+    window.createImageBitmap = (...args) => follow('decode', decode.apply(window, args))
+    const encode = OffscreenCanvas.prototype.convertToBlob
+    OffscreenCanvas.prototype.convertToBlob = function (...args) { return follow('encode', encode.apply(this, args)) }
+    document.addEventListener('change', event => window.steps.push(`change ${event.target.id}`), true)
+  })
   const requests = []
   page.on('request', request => request.method() === 'POST' && requests.push(request.url()))
   await page.goto('/demos')
@@ -101,7 +115,8 @@ test('the demos upload, refuse, delete, resize and send their files', async ({ p
   await expect(output('demo-stored')).toHaveText('Deleted: notes', uploaded)
 
   await page.setInputFiles('#demo-resize', path.resolve('tests/fixtures/images/large.png'))
-  await expect(output('demo-resize')).toContainText('large.png: 400 × 267 px')
+  await expect.poll(() => page.evaluate(() => document.querySelector('output[for="demo-resize"]').value || window.steps.join(', ')), uploaded)
+    .toContain('large.png: 400 × 267 px')
 
   await page.setInputFiles('#demo-form', text('g.txt'))
   await page.locator('#demo-order').getByRole('button', { name: 'Send' }).click()
