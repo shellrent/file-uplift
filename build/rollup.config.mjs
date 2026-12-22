@@ -6,13 +6,15 @@ import banner from './banner.mjs'
 const path = relative => fileURLToPath(new URL(relative, import.meta.url))
 const metadataPath = path('../package.json')
 const metadata = JSON.parse(readFileSync(metadataPath, 'utf8'))
+// Rollup 5 adds the import attributes to the module ids: `package.json?attributes=…`.
+const withoutAttributes = id => id.split('?')[0]
 const version = () => ({
   name: 'package-version',
-  // Rollup 5 adds the import attributes to the id: `package.json?attributes=…`.
-  load(id) { if (id.split('?')[0] === metadataPath) return `export default ${JSON.stringify({ version: metadata.version })}` }
+  load(id) { if (withoutAttributes(id) === metadataPath) return `export default ${JSON.stringify({ version: metadata.version })}` }
 })
 const outputOptions = minify => ({
   sourcemap: true,
+  sourcemapPathTransform: withoutAttributes,
   banner: banner(),
   plugins: minify ? [terser({ format: { comments: /^!/ } })] : []
 })
