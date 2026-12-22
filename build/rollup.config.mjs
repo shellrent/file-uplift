@@ -8,7 +8,8 @@ const metadataPath = path('../package.json')
 const metadata = JSON.parse(readFileSync(metadataPath, 'utf8'))
 const version = () => ({
   name: 'package-version',
-  load(id) { if (id === metadataPath) return `export default ${JSON.stringify({ version: metadata.version })}` }
+  // Rollup 5 adds the import attributes to the id: `package.json?attributes=…`.
+  load(id) { if (id.split('?')[0] === metadataPath) return `export default ${JSON.stringify({ version: metadata.version })}` }
 })
 const outputOptions = minify => ({
   sourcemap: true,
